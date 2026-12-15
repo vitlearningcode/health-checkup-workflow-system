@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ksk.WebApi/Ksk.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Ksk.SharedKernel/Ksk.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Billing/">
+    <Project Path="src/Modules/Billing/Ksk.Modules.Billing.Contracts/Ksk.Modules.Billing.Contracts.csproj" />
+    <Project Path="src/Modules/Billing/Ksk.Modules.Billing/Ksk.Modules.Billing.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Diagnostics/">
+    <Project Path="src/Modules/Diagnostics/Ksk.Modules.Diagnostics.Contracts/Ksk.Modules.Diagnostics.Contracts.csproj" />
+    <Project Path="src/Modules/Diagnostics/Ksk.Modules.Diagnostics/Ksk.Modules.Diagnostics.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/HealthCheck/">
+    <Project Path="src/Modules/HealthCheck/Ksk.Modules.HealthCheck.Contracts/Ksk.Modules.HealthCheck.Contracts.csproj" />
+    <Project Path="src/Modules/HealthCheck/Ksk.Modules.HealthCheck/Ksk.Modules.HealthCheck.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Iam/">
+    <Project Path="src/Modules/Iam/Ksk.Modules.Iam.Contracts/Ksk.Modules.Iam.Contracts.csproj" />
+    <Project Path="src/Modules/Iam/Ksk.Modules.Iam/Ksk.Modules.Iam.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ksk.IntegrationTests/Ksk.IntegrationTests.csproj" />
+    <Project Path="tests/Ksk.UnitTests/Ksk.UnitTests.csproj" />
+  </Folder>
+</Solution>

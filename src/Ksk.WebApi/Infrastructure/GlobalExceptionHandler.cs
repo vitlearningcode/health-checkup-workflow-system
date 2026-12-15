@@ -1,0 +1,240 @@
+using System.Diagnostics;
+using FluentValidation;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Ksk.WebApi.Infrastructure;
+
+/// <summary>
+/// Translates unhandled infrastructure, concurrency, validation, and PostgreSQL exceptions
+/// into RFC 7807 <see cref="ProblemDetails"/> responses without leaking stack traces.
+/// </summary>
+internal sealed class GlobalExceptionHandler(
+    IProblemDetailsService problemDetailsService,
+    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        var traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+
+        if (exception is ValidationException validationException)
+        {
+            var errors = validationException.Errors
+                .GroupBy(e => string.IsNullOrWhiteSpace(e.PropertyName) ? "request" : e.PropertyName)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(e => e.ErrorMessage).Distinct().ToArray(),
+                    StringComparer.Ordinal);
+
+            var validationProblem = new HttpValidationProblemDetails(errors)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Dữ liệu không hợp lệ",
+                Detail = "Một hoặc nhiều trường dữ liệu không hợp lệ.",
+                Instance = httpContext.Request.Path
+            };
+            validationProblem.Extensions["traceId"] = traceId;
+
+            httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = httpContext,
+                Exception = exception,
+                ProblemDetails = validationProblem
+            });
+        }
+
+        var postgresException = FindPostgresException(exception);
+        if (postgresException is not null)
+        {
+            return await WritePostgresProblemAsync(httpContext, postgresException, traceId);
+        }
+
+        if (exception is DbUpdateConcurrencyException)
+        {
+            logger.LogWarning(exception, "Optimistic concurrency conflict at {Path} (TraceId: {TraceId})",
+                httpContext.Request.Path, traceId);
+
+            return await WriteProblemAsync(
+                httpContext,
+                exception,
+                StatusCodes.Status409Conflict,
+                "Xung đột cập nhật đồng thời",
+                "Dữ liệu đã được người dùng khác cập nhật trước đó. Vui lòng tải lại dữ liệu mới nhất và thử lại.",
+                "Db.ConcurrencyConflict",
+                traceId);
+        }
+
+        logger.LogError(exception, "Unhandled exception at {Path} (TraceId: {TraceId})",
+            httpContext.Request.Path, traceId);
+
+        return await WriteProblemAsync(
+            httpContext,
+            exception,
+            StatusCodes.Status500InternalServerError,
+            "Lỗi hệ thống",
+            "Đã xảy ra lỗi hệ thống không mong muốn. Vui lòng thử lại sau hoặc liên hệ bộ phận kỹ thuật.",
+            "System.UnexpectedError",
+            traceId);
+    }
+
+    private async ValueTask<bool> WritePostgresProblemAsync(
+        HttpContext httpContext,
+        PostgresException pgEx,
+        string traceId)
+    {
+        logger.LogWarning(
+            pgEx,
+            "PostgreSQL error SqlState={SqlState}, Constraint={ConstraintName} at {Path} (TraceId: {TraceId})",
+            pgEx.SqlState,
+            pgEx.ConstraintName,
+            httpContext.Request.Path,
+            traceId);
+
+        var (statusCode, title, detail, errorCode) = pgEx.SqlState switch
+        {
+            PostgresErrorCodes.UniqueViolation => (
+                StatusCodes.Status409Conflict,
+                "Dữ liệu bị trùng lặp",
+                MapUniqueViolationMessage(pgEx.ConstraintName),
+                "Db.UniqueViolation"),
+
+            PostgresErrorCodes.CheckViolation => (
+                StatusCodes.Status422UnprocessableEntity,
+                "Vi phạm ràng buộc dữ liệu",
+                MapCheckViolationMessage(pgEx.ConstraintName),
+                "Db.CheckViolation"),
+
+            PostgresErrorCodes.RaiseException => (
+                StatusCodes.Status422UnprocessableEntity,
+                "Vi phạm quy tắc toàn vẹn dữ liệu",
+                MapTriggerMessage(pgEx.MessageText),
+                "Db.TriggerViolation"),
+
+            PostgresErrorCodes.ForeignKeyViolation => (
+                StatusCodes.Status409Conflict,
+                "Xung đột tham chiếu dữ liệu",
+                "Dữ liệu đang được tham chiếu hoặc đối tượng liên kết không tồn tại.",
+                "Db.ForeignKeyViolation"),
+
+            _ => (
+                StatusCodes.Status500InternalServerError,
+                "Lỗi cơ sở dữ liệu",
+                "Không thể hoàn tất thao tác với cơ sở dữ liệu. Vui lòng thử lại sau.",
+                "Db.DatabaseError")
+        };
+
+        return await WriteProblemAsync(httpContext, pgEx, statusCode, title, detail, errorCode, traceId);
+    }
+
+    private async ValueTask<bool> WriteProblemAsync(
+        HttpContext httpContext,
+        Exception exception,
+        int statusCode,
+        string title,
+        string detail,
+        string errorCode,
+        string traceId)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
+            Instance = httpContext.Request.Path
+        };
+        problem.Extensions["code"] = errorCode;
+        problem.Extensions["traceId"] = traceId;
+
+        httpContext.Response.StatusCode = statusCode;
+        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            Exception = exception,
+            ProblemDetails = problem
+        });
+    }
+
+    private static PostgresException? FindPostgresException(Exception exception)
+    {
+        var current = exception;
+        while (current is not null)
+        {
+            if (current is PostgresException pgEx)
+            {
+                return pgEx;
+            }
+
+            current = current.InnerException;
+        }
+
+        return null;
+    }
+
+    private static string MapUniqueViolationMessage(string? constraintName) =>
+        constraintName switch
+        {
+            "user_accounts_username_key" => "Tên đăng nhập đã tồn tại trong hệ thống.",
+            "user_accounts_email_key" => "Địa chỉ email đã được sử dụng cho tài khoản khác.",
+            "practitioners_user_account_id_key" => "Tài khoản này đã được liên kết với một nhân sự y tế khác.",
+            "practitioners_practitioner_code_key" => "Mã nhân sự y tế đã tồn tại.",
+            "practitioners_license_number_key" => "Số giấy phép hành nghề (GPHN/CCHN) đã tồn tại.",
+            "specialties_code_key" => "Mã chuyên khoa đã tồn tại.",
+            "uq_practitioner_specialty_period" => "Nhân sự đã được phân công chuyên khoa này tại ngày hiệu lực đã chọn.",
+            "uq_exam_cases_open_per_patient_purpose" => "Người khám hiện đang có hồ sơ KSK chưa hoàn tất cho cùng mục đích khám.",
+            "uq_exam_cases_patient_per_contract" => "Người khám đã có hồ sơ KSK trong hợp đồng doanh nghiệp này.",
+            "uq_batch_file_idempotency" => "Tệp Excel này đã được tải lên trước đó cho hợp đồng này.",
+            "uq_diag_order_pending" => "Dịch vụ cận lâm sàng này đang ở trạng thái chờ kết quả cho hồ sơ hiện tại.",
+            "uq_billing_single_confirmed_case" => "Hồ sơ khám này đã được xác nhận thanh toán trước đó.",
+            "uq_patient_identity" => "Số giấy tờ tùy thân (CCCD/Hộ chiếu) đã tồn tại trong danh mục người khám.",
+            _ => "Dữ liệu bị trùng lặp với bản ghi đã tồn tại trong hệ thống."
+        };
+
+    private static string MapCheckViolationMessage(string? constraintName) =>
+        constraintName switch
+        {
+            "ck_users_roles_valid" => "Danh sách vai trò tài khoản không hợp lệ.",
+            "ck_practitioners_license_dates" => "Ngày hết hạn giấy phép hành nghề phải sau ngày cấp.",
+            "ck_spec_no_self_parent" or "ck_spec_two_level" => "Cấu trúc phân cấp chuyên khoa 2 tầng không hợp lệ.",
+            "ck_ps_dates" => "Ngày kết thúc phân công chuyên khoa phải lớn hơn hoặc bằng ngày hiệu lực.",
+            "ck_case_billing_gate" => "Hồ sơ khám chưa được thanh toán hoặc chưa xác nhận công nợ hợp đồng.",
+            "ck_case_amendment_state" => "Thông tin mở đính chính hồ sơ không hợp lệ (lý do tối thiểu 10 ký tự).",
+            "ck_vitals_bp_logic" => "Huyết áp tâm thu phải lớn hơn huyết áp tâm trương.",
+            _ => "Dữ liệu không thỏa mãn ràng buộc nghiệp vụ của cơ sở dữ liệu."
+        };
+
+    private static string MapTriggerMessage(string? messageText)
+    {
+        if (string.IsNullOrWhiteSpace(messageText))
+        {
+            return "Thao tác bị từ chối do vi phạm quy tắc toàn vẹn dữ liệu.";
+        }
+
+        if (messageText.Contains("audit.audit_logs", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Nhật ký kiểm toán (audit log) là bất biến, không cho phép sửa hoặc xóa.";
+        }
+
+        if (messageText.Contains("conclusion_versions", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Phiên bản kết luận đã ký là bất biến, không được phép chỉnh sửa hoặc xóa.";
+        }
+
+        if (messageText.Contains("template_version", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Biểu mẫu đã kích hoạt hoặc đã ngừng áp dụng không cho phép sửa cấu trúc. Vui lòng nhân bản sang phiên bản mới.";
+        }
+
+        if (messageText.Contains("EXEMPTED", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể miễn khám trạm chuyên khoa khi đã có dữ liệu chỉ số lâm sàng.";
+        }
+
+        return $"Thao tác bị từ chối bởi quy tắc bảo vệ dữ liệu: {messageText}";
+    }
+}

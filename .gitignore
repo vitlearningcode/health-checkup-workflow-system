@@ -1,0 +1,20 @@
+﻿# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Frontend (React / Vite)
+client/node_modules/
+client/dist/
+client/.vite/
+*.local
+
+# Secrets & OS
+.env
+.env.*
+**/appsettings.Development.json
+.DS_Store
+Thumbs.db

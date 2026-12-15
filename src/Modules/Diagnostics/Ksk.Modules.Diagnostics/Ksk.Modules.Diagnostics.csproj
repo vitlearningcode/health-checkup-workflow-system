@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ksk.Modules.Diagnostics.Contracts\Ksk.Modules.Diagnostics.Contracts.csproj" />
+    <ProjectReference Include="..\..\HealthCheck\Ksk.Modules.HealthCheck.Contracts\Ksk.Modules.HealthCheck.Contracts.csproj" />
+    <ProjectReference Include="..\..\Iam\Ksk.Modules.Iam.Contracts\Ksk.Modules.Iam.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -3,18 +3,36 @@ using Ksk.SharedKernel.Results;
 using Microsoft.AspNetCore.Http;
 using HttpResults = Microsoft.AspNetCore.Http.Results;
 
-namespace Ksk.Modules.Iam.Presentation;
+namespace Ksk.SharedKernel.Http;
 
-internal static class ResultHttpMapper
+/// <summary>
+/// Maps <see cref="Result"/> and <see cref="Result{TValue}"/> instances to RFC 7807 <see cref="IResult"/> responses
+/// consistently across all Modular Monolith modules.
+/// </summary>
+public static class ResultHttpMapper
 {
+    public static IResult ToHttpResult(this Result result, HttpContext httpContext)
+    {
+        return result.IsSuccess
+            ? HttpResults.NoContent()
+            : ToProblemResult(result.Error, httpContext);
+    }
+
     public static IResult ToHttpResult<TValue>(this Result<TValue> result, HttpContext httpContext)
     {
-        if (result.IsSuccess)
-        {
-            return HttpResults.Ok(result.Value);
-        }
+        return result.IsSuccess
+            ? HttpResults.Ok(result.Value)
+            : ToProblemResult(result.Error, httpContext);
+    }
 
-        return ToProblemResult(result.Error, httpContext);
+    public static IResult ToCreatedHttpResult<TValue>(
+        this Result<TValue> result,
+        Func<TValue, string> uriFactory,
+        HttpContext httpContext)
+    {
+        return result.IsSuccess
+            ? HttpResults.Created(uriFactory(result.Value), result.Value)
+            : ToProblemResult(result.Error, httpContext);
     }
 
     public static IResult ToProblemResult(Error error, HttpContext httpContext)

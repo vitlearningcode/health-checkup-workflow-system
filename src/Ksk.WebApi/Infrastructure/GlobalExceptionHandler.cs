@@ -235,6 +235,21 @@ internal sealed class GlobalExceptionHandler(
             return "Không thể miễn khám trạm chuyên khoa khi đã có dữ liệu chỉ số lâm sàng.";
         }
 
+        if (messageText.Contains("Cannot mark specialty", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể chuyển nhóm chuyên khoa cha đang có chuyên khoa con thành chuyên khoa lá.";
+        }
+
+        if (messageText.Contains("Cannot convert specialty", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể chuyển chuyên khoa lá thành nhóm chuyên khoa cha khi đã có dữ liệu lâm sàng, biểu mẫu hoặc gói khám tham chiếu.";
+        }
+
+        if (messageText.Contains("Parent specialty", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Chuyên khoa cha phải là nhóm chuyên khoa gốc (isLeaf = false, không có cấp cha).";
+        }
+
         return $"Thao tác bị từ chối bởi quy tắc bảo vệ dữ liệu: {messageText}";
     }
 }

@@ -1,6 +1,7 @@
 using Ksk.Modules.Iam.Application.Auth.Dtos;
 using Ksk.Modules.Iam.Application.Auth.GetCurrentUser;
 using Ksk.Modules.Iam.Application.Auth.Login;
+using Ksk.SharedKernel.Http;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;

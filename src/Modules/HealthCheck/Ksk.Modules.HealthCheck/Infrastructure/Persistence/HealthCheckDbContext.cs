@@ -1,0 +1,28 @@
+using Ksk.Modules.HealthCheck.Domain.Audit.Entities;
+using Ksk.Modules.HealthCheck.Domain.Catalog.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ksk.Modules.HealthCheck.Infrastructure.Persistence;
+
+/// <summary>
+/// EF Core DbContext for the Core HealthCheck module (<c>catalog</c>, <c>ksk</c>, and append-only <c>audit</c> writes).
+/// Maintains zero cross-module navigation properties into <c>iam</c>, <c>billing</c>, or <c>diagnostics</c>.
+/// </summary>
+public sealed class HealthCheckDbContext(DbContextOptions<HealthCheckDbContext> options) : DbContext(options)
+{
+    public DbSet<ExamTemplateVersion> ExamTemplateVersions => Set<ExamTemplateVersion>();
+
+    public DbSet<ClinicalParameterDef> ClinicalParameterDefs => Set<ClinicalParameterDef>();
+
+    public DbSet<ServicePackage> ServicePackages => Set<ServicePackage>();
+
+    public DbSet<ServicePackageItem> ServicePackageItems => Set<ServicePackageItem>();
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(HealthCheckDbContext).Assembly);
+    }
+}

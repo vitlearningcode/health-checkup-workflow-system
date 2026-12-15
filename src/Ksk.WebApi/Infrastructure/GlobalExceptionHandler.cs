@@ -186,6 +186,12 @@ internal sealed class GlobalExceptionHandler(
             "practitioners_license_number_key" => "Số giấy phép hành nghề (GPHN/CCHN) đã tồn tại.",
             "specialties_code_key" => "Mã chuyên khoa đã tồn tại.",
             "diagnostic_services_service_code_key" => "Mã dịch vụ cận lâm sàng đã tồn tại.",
+            "uq_template_form_ver" => "Phiên bản biểu mẫu này đã tồn tại.",
+            "uq_template_single_active" => "Mã biểu mẫu này đã có một phiên bản đang ở trạng thái ACTIVE.",
+            "uq_param_def" => "Mã tham số lâm sàng đã tồn tại trong phiên bản biểu mẫu này.",
+            "service_packages_package_code_key" => "Mã gói khám dịch vụ đã tồn tại.",
+            "uq_pkg_item_specialty" => "Chuyên khoa này đã tồn tại trong gói khám.",
+            "uq_pkg_item_diag" => "Dịch vụ cận lâm sàng này đã tồn tại trong gói khám.",
             "uq_practitioner_specialty_period" => "Nhân sự đã được phân công chuyên khoa này tại ngày hiệu lực đã chọn.",
             "uq_exam_cases_open_per_patient_purpose" => "Người khám hiện đang có hồ sơ KSK chưa hoàn tất cho cùng mục đích khám.",
             "uq_exam_cases_patient_per_contract" => "Người khám đã có hồ sơ KSK trong hợp đồng doanh nghiệp này.",
@@ -206,6 +212,9 @@ internal sealed class GlobalExceptionHandler(
             "ck_diag_cat" => "Nhóm dịch vụ cận lâm sàng không hợp lệ.",
             "ck_diag_type" => "Kiểu dữ liệu kết quả cận lâm sàng không hợp lệ.",
             "ck_diag_ref_male" or "ck_diag_ref_female" => "Khoảng tham chiếu bình thường (min/max) của dịch vụ cận lâm sàng không hợp lệ.",
+            "ck_tpl_age" or "ck_tpl_dates" or "ck_tpl_mode" or "ck_tpl_status" => "Thông tin phiên bản biểu mẫu không hợp lệ.",
+            "ck_param_type" or "ck_param_gender" or "ck_param_enum_opts" or "ck_param_valid_range" or "ck_param_norm_male" or "ck_param_norm_female" => "Định nghĩa tham số lâm sàng hoặc khoảng tham chiếu không hợp lệ.",
+            "ck_pkg_purpose" or "ck_pkg_gender" or "ck_pkg_item_type" or "ck_pkg_item_gender" or "ck_pkg_item_xor" => "Thông tin gói khám hoặc hạng mục gói khám không hợp lệ.",
             "ck_case_billing_gate" => "Hồ sơ khám chưa được thanh toán hoặc chưa xác nhận công nợ hợp đồng.",
             "ck_case_amendment_state" => "Thông tin mở đính chính hồ sơ không hợp lệ (lý do tối thiểu 10 ký tự).",
             "ck_vitals_bp_logic" => "Huyết áp tâm thu phải lớn hơn huyết áp tâm trương.",
@@ -252,6 +261,11 @@ internal sealed class GlobalExceptionHandler(
         if (messageText.Contains("Parent specialty", StringComparison.OrdinalIgnoreCase))
         {
             return "Chuyên khoa cha phải là nhóm chuyên khoa gốc (isLeaf = false, không có cấp cha).";
+        }
+
+        if (messageText.Contains("must reference a leaf specialty", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Chỉ được phép gắn chuyên khoa lá (isLeaf = true), không được gắn nhóm chuyên khoa cha.";
         }
 
         return $"Thao tác bị từ chối bởi quy tắc bảo vệ dữ liệu: {messageText}";

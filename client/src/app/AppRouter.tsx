@@ -1,5 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '../features/auth/LoginPage'
+import { PractitionersPage } from '../features/iam/PractitionersPage'
+import { SpecialtiesPage } from '../features/iam/SpecialtiesPage'
+import { UsersPage } from '../features/iam/UsersPage'
 import { Card, CardContent } from '../shared/components/ui'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
@@ -28,20 +31,11 @@ export function AppRouter() {
           <Route index element={<HomePage />} />
 
           <Route element={<RoleGuard allowedRoles={['ADMIN']} />}>
-            <Route
-              path="/admin/users"
-              element={<UpcomingModulePlaceholder title="Quản lý Tài khoản Người dùng" />}
-            />
-            <Route
-              path="/admin/practitioners"
-              element={<UpcomingModulePlaceholder title="Nhân sự Hành nghề & Phân công Chuyên khoa" />}
-            />
+            <Route path="/admin/users" element={<UsersPage />} />
+            <Route path="/admin/practitioners" element={<PractitionersPage />} />
           </Route>
 
-          <Route
-            path="/catalog/specialties"
-            element={<UpcomingModulePlaceholder title="Chuyên khoa 2 tầng & Định giá Khám lẻ" />}
-          />
+          <Route path="/catalog/specialties" element={<SpecialtiesPage />} />
           <Route
             path="/catalog/diagnostic-services"
             element={<UpcomingModulePlaceholder title="Danh mục & Định giá Dịch vụ Cận lâm sàng" />}

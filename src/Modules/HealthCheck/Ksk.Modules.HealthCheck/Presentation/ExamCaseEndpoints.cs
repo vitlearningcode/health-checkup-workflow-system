@@ -1,3 +1,4 @@
+using Ksk.Modules.HealthCheck.Application.Corporate.CheckIn.CheckInCorporateCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.Dtos;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.CancelExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.GetExamCaseById;
@@ -29,6 +30,10 @@ public sealed record RegisterIndividualExamCaseRequest(
     bool ConsentAccepted = true);
 
 public sealed record CancelExamCaseRequest(string CancelReason);
+
+public sealed record CheckInCorporateCaseRequest(
+    MedicalHistoryPayloadDto? MedicalHistory = null,
+    string? PortraitImageUrl = null);
 
 internal static class ExamCaseEndpoints
 {
@@ -144,6 +149,33 @@ internal static class ExamCaseEndpoints
         .RequireAuthorization(policy => policy.RequireRole(KskRoles.Receptionist, KskRoles.Admin))
         .WithName("CancelExamCase")
         .WithSummary("Hủy hồ sơ KSK khi đang ở trạng thái REGISTERED hoặc IN_PROGRESS kèm lý do bắt buộc (RECEPTIONIST / ADMIN)")
+        .Produces<ExamCaseDetailDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        group.MapPost("/{id:guid}/check-in", async (
+            Guid id,
+            [FromBody] CheckInCorporateCaseRequest? request,
+            ISender sender,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(
+                new CheckInCorporateCaseCommand(
+                    id,
+                    request?.MedicalHistory,
+                    request?.PortraitImageUrl),
+                cancellationToken);
+
+            return result.ToHttpResult(httpContext);
+        })
+        .RequireAuthorization(policy => policy.RequireRole(KskRoles.Receptionist, KskRoles.Admin))
+        .WithName("CheckInCorporateCase")
+        .WithSummary("Check-in nhân sự khám đoàn tại quầy: lưu 22 câu tiền sử, mở khóa REGISTERED -> IN_PROGRESS và ghi nhận công nợ CORPORATE_DEBT (RECEPTIONIST / ADMIN)")
         .Produces<ExamCaseDetailDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status401Unauthorized)

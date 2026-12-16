@@ -205,5 +205,10 @@ internal sealed class ExamCaseConfiguration : IEntityTypeConfiguration<ExamCase>
             .WithMany()
             .HasForeignKey(ec => ec.ServicePackageId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(ec => ec.CorporateContract)
+            .WithMany()
+            .HasForeignKey(ec => ec.CorporateContractId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -78,6 +78,8 @@ public sealed class ExamCase
 
     public ServicePackage? ServicePackage { get; set; }
 
+    public CorporateContract? CorporateContract { get; set; }
+
     public ICollection<StationExecution> Stations { get; set; } = new List<StationExecution>();
 
     public Result UnlockAfterGatekeepingPayment()
@@ -111,6 +113,60 @@ public sealed class ExamCase
         }
 
         BillingStatus = CaseBillingStatuses.Paid;
+        Status = ExamCaseStatuses.InProgress;
+        RowVersion++;
+
+        return Result.Success();
+    }
+
+    public Result ValidateCanCheckInCorporate()
+    {
+        if (ExamMode != ExamModes.CorporateBatch)
+        {
+            return Error.Unprocessable(
+                "ExamCase.NotCorporateBatch",
+                $"Hồ sơ '{CaseCode}' là khám cá nhân, không sử dụng quầy Check-in khám đoàn.");
+        }
+
+        if (Status == ExamCaseStatuses.Cancelled)
+        {
+            return Error.Unprocessable(
+                "ExamCase.Cancelled",
+                $"Hồ sơ '{CaseCode}' đã bị hủy, không thể Check-in.");
+        }
+
+        if (Status != ExamCaseStatuses.Registered)
+        {
+            return Error.Conflict(
+                "ExamCase.AlreadyCheckedIn",
+                $"Hồ sơ '{CaseCode}' đã được Check-in trước đó (trạng thái hiện tại: '{Status}').");
+        }
+
+        if (BillingStatus != CaseBillingStatuses.ContractDebt)
+        {
+            return Error.Unprocessable(
+                "ExamCase.InvalidBillingStatus",
+                $"Hồ sơ khám đoàn '{CaseCode}' phải có trạng thái công nợ CONTRACT_DEBT (hiện tại: '{BillingStatus}').");
+        }
+
+        return Result.Success();
+    }
+
+    public Result CheckInCorporate(string medicalHistoryJson, DateTimeOffset declaredAt, string? portraitImageUrl)
+    {
+        var check = ValidateCanCheckInCorporate();
+        if (check.IsFailure)
+        {
+            return check;
+        }
+
+        MedicalHistoryJson = medicalHistoryJson;
+        HistoryDeclaredAt = declaredAt;
+        if (!string.IsNullOrWhiteSpace(portraitImageUrl))
+        {
+            PortraitImageUrl = portraitImageUrl.Trim();
+        }
+
         Status = ExamCaseStatuses.InProgress;
         RowVersion++;
 

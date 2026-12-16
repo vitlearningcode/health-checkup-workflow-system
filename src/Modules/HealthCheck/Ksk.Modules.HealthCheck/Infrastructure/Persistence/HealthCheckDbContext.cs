@@ -21,6 +21,12 @@ public sealed class HealthCheckDbContext(DbContextOptions<HealthCheckDbContext> 
 
     public DbSet<Patient> Patients => Set<Patient>();
 
+    public DbSet<CorporateContract> CorporateContracts => Set<CorporateContract>();
+
+    public DbSet<BatchImportJob> BatchImportJobs => Set<BatchImportJob>();
+
+    public DbSet<BatchImportRow> BatchImportRows => Set<BatchImportRow>();
+
     public DbSet<ExamCase> ExamCases => Set<ExamCase>();
 
     public DbSet<StationExecution> StationExecutions => Set<StationExecution>();

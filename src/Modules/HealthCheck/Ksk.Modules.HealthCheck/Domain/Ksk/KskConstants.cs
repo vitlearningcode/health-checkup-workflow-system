@@ -116,3 +116,55 @@ public static class StationStatuses
         Exempted
     };
 }
+
+public static class CorporateContractStatuses
+{
+    public const string Draft = "DRAFT";
+    public const string Active = "ACTIVE";
+    public const string Completed = "COMPLETED";
+    public const string Cancelled = "CANCELLED";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Draft,
+        Active,
+        Completed,
+        Cancelled
+    };
+}
+
+public static class BatchImportJobStatuses
+{
+    public const string Uploaded = "UPLOADED";
+    public const string Validated = "VALIDATED";
+    public const string PartiallyImported = "PARTIALLY_IMPORTED";
+    public const string Completed = "COMPLETED";
+    public const string Failed = "FAILED";
+    public const string Cancelled = "CANCELLED";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Uploaded,
+        Validated,
+        PartiallyImported,
+        Completed,
+        Failed,
+        Cancelled
+    };
+}
+
+public static class BatchImportRowStatuses
+{
+    public const string Valid = "VALID";
+    public const string Invalid = "INVALID";
+    public const string Imported = "IMPORTED";
+    public const string SkippedDuplicate = "SKIPPED_DUPLICATE";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Valid,
+        Invalid,
+        Imported,
+        SkippedDuplicate
+    };
+}

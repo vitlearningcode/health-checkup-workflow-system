@@ -1,25 +1,16 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '../features/auth/LoginPage'
+import { ServicePackageDetailPage } from '../features/catalog/ServicePackageDetailPage'
+import { ServicePackagesPage } from '../features/catalog/ServicePackagesPage'
+import { TemplateDetailPage } from '../features/catalog/TemplateDetailPage'
+import { TemplatesPage } from '../features/catalog/TemplatesPage'
+import { DiagnosticServicesPage } from '../features/diagnostics/DiagnosticServicesPage'
 import { PractitionersPage } from '../features/iam/PractitionersPage'
 import { SpecialtiesPage } from '../features/iam/SpecialtiesPage'
 import { UsersPage } from '../features/iam/UsersPage'
-import { Card, CardContent } from '../shared/components/ui'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
 import { RequireAuth, RoleGuard } from './RoleGuard'
-
-function UpcomingModulePlaceholder({ title }: { title: string }) {
-  return (
-    <Card>
-      <CardContent className="py-10 text-center">
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Màn hình đang được kết nối trong lộ trình triển khai giao diện.
-        </p>
-      </CardContent>
-    </Card>
-  )
-}
 
 export function AppRouter() {
   return (
@@ -38,23 +29,14 @@ export function AppRouter() {
           <Route path="/catalog/specialties" element={<SpecialtiesPage />} />
           <Route
             path="/catalog/diagnostic-services"
-            element={<UpcomingModulePlaceholder title="Danh mục & Định giá Dịch vụ Cận lâm sàng" />}
+            element={<DiagnosticServicesPage />}
           />
-          <Route
-            path="/catalog/templates"
-            element={<UpcomingModulePlaceholder title="Phiên bản Biểu mẫu & Tham số Lâm sàng" />}
-          />
-          <Route
-            path="/catalog/templates/:id"
-            element={<UpcomingModulePlaceholder title="Chi tiết Phiên bản Biểu mẫu & Tham số" />}
-          />
-          <Route
-            path="/catalog/service-packages"
-            element={<UpcomingModulePlaceholder title="Quản lý Gói khám Dịch vụ" />}
-          />
+          <Route path="/catalog/templates" element={<TemplatesPage />} />
+          <Route path="/catalog/templates/:id" element={<TemplateDetailPage />} />
+          <Route path="/catalog/service-packages" element={<ServicePackagesPage />} />
           <Route
             path="/catalog/service-packages/:id"
-            element={<UpcomingModulePlaceholder title="Chi tiết Gói khám Dịch vụ" />}
+            element={<ServicePackageDetailPage />}
           />
         </Route>
       </Route>

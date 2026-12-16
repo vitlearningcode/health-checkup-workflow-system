@@ -108,7 +108,7 @@ internal sealed class ConfirmGatekeepingPaymentCommandHandler(
                 EntitySchema: "billing",
                 EntityName: "payment_records",
                 EntityId: record.Id,
-                Reason: $"Thu phí cổng vào (Cách A) cho hồ sơ {snapshot.CaseCode} — Biên lai {record.ReceiptCode}",
+                Reason: $"Xác nhận thanh toán đầu vào cho hồ sơ {snapshot.CaseCode} — Biên lai {record.ReceiptCode}",
                 BeforeSnapshot: JsonSerializer.Serialize(new
                 {
                     snapshot.CaseCode,

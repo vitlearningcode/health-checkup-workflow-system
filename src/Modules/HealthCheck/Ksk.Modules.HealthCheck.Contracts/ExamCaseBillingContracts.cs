@@ -1,7 +1,7 @@
 namespace Ksk.Modules.HealthCheck.Contracts;
 
 /// <summary>
-/// Summary of an individual <c>REGISTERED</c> / <c>UNPAID</c> exam case awaiting Mode A gatekeeping payment.
+/// Summary of an individual <c>REGISTERED</c> / <c>UNPAID</c> exam case awaiting Upfront Intake Billing confirmation.
 /// </summary>
 public sealed record PendingBillingCaseDto(
     Guid ExamCaseId,

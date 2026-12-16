@@ -15,7 +15,7 @@ description: Use when building React 19 + TypeScript UI screens, TanStack Query/
   - `catalog` (Specialties 2-level tree, Diagnostic Services & Pricing, Template Versions & Parameters, Service Packages)
   - `reception` (Patient lookup/create, Individual Registration + 22-question History Form, ON_DEMAND picker)
   - `corporate` (Contracts, Excel Upload/Validate/Error Download/Commit, Exam-Day Check-In desk)
-  - `billing` (Cashier intake confirmation — Cách A)
+  - `billing` (Cashier intake confirmation — Upfront Intake Billing)
   - `stations` (Nurse Vitals with live BMI preview, Specialty Doctor Queue + Dynamic Clinical Form + Supplemental Order modal + Exempt modal)
   - `diagnostics` (CLS Queue + Numeric/Text/Panel JSON result entry with live abnormal preview)
   - `conclusion` (Concluding Doctor review cockpit, Rule Engine suggestion vs Override, v1 Lock, Amended v2+, PDF Mẫu 03 download)

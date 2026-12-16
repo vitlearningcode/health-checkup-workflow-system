@@ -24,7 +24,7 @@ internal static class BillingEndpoints
     public static void MapBillingEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/billing")
-            .WithTags("Billing — Gatekeeping Mode A")
+            .WithTags("Billing — Upfront Intake Billing")
             .RequireAuthorization(policy => policy.RequireRole(KskRoles.Cashier, KskRoles.Admin));
 
         group.MapGet("/pending-cases", async (
@@ -58,7 +58,7 @@ internal static class BillingEndpoints
             return result.ToCreatedHttpResult(p => $"/api/v1/billing/payments/{p.Id}", httpContext);
         })
         .WithName("ConfirmGatekeepingPayment")
-        .WithSummary("Xác nhận thu phí cổng vào Cách A (tạo biên lai CONFIRMED và mở khóa REGISTERED -> IN_PROGRESS) (CASHIER / ADMIN)")
+        .WithSummary("Xác nhận thanh toán đầu vào (tạo biên lai CONFIRMED và mở khóa REGISTERED -> IN_PROGRESS) (CASHIER / ADMIN)")
         .Produces<BillingPaymentDto>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status401Unauthorized)

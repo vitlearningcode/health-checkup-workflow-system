@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Billing\Ksk.Modules.Billing\Ksk.Modules.Billing.csproj" />
     <ProjectReference Include="..\..\src\Modules\Diagnostics\Ksk.Modules.Diagnostics\Ksk.Modules.Diagnostics.csproj" />
     <ProjectReference Include="..\..\src\Modules\HealthCheck\Ksk.Modules.HealthCheck\Ksk.Modules.HealthCheck.csproj" />
     <ProjectReference Include="..\..\src\Modules\Iam\Ksk.Modules.Iam\Ksk.Modules.Iam.csproj" />

@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Text;
+using Ksk.Modules.Diagnostics;
+using Ksk.Modules.HealthCheck;
 using Ksk.Modules.Iam;
 using Ksk.Modules.Iam.Infrastructure.Security;
 using Ksk.SharedKernel.Abstractions;
@@ -24,10 +26,14 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(IamModuleExtensions).Assembly);
+    cfg.RegisterServicesFromAssembly(typeof(DiagnosticsModuleExtensions).Assembly);
+    cfg.RegisterServicesFromAssembly(typeof(HealthCheckModuleExtensions).Assembly);
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
 builder.Services.AddIamModule(builder.Configuration);
+builder.Services.AddDiagnosticsModule(builder.Configuration);
+builder.Services.AddHealthCheckModule(builder.Configuration);
 
 var jwtOptions = builder.Configuration
     .GetSection(JwtOptions.SectionName)
@@ -152,6 +158,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapIamEndpoints();
+app.MapDiagnosticsEndpoints();
+app.MapHealthCheckEndpoints();
 
 app.Run();
 

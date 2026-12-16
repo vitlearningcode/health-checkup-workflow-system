@@ -1,0 +1,50 @@
+using FluentValidation;
+using Ksk.Modules.HealthCheck.Application.Catalog.Packages.AddServicePackageItem;
+using Ksk.Modules.HealthCheck.Application.Catalog.Packages.CreateServicePackage;
+using Ksk.Modules.HealthCheck.Application.Catalog.Packages.UpdateServicePackage;
+using Ksk.Modules.HealthCheck.Application.Catalog.Templates.AddClinicalParameter;
+using Ksk.Modules.HealthCheck.Application.Catalog.Templates.CreateTemplate;
+using Ksk.Modules.HealthCheck.Application.Catalog.Templates.UpdateClinicalParameter;
+using Ksk.Modules.HealthCheck.Domain.Catalog.Repositories;
+using Ksk.Modules.HealthCheck.Infrastructure.Persistence;
+using Ksk.Modules.HealthCheck.Infrastructure.Persistence.Repositories;
+using Ksk.Modules.HealthCheck.Presentation;
+using Ksk.SharedKernel.Abstractions;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Ksk.Modules.HealthCheck;
+
+public static class HealthCheckModuleExtensions
+{
+    public static IServiceCollection AddHealthCheckModule(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("HealthCheckDb");
+        services.AddDbContext<HealthCheckDbContext>(options =>
+            options.UseNpgsql(connectionString));
+
+        services.AddScoped<IAuditLogWriter, EfAuditLogWriter>();
+        services.AddScoped<IExamTemplateRepository, EfExamTemplateRepository>();
+        services.AddScoped<IServicePackageRepository, EfServicePackageRepository>();
+
+        services.AddScoped<IValidator<CreateTemplateCommand>, CreateTemplateCommandValidator>();
+        services.AddScoped<IValidator<AddClinicalParameterCommand>, AddClinicalParameterCommandValidator>();
+        services.AddScoped<IValidator<UpdateClinicalParameterCommand>, UpdateClinicalParameterCommandValidator>();
+        services.AddScoped<IValidator<CreateServicePackageCommand>, CreateServicePackageCommandValidator>();
+        services.AddScoped<IValidator<UpdateServicePackageCommand>, UpdateServicePackageCommandValidator>();
+        services.AddScoped<IValidator<AddServicePackageItemCommand>, AddServicePackageItemCommandValidator>();
+
+        return services;
+    }
+
+    public static IEndpointRouteBuilder MapHealthCheckEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapTemplateEndpoints();
+        app.MapServicePackageEndpoints();
+        return app;
+    }
+}

@@ -1,0 +1,68 @@
+# HealthCheck KSK — Design Tokens & UI Specification (`Swiss Clinical Workstation`)
+
+Reference screen: **Figma — Chi tiết phiên bản biểu mẫu (`Mẫu số 03` · TT 25/2026/TT-BYT)**.
+Applies across **Phase 2, Phase 3, and Phase 4** frontend implementations. Always load `.agent/skills/ksk-clinical-design/SKILL.md` alongside this file.
+
+---
+
+## 1. Color Tokens
+
+| Token / Role | Hex | Tailwind / CSS Mapping | Usage |
+| :--- | :--- | :--- | :--- |
+| **Canvas Background** | `#F6F7F9` | `bg-[#F6F7F9]` / `--color-canvas` | Main page workspace background |
+| **Primary Surface** | `#FFFFFF` | `bg-white` / `--color-surface` | Cards, tables, summary strips, topbar, inputs |
+| **Sidebar / Footer Surface** | `#FAFBFC` | `bg-[#FAFBFC]` / `--color-sidebar` | Left sidebar (`240px`), table footer bars |
+| **Subtle Header / Notice** | `#F8FAFC` | `bg-slate-50` | Table headers (`<thead>`), legal lock strips |
+| **Hairline Border** | `#E2E8F0` | `border-slate-200` (`1px solid`) | All cards, tables, summary dividers, sidebar/topbar |
+| **Row Hairline** | `#F1F5F9` | `border-slate-100` | Internal table row dividers |
+| **Brand Clinical Teal** | `#0F766E` | `teal-700` / `--color-clinical` | Primary buttons, active nav bar (`2px`), focus ring |
+| **Brand Clinical Hover** | `#115E59` | `teal-800` | Primary button hover state |
+| **Active Nav Tint** | `#F0FDFA` | `bg-teal-50` | Active sidebar link background & subtle outline button hover |
+| **Ink Primary** | `#0F172A` | `text-slate-900` | Page titles, codes, primary cell values |
+| **Ink Secondary** | `#334155` | `text-slate-700` | Standard body text, clinical descriptions |
+| **Ink Muted** | `#64748B` | `text-slate-500` | Table headers, breadcrumbs, metadata labels |
+| **Status: Legal Active** | `#047857` / `#10B981` | `text-emerald-700`, dot `bg-emerald-500`, `bg-emerald-50` | `ACTIVE`, `CONCLUDED_LOCKED`, active account/license |
+| **Status: Draft / Amended** | `#B45309` / `#F59E0B` | `text-amber-700`, dot `bg-amber-500`, `bg-amber-50` | `DRAFT`, `AMENDED`, pending review |
+| **Status: Retired / Locked** | `#475569` / `#94A3B8` | `text-slate-600`, dot `bg-slate-400`, `bg-slate-100` | `RETIRED`, deactivated user/service |
+| **Alert: Clinical / Error** | `#B91C1C` / `#EF4444` | `text-red-700`, dot `bg-red-500`, `bg-red-50` | `ABNORMAL`, `HIGH`/`LOW` critical, expired CCHN |
+
+---
+
+## 2. Typography & Numeric Formatting
+
+| Role | Font Family | Weights | Size / Line Height | Rules |
+| :--- | :--- | :--- | :--- | :--- |
+| **Sans (Vietnamese UI)** | `Be Vietnam Pro` | `400, 500, 600, 700` | Base `13px–14px` | Clean Vietnamese diacritics at high density |
+| **Monospace (Clinical/Codes)** | `IBM Plex Mono` | `400, 500` | `11.5px–13px` | Mandatory `font-variant-numeric: tabular-nums` |
+| **Eyebrow / Section Label** | `Be Vietnam Pro` | `600` | `11px` (`tracking-wider`, uppercase) | Page eyebrows, sidebar groups, table `<th>` |
+| **Page Title (`h1`)** | `Be Vietnam Pro` | `700` | `20px` (`text-xl`, `tracking-tight`) | Main screen header |
+| **Card / Section Title (`h2`)** | `Be Vietnam Pro` | `600–700` | `15px` (`text-[15px]`) | Table card headers, modal headers |
+| **Table Body Cell** | `Be Vietnam Pro` | `400–500` | `13px` (`text-[13px]`) | Default table cell content |
+
+- Always apply `tabular-nums` (or `font-mono tabular-nums`) to **VND prices (`450.000 đ`)**, **row indices (`01`)**, **template/service/parameter codes**, **age/vital thresholds**, and **counts (`Hiển thị 10 / 38 chỉ tiêu`)**.
+
+---
+
+## 3. Layout, Spacing & Radii
+
+- **Sidebar:** `240px` width (`w-60`), `#FAFBFC`, `border-r border-slate-200`. Active item: `bg-[#F0FDFA] text-[#0F766E] font-semibold` with a `2px solid #0F766E` left indicator bar. Account block + sign-out icon button fixed at bottom.
+- **Topbar:** `52px` height (`h-[52px]`), `#FFFFFF`, `border-b border-slate-200`. Left: dynamic breadcrumb. Right: compact role indicator (`• ADMIN`).
+- **Workspace Container:** `max-w-[1400px]`, padding `px-6 py-5`, vertical section gap `space-y-4`.
+- **Border Radius:**
+  - `rounded-md` (`6px`): Cards, tables, summary strips, buttons, inputs, selects, banners, modals.
+  - `rounded-sm` (`4px`): Compact semantic status tags.
+  - **Disallowed:** `rounded-2xl`, `rounded-3xl`, card `shadow-sm/md/lg`.
+- **Summary Strip Pattern:** Single `bg-white border border-slate-200 rounded-md grid divide-x divide-slate-200`, cell padding `px-4 py-3`, zero decorative icon circles.
+
+---
+
+## 4. High-Density Table & Badge Rules
+
+- **Table Density (`1440×900` target: 8–10 visible rows):**
+  - Header `<th>`: `bg-[#F8FAFC] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200`.
+  - Body `<td>`: `px-3 py-2 text-[13px] text-slate-700 border-b border-slate-100 align-middle`.
+  - Text overflow: `truncate` or `line-clamp-1`; pair codes + names in a tight 2-line cell (`font-mono text-[12px] font-medium text-slate-900` over `text-[13px] text-slate-600`).
+  - Footer: `bg-[#FAFBFC] px-4 py-2.5 border-t border-slate-200 text-[12px] text-slate-500 flex items-center justify-between`.
+- **Badge Discipline (Anti-Pastel-Spam):**
+  - **Semantic Status Only:** Use status dot + subtle semantic tag (`ACTIVE`, `DRAFT`, `RETIRED`, `CONCLUDED_LOCKED`, `AMENDED`, `ABNORMAL`, `HIGH`, `LOW`, expired license).
+  - **Plain Metadata:** Render `NUMERIC`, `TEXT`, `ENUM`, `BOOLEAN` in plain `font-mono text-[11.5px] text-slate-500`. Render applicability/flags as dot-joined text (`Tất cả · Bắt buộc`, `Chỉ Nữ · Tùy chọn`).

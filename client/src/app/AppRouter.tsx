@@ -1,0 +1,85 @@
+import { Suspense, lazy } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { LoginPage } from '../features/auth/LoginPage'
+import { PageLoader } from '../shared/components/ui'
+import { AppLayout } from './AppLayout'
+import { HomePage } from './HomePage'
+import { RequireAuth, RoleGuard } from './RoleGuard'
+
+const UsersPage = lazy(() =>
+  import('../features/iam/UsersPage').then((m) => ({ default: m.UsersPage })),
+)
+const PractitionersPage = lazy(() =>
+  import('../features/iam/PractitionersPage').then((m) => ({
+    default: m.PractitionersPage,
+  })),
+)
+const SpecialtiesPage = lazy(() =>
+  import('../features/iam/SpecialtiesPage').then((m) => ({
+    default: m.SpecialtiesPage,
+  })),
+)
+const DiagnosticServicesPage = lazy(() =>
+  import('../features/diagnostics/DiagnosticServicesPage').then((m) => ({
+    default: m.DiagnosticServicesPage,
+  })),
+)
+const TemplatesPage = lazy(() =>
+  import('../features/catalog/TemplatesPage').then((m) => ({
+    default: m.TemplatesPage,
+  })),
+)
+const TemplateDetailPage = lazy(() =>
+  import('../features/catalog/TemplateDetailPage').then((m) => ({
+    default: m.TemplateDetailPage,
+  })),
+)
+const ServicePackagesPage = lazy(() =>
+  import('../features/catalog/ServicePackagesPage').then((m) => ({
+    default: m.ServicePackagesPage,
+  })),
+)
+const ServicePackageDetailPage = lazy(() =>
+  import('../features/catalog/ServicePackageDetailPage').then((m) => ({
+    default: m.ServicePackageDetailPage,
+  })),
+)
+
+export function AppRouter() {
+  return (
+    <Suspense fallback={<PageLoader message="Đang tải màn hình nghiệp vụ..." />}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route element={<RequireAuth />}>
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+
+            <Route element={<RoleGuard allowedRoles={['ADMIN']} />}>
+              <Route path="/admin/users" element={<UsersPage />} />
+              <Route path="/admin/practitioners" element={<PractitionersPage />} />
+            </Route>
+
+            <Route path="/catalog/specialties" element={<SpecialtiesPage />} />
+            <Route
+              path="/catalog/diagnostic-services"
+              element={<DiagnosticServicesPage />}
+            />
+            <Route path="/catalog/templates" element={<TemplatesPage />} />
+            <Route path="/catalog/templates/:id" element={<TemplateDetailPage />} />
+            <Route
+              path="/catalog/service-packages"
+              element={<ServicePackagesPage />}
+            />
+            <Route
+              path="/catalog/service-packages/:id"
+              element={<ServicePackageDetailPage />}
+            />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  )
+}

@@ -138,7 +138,19 @@ export function PractitionersPage() {
             </div>
           ) : practitionersQuery.isError ? (
             <div className="p-5">
-              <Alert variant="error" title="Không tải được dữ liệu nhân sự">
+              <Alert
+                variant="error"
+                title="Không tải được dữ liệu nhân sự"
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => void practitionersQuery.refetch()}
+                  >
+                    Thử tải lại
+                  </Button>
+                }
+              >
                 {extractApiErrorMessage(practitionersQuery.error)}
               </Alert>
             </div>

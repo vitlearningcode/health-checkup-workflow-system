@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { extractApiErrorMessage } from '../../../shared/api/problemDetails'
 import {
@@ -33,8 +33,28 @@ export function PractitionerFormModal({
   onClose,
   editingPractitioner,
 }: PractitionerFormModalProps) {
+  if (!isOpen) {
+    return null
+  }
+
+  return (
+    <PractitionerFormModalInner
+      key={editingPractitioner?.id ?? 'new-practitioner'}
+      onClose={onClose}
+      editingPractitioner={editingPractitioner}
+    />
+  )
+}
+
+function PractitionerFormModalInner({
+  onClose,
+  editingPractitioner,
+}: {
+  onClose: () => void
+  editingPractitioner: PractitionerDto | null
+}) {
   const toast = useToast()
-  const usersQuery = useUsersQuery(undefined, isOpen)
+  const usersQuery = useUsersQuery(undefined, true)
   const createMutation = useCreatePractitionerMutation()
   const updateMutation = useUpdatePractitionerMutation()
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -42,62 +62,46 @@ export function PractitionerFormModal({
   const isEditing = Boolean(editingPractitioner)
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
+  const initialValues = useMemo<UpsertPractitionerFormValues>(
+    () =>
+      editingPractitioner
+        ? {
+            userAccountId: editingPractitioner.userAccountId ?? '',
+            practitionerCode: editingPractitioner.practitionerCode,
+            fullName: editingPractitioner.fullName,
+            professionalTitle: editingPractitioner.professionalTitle,
+            licenseNumber: editingPractitioner.licenseNumber,
+            licenseIssuedDate: editingPractitioner.licenseIssuedDate,
+            licenseExpiryDate: editingPractitioner.licenseExpiryDate ?? '',
+            canConcludeKsk: editingPractitioner.canConcludeKsk,
+            signatureImageUrl: editingPractitioner.signatureImageUrl ?? '',
+            isActive: editingPractitioner.isActive,
+          }
+        : {
+            userAccountId: '',
+            practitionerCode: '',
+            fullName: '',
+            professionalTitle: '',
+            licenseNumber: '',
+            licenseIssuedDate: getTodayIsoDate(),
+            licenseExpiryDate: '',
+            canConcludeKsk: false,
+            signatureImageUrl: '',
+            isActive: true,
+          },
+    [editingPractitioner],
+  )
+
   const {
     register,
     handleSubmit,
-    reset,
     getValues,
     setValue,
     formState: { errors },
   } = useForm<UpsertPractitionerFormValues>({
     resolver: zodResolver(upsertPractitionerSchema),
-    defaultValues: {
-      userAccountId: '',
-      practitionerCode: '',
-      fullName: '',
-      professionalTitle: '',
-      licenseNumber: '',
-      licenseIssuedDate: getTodayIsoDate(),
-      licenseExpiryDate: '',
-      canConcludeKsk: false,
-      signatureImageUrl: '',
-      isActive: true,
-    },
+    defaultValues: initialValues,
   })
-
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-    setSubmitError(null)
-    if (editingPractitioner) {
-      reset({
-        userAccountId: editingPractitioner.userAccountId ?? '',
-        practitionerCode: editingPractitioner.practitionerCode,
-        fullName: editingPractitioner.fullName,
-        professionalTitle: editingPractitioner.professionalTitle,
-        licenseNumber: editingPractitioner.licenseNumber,
-        licenseIssuedDate: editingPractitioner.licenseIssuedDate,
-        licenseExpiryDate: editingPractitioner.licenseExpiryDate ?? '',
-        canConcludeKsk: editingPractitioner.canConcludeKsk,
-        signatureImageUrl: editingPractitioner.signatureImageUrl ?? '',
-        isActive: editingPractitioner.isActive,
-      })
-    } else {
-      reset({
-        userAccountId: '',
-        practitionerCode: '',
-        fullName: '',
-        professionalTitle: '',
-        licenseNumber: '',
-        licenseIssuedDate: getTodayIsoDate(),
-        licenseExpiryDate: '',
-        canConcludeKsk: false,
-        signatureImageUrl: '',
-        isActive: true,
-      })
-    }
-  }, [isOpen, editingPractitioner, reset])
 
   const handleUserAccountChange = (accountId: string) => {
     setValue('userAccountId', accountId, { shouldDirty: true })
@@ -112,7 +116,8 @@ export function PractitionerFormModal({
   const onSubmit = async (values: UpsertPractitionerFormValues) => {
     setSubmitError(null)
     const payload = {
-      userAccountId: values.userAccountId.trim() === '' ? null : values.userAccountId.trim(),
+      userAccountId:
+        values.userAccountId.trim() === '' ? null : values.userAccountId.trim(),
       practitionerCode: values.practitionerCode.trim(),
       fullName: values.fullName.trim(),
       professionalTitle: values.professionalTitle.trim(),
@@ -164,7 +169,7 @@ export function PractitionerFormModal({
 
   return (
     <Modal
-      isOpen={isOpen}
+      isOpen
       onClose={onClose}
       title={
         isEditing

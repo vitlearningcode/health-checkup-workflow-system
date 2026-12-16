@@ -72,9 +72,10 @@ function ServicePackageFormModalInner({
 
   const templates = templatesQuery.data ?? []
   const defaultTemplateId = useMemo(() => {
-    const activeTpl = templates.find((t) => t.status === 'ACTIVE')
-    return activeTpl?.id ?? templates[0]?.id ?? ''
-  }, [templates])
+    const list = templatesQuery.data ?? []
+    const activeTpl = list.find((t) => t.status === 'ACTIVE')
+    return activeTpl?.id ?? list[0]?.id ?? ''
+  }, [templatesQuery.data])
 
   const initialValues = useMemo<UpsertServicePackageFormValues>(
     () =>

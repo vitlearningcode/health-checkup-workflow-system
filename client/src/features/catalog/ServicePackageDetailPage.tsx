@@ -43,7 +43,7 @@ import {
   useRemoveServicePackageItemMutation,
   useServicePackageDetailQuery,
 } from './hooks'
-import { computeSavingsInfo } from './ServicePackagesPage'
+import { computeSavingsInfo } from './schemas'
 import type { ServicePackageItemDto } from './types'
 
 export function ServicePackageDetailPage() {
@@ -107,7 +107,19 @@ export function ServicePackageDetailPage() {
           <ArrowLeft className="h-4 w-4" />
           Quay lại danh sách gói khám
         </Link>
-        <Alert variant="error" title="Không tải được chi tiết gói khám">
+        <Alert
+          variant="error"
+          title="Không tải được chi tiết gói khám"
+          action={
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void detailQuery.refetch()}
+            >
+              Thử tải lại
+            </Button>
+          }
+        >
           {extractApiErrorMessage(detailQuery.error, 'Gói khám không tồn tại.')}
         </Alert>
       </div>

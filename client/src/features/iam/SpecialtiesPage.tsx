@@ -194,7 +194,19 @@ export function SpecialtiesPage() {
             </div>
           ) : treeQuery.isError ? (
             <div className="p-5">
-              <Alert variant="error" title="Không tải được danh mục chuyên khoa">
+              <Alert
+                variant="error"
+                title="Không tải được danh mục chuyên khoa"
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => void treeQuery.refetch()}
+                  >
+                    Thử tải lại
+                  </Button>
+                }
+              >
                 {extractApiErrorMessage(treeQuery.error)}
               </Alert>
             </div>

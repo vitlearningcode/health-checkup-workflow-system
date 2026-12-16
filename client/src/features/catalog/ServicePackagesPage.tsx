@@ -30,13 +30,7 @@ import {
 import { formatCurrencyVnd } from '../../shared/utils/format'
 import { ServicePackageFormModal } from './components/ServicePackageFormModal'
 import { useServicePackagesQuery } from './hooks'
-
-export function computeSavingsInfo(basePrice: number, totalRetailPrice: number) {
-  const diff = totalRetailPrice - basePrice
-  const percent =
-    totalRetailPrice > 0 ? Math.round((diff / totalRetailPrice) * 100) : 0
-  return { diff, percent }
-}
+import { computeSavingsInfo } from './schemas'
 
 export function ServicePackagesPage() {
   const { isAdmin } = useAuth()
@@ -146,7 +140,19 @@ export function ServicePackagesPage() {
       {packagesQuery.isLoading ? (
         <PageLoader message="Đang tải danh sách gói khám dịch vụ..." />
       ) : packagesQuery.isError ? (
-        <Alert variant="error" title="Không tải được danh sách gói khám">
+        <Alert
+          variant="error"
+          title="Không tải được danh sách gói khám"
+          action={
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void packagesQuery.refetch()}
+            >
+              Thử tải lại
+            </Button>
+          }
+        >
           {extractApiErrorMessage(packagesQuery.error)}
         </Alert>
       ) : displayedPackages.length === 0 ? (

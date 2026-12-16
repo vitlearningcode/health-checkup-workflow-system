@@ -197,7 +197,19 @@ export function DiagnosticServicesPage() {
             </div>
           ) : servicesQuery.isError ? (
             <div className="p-5">
-              <Alert variant="error" title="Không tải được danh mục CLS">
+              <Alert
+                variant="error"
+                title="Không tải được danh mục CLS"
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => void servicesQuery.refetch()}
+                  >
+                    Thử tải lại
+                  </Button>
+                }
+              >
                 {extractApiErrorMessage(servicesQuery.error)}
               </Alert>
             </div>

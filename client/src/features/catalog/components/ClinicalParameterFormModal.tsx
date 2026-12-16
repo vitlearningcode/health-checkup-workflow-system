@@ -56,7 +56,7 @@ export function ClinicalParameterFormModal({
 
   return (
     <ClinicalParameterFormModalInner
-      key={editingParam?.id ?? `new-param-${defaultSpecialtyId ?? 'any'}`}
+      key={editingParam?.id ?? `new-param-${defaultSpecialtyId ?? 'default'}`}
       onClose={onClose}
       templateId={templateId}
       editingParam={editingParam}

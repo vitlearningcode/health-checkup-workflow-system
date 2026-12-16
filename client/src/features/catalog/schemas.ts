@@ -321,3 +321,10 @@ export const addServicePackageItemSchema = z
 export type AddServicePackageItemFormValues = z.infer<
   typeof addServicePackageItemSchema
 >
+
+export function computeSavingsInfo(basePrice: number, totalRetailPrice: number) {
+  const diff = totalRetailPrice - basePrice
+  const percent =
+    totalRetailPrice > 0 ? Math.round((diff / totalRetailPrice) * 100) : 0
+  return { diff, percent }
+}

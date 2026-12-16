@@ -173,7 +173,19 @@ export function TemplateDetailPage() {
           <ArrowLeft className="h-4 w-4" />
           Quay lại danh sách biểu mẫu
         </Link>
-        <Alert variant="error" title="Không tải được chi tiết biểu mẫu">
+        <Alert
+          variant="error"
+          title="Không tải được chi tiết biểu mẫu"
+          action={
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => void detailQuery.refetch()}
+            >
+              Thử tải lại
+            </Button>
+          }
+        >
           {extractApiErrorMessage(detailQuery.error, 'Biểu mẫu không tồn tại.')}
         </Alert>
       </div>

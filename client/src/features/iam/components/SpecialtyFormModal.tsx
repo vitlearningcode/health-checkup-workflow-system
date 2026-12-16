@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { extractApiErrorMessage } from '../../../shared/api/problemDetails'
 import {
@@ -32,6 +32,32 @@ export function SpecialtyFormModal({
   defaultParentId = null,
   parentCandidates,
 }: SpecialtyFormModalProps) {
+  if (!isOpen) {
+    return null
+  }
+
+  return (
+    <SpecialtyFormModalInner
+      key={editingSpecialty?.id ?? `new-specialty-${defaultParentId ?? 'root'}`}
+      onClose={onClose}
+      editingSpecialty={editingSpecialty}
+      defaultParentId={defaultParentId}
+      parentCandidates={parentCandidates}
+    />
+  )
+}
+
+function SpecialtyFormModalInner({
+  onClose,
+  editingSpecialty,
+  defaultParentId,
+  parentCandidates,
+}: {
+  onClose: () => void
+  editingSpecialty: SpecialtyDto | null
+  defaultParentId: string | null
+  parentCandidates: readonly SpecialtyDto[]
+}) {
   const toast = useToast()
   const createMutation = useCreateSpecialtyMutation()
   const updateMutation = useUpdateSpecialtyMutation()
@@ -40,59 +66,49 @@ export function SpecialtyFormModal({
   const isEditing = Boolean(editingSpecialty)
   const isSubmitting = createMutation.isPending || updateMutation.isPending
 
+  const initialValues = useMemo<UpsertSpecialtyFormValues>(
+    () =>
+      editingSpecialty
+        ? {
+            parentSpecialtyId: editingSpecialty.parentSpecialtyId ?? '',
+            code: editingSpecialty.code,
+            name: editingSpecialty.name,
+            isLeaf: editingSpecialty.isLeaf,
+            defaultPrice: editingSpecialty.defaultPrice,
+            displayOrder: editingSpecialty.displayOrder,
+            isActive: editingSpecialty.isActive,
+          }
+        : {
+            parentSpecialtyId: defaultParentId ?? '',
+            code: '',
+            name: '',
+            isLeaf: true,
+            defaultPrice: 50000,
+            displayOrder: 1,
+            isActive: true,
+          },
+    [editingSpecialty, defaultParentId],
+  )
+
   const {
     register,
     handleSubmit,
-    reset,
     setValue,
     control,
     formState: { errors },
   } = useForm<UpsertSpecialtyFormValues>({
     resolver: zodResolver(upsertSpecialtySchema),
-    defaultValues: {
-      parentSpecialtyId: '',
-      code: '',
-      name: '',
-      isLeaf: true,
-      defaultPrice: 50000,
-      displayOrder: 1,
-      isActive: true,
-    },
+    defaultValues: initialValues,
   })
 
   const parentSpecialtyId = useWatch({ control, name: 'parentSpecialtyId' })
   const isLeaf = useWatch({ control, name: 'isLeaf' })
 
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-    setSubmitError(null)
-    if (editingSpecialty) {
-      reset({
-        parentSpecialtyId: editingSpecialty.parentSpecialtyId ?? '',
-        code: editingSpecialty.code,
-        name: editingSpecialty.name,
-        isLeaf: editingSpecialty.isLeaf,
-        defaultPrice: editingSpecialty.defaultPrice,
-        displayOrder: editingSpecialty.displayOrder,
-        isActive: editingSpecialty.isActive,
-      })
-    } else {
-      reset({
-        parentSpecialtyId: defaultParentId ?? '',
-        code: '',
-        name: '',
-        isLeaf: true,
-        defaultPrice: 50000,
-        displayOrder: 1,
-        isActive: true,
-      })
-    }
-  }, [isOpen, editingSpecialty, defaultParentId, reset])
-
   const handleParentChange = (nextParentId: string) => {
-    setValue('parentSpecialtyId', nextParentId, { shouldValidate: true, shouldDirty: true })
+    setValue('parentSpecialtyId', nextParentId, {
+      shouldValidate: true,
+      shouldDirty: true,
+    })
     if (nextParentId !== '') {
       setValue('isLeaf', true, { shouldValidate: true })
     }
@@ -109,7 +125,9 @@ export function SpecialtyFormModal({
     setSubmitError(null)
     const payload = {
       parentSpecialtyId:
-        values.parentSpecialtyId.trim() === '' ? null : values.parentSpecialtyId.trim(),
+        values.parentSpecialtyId.trim() === ''
+          ? null
+          : values.parentSpecialtyId.trim(),
       code: values.code.trim().toUpperCase(),
       name: values.name.trim(),
       isLeaf: values.isLeaf,
@@ -131,18 +149,22 @@ export function SpecialtyFormModal({
       }
       onClose()
     } catch (err: unknown) {
-      setSubmitError(extractApiErrorMessage(err, 'Không thể lưu thông tin chuyên khoa.'))
+      setSubmitError(
+        extractApiErrorMessage(err, 'Không thể lưu thông tin chuyên khoa.'),
+      )
     }
   }
 
   const parentSelectRegister = register('parentSpecialtyId')
   const isLeafRegister = register('isLeaf')
 
-  const filteredParents = parentCandidates.filter((p) => p.id !== editingSpecialty?.id)
+  const filteredParents = parentCandidates.filter(
+    (p) => p.id !== editingSpecialty?.id,
+  )
 
   return (
     <Modal
-      isOpen={isOpen}
+      isOpen
       onClose={onClose}
       title={
         isEditing

@@ -185,7 +185,19 @@ export function TemplatesPage() {
             </div>
           ) : templatesQuery.isError ? (
             <div className="p-5">
-              <Alert variant="error" title="Không tải được danh sách biểu mẫu">
+              <Alert
+                variant="error"
+                title="Không tải được danh sách biểu mẫu"
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => void templatesQuery.refetch()}
+                  >
+                    Thử tải lại
+                  </Button>
+                }
+              >
                 {extractApiErrorMessage(templatesQuery.error)}
               </Alert>
             </div>

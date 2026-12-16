@@ -8,6 +8,7 @@ export interface AlertProps {
   variant?: AlertVariant
   title?: string
   children: ReactNode
+  action?: ReactNode
   className?: string
 }
 
@@ -37,7 +38,13 @@ const variantConfig: Record<
   },
 }
 
-export function Alert({ variant = 'info', title, children, className }: AlertProps) {
+export function Alert({
+  variant = 'info',
+  title,
+  children,
+  action,
+  className,
+}: AlertProps) {
   const cfg = variantConfig[variant]
   const Icon = cfg.icon
 
@@ -45,16 +52,19 @@ export function Alert({ variant = 'info', title, children, className }: AlertPro
     <div
       role="alert"
       className={cn(
-        'flex items-start gap-3 rounded-lg border px-3.5 py-3 text-sm',
+        'flex flex-wrap items-start justify-between gap-3 rounded-lg border px-3.5 py-3 text-sm',
         cfg.container,
         className,
       )}
     >
-      <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', cfg.iconClass)} />
-      <div className="min-w-0 flex-1 space-y-0.5">
-        {title && <p className="font-semibold">{title}</p>}
-        <div className="text-xs leading-relaxed opacity-95">{children}</div>
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', cfg.iconClass)} />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          {title && <p className="font-semibold">{title}</p>}
+          <div className="text-xs leading-relaxed opacity-95">{children}</div>
+        </div>
       </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { extractApiErrorMessage } from '../../../shared/api/problemDetails'
 import { Alert, Button, Input, Modal, useToast } from '../../../shared/components/ui'
@@ -17,6 +17,26 @@ export interface SpecialtyPriceModalProps {
 }
 
 export function SpecialtyPriceModal({ specialty, onClose }: SpecialtyPriceModalProps) {
+  if (!specialty) {
+    return null
+  }
+
+  return (
+    <SpecialtyPriceModalInner
+      key={specialty.id}
+      specialty={specialty}
+      onClose={onClose}
+    />
+  )
+}
+
+function SpecialtyPriceModalInner({
+  specialty,
+  onClose,
+}: {
+  specialty: SpecialtyDto
+  onClose: () => void
+}) {
   const toast = useToast()
   const updatePriceMutation = useUpdateSpecialtyPriceMutation()
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -24,29 +44,18 @@ export function SpecialtyPriceModal({ specialty, onClose }: SpecialtyPriceModalP
   const {
     register,
     handleSubmit,
-    reset,
     control,
     formState: { errors },
   } = useForm<UpdateSpecialtyPriceFormValues>({
     resolver: zodResolver(updateSpecialtyPriceSchema),
     defaultValues: {
-      defaultPrice: 0,
+      defaultPrice: specialty.defaultPrice,
     },
   })
 
   const previewPrice = useWatch({ control, name: 'defaultPrice' })
 
-  useEffect(() => {
-    if (specialty) {
-      setSubmitError(null)
-      reset({ defaultPrice: specialty.defaultPrice })
-    }
-  }, [specialty, reset])
-
   const onSubmit = async (values: UpdateSpecialtyPriceFormValues) => {
-    if (!specialty) {
-      return
-    }
     setSubmitError(null)
     try {
       const updated = await updatePriceMutation.mutateAsync({
@@ -64,12 +73,10 @@ export function SpecialtyPriceModal({ specialty, onClose }: SpecialtyPriceModalP
 
   return (
     <Modal
-      isOpen={Boolean(specialty)}
+      isOpen
       onClose={onClose}
       title="Cập nhật nhanh đơn giá khám lẻ"
-      description={
-        specialty ? `Chuyên khoa: ${specialty.name} (${specialty.code})` : undefined
-      }
+      description={`Chuyên khoa: ${specialty.name} (${specialty.code})`}
       size="sm"
       preventClose={updatePriceMutation.isPending}
       footer={
@@ -108,7 +115,7 @@ export function SpecialtyPriceModal({ specialty, onClose }: SpecialtyPriceModalP
           <div className="flex items-center justify-between">
             <span>Đơn giá hiện tại:</span>
             <span className="font-semibold text-slate-900">
-              {formatCurrencyVnd(specialty?.defaultPrice)}
+              {formatCurrencyVnd(specialty.defaultPrice)}
             </span>
           </div>
           <div className="mt-1 flex items-center justify-between">

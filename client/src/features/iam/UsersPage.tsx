@@ -152,7 +152,19 @@ export function UsersPage() {
             </div>
           ) : usersQuery.isError ? (
             <div className="p-5">
-              <Alert variant="error" title="Không tải được danh sách tài khoản">
+              <Alert
+                variant="error"
+                title="Không tải được danh sách tài khoản"
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => void usersQuery.refetch()}
+                  >
+                    Thử tải lại
+                  </Button>
+                }
+              >
                 {extractApiErrorMessage(usersQuery.error)}
               </Alert>
             </div>

@@ -5,7 +5,13 @@ using Ksk.Modules.HealthCheck.Application.Catalog.Packages.UpdateServicePackage;
 using Ksk.Modules.HealthCheck.Application.Catalog.Templates.AddClinicalParameter;
 using Ksk.Modules.HealthCheck.Application.Catalog.Templates.CreateTemplate;
 using Ksk.Modules.HealthCheck.Application.Catalog.Templates.UpdateClinicalParameter;
+using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.CancelExamCase;
+using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.RegisterIndividualExamCase;
+using Ksk.Modules.HealthCheck.Application.Ksk.Patients.CreatePatient;
+using Ksk.Modules.HealthCheck.Application.Ksk.Patients.UpdatePatient;
+using Ksk.Modules.HealthCheck.Contracts;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Repositories;
+using Ksk.Modules.HealthCheck.Domain.Ksk.Repositories;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence.Repositories;
 using Ksk.Modules.HealthCheck.Presentation;
@@ -30,6 +36,9 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IAuditLogWriter, EfAuditLogWriter>();
         services.AddScoped<IExamTemplateRepository, EfExamTemplateRepository>();
         services.AddScoped<IServicePackageRepository, EfServicePackageRepository>();
+        services.AddScoped<IPatientRepository, EfPatientRepository>();
+        services.AddScoped<IExamCaseRepository, EfExamCaseRepository>();
+        services.AddScoped<IExamCaseBillingGateway, EfExamCaseBillingGateway>();
 
         services.AddScoped<IValidator<CreateTemplateCommand>, CreateTemplateCommandValidator>();
         services.AddScoped<IValidator<AddClinicalParameterCommand>, AddClinicalParameterCommandValidator>();
@@ -37,6 +46,10 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IValidator<CreateServicePackageCommand>, CreateServicePackageCommandValidator>();
         services.AddScoped<IValidator<UpdateServicePackageCommand>, UpdateServicePackageCommandValidator>();
         services.AddScoped<IValidator<AddServicePackageItemCommand>, AddServicePackageItemCommandValidator>();
+        services.AddScoped<IValidator<CreatePatientCommand>, CreatePatientCommandValidator>();
+        services.AddScoped<IValidator<UpdatePatientCommand>, UpdatePatientCommandValidator>();
+        services.AddScoped<IValidator<RegisterIndividualExamCaseCommand>, RegisterIndividualExamCaseCommandValidator>();
+        services.AddScoped<IValidator<CancelExamCaseCommand>, CancelExamCaseCommandValidator>();
 
         return services;
     }
@@ -45,6 +58,8 @@ public static class HealthCheckModuleExtensions
     {
         app.MapTemplateEndpoints();
         app.MapServicePackageEndpoints();
+        app.MapPatientEndpoints();
+        app.MapExamCaseEndpoints();
         return app;
     }
 }

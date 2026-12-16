@@ -26,6 +26,7 @@ public static class DiagnosticsModuleExtensions
 
         services.AddScoped<IDiagnosticServiceRepository, EfDiagnosticServiceRepository>();
         services.AddScoped<IDiagnosticServiceLookup, EfDiagnosticServiceLookup>();
+        services.AddScoped<IDiagnosticOrderGateway, EfDiagnosticOrderGateway>();
 
         services.AddScoped<IValidator<CreateDiagnosticServiceCommand>, CreateDiagnosticServiceCommandValidator>();
         services.AddScoped<IValidator<UpdateDiagnosticServiceCommand>, UpdateDiagnosticServiceCommandValidator>();

@@ -1,11 +1,7 @@
 import {
   ArrowRight,
-  FlaskConical,
-  Package,
   Plus,
   Search,
-  Stethoscope,
-  TrendingDown,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -47,40 +43,48 @@ export function ServicePackagesPage() {
     activeOnly: activeFilter === 'active' ? true : undefined,
   })
 
+  const allLoaded = useMemo(() => packagesQuery.data ?? [], [packagesQuery.data])
+
   const displayedPackages = useMemo(() => {
-    const list = packagesQuery.data ?? []
     const kw = search.trim().toLowerCase()
     if (!kw) {
-      return list
+      return allLoaded
     }
-    return list.filter(
+    return allLoaded.filter(
       (pkg) =>
         pkg.packageCode.toLowerCase().includes(kw) ||
         pkg.packageName.toLowerCase().includes(kw) ||
         (pkg.templateFormCode?.toLowerCase().includes(kw) ?? false),
     )
-  }, [packagesQuery.data, search])
+  }, [allLoaded, search])
+
+  const summary = useMemo(() => {
+    const activeCount = displayedPackages.filter((p) => p.isActive).length
+    const totalItems = displayedPackages.reduce((acc, p) => acc + p.items.length, 0)
+    return { activeCount, totalItems }
+  }, [displayedPackages])
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold text-slate-900">
-              Quản lý Gói khám Dịch vụ
-            </h1>
-            {!isAdmin && <Badge variant="retired">Chế độ tra cứu</Badge>}
-          </div>
-          <p className="text-xs text-slate-500">
-            Cấu hình gói KSK Đi học / Đi làm, Định kỳ và đối chiếu trực quan Giá gói (basePrice) với
-            Tổng giá lẻ (totalRetailPrice).
+          <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            DANH MỤC &amp; ĐỊNH GIÁ
+          </span>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+            Gói khám Dịch vụ
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Cấu hình gói KSK Đi học / Đi làm, Định kỳ và đối chiếu giá trọn gói với tổng giá lẻ cấu
+            thành.
           </p>
         </div>
 
         {isAdmin && (
           <Button
             variant="primary"
-            leftIcon={<Plus className="h-4 w-4" />}
+            size="sm"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={() => setIsCreateOpen(true)}
           >
             Tạo gói khám mới
@@ -88,53 +92,78 @@ export function ServicePackagesPage() {
         )}
       </div>
 
-      {/* Filter Bar */}
-      <Card>
-        <CardContent className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Input
-            placeholder="Tìm mã hoặc tên gói khám..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            leftElement={<Search className="h-4 w-4" />}
-          />
+      {/* Unified Summary Strip */}
+      <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Gói khám hiển thị</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {displayedPackages.length} gói khám
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Trạng thái mở bán</p>
+          <p className="mt-1 text-[15px] font-semibold text-emerald-700 tabular-nums">
+            {summary.activeCount} đang mở bán
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Tổng hạng mục cấu thành</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {summary.totalItems} hạng mục chuyên khoa &amp; CLS
+          </p>
+        </div>
+      </div>
 
-          <Select
-            aria-label="Lọc mục đích khám"
-            value={purposeFilter}
-            onChange={(e) => setPurposeFilter(e.target.value)}
-            options={[
-              { value: '', label: 'Tất cả mục đích khám' },
-              ...EXAM_PURPOSE_TYPES.map((p) => ({
-                value: p,
-                label: EXAM_PURPOSE_LABELS[p],
-              })),
-            ]}
-          />
+      {/* Filter Toolbar */}
+      <div className="grid grid-cols-1 gap-2.5 rounded-md border border-[#E2E8F0] bg-white p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Input
+          placeholder="Tìm mã hoặc tên gói khám..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          leftElement={<Search className="h-3.5 w-3.5" />}
+        />
 
-          <Select
-            aria-label="Lọc giới tính áp dụng"
-            value={genderFilter}
-            onChange={(e) => setGenderFilter(e.target.value)}
-            options={[
-              { value: '', label: 'Mọi giới tính' },
-              ...APPLICABLE_GENDERS.map((g) => ({
-                value: g,
-                label: APPLICABLE_GENDER_LABELS[g],
-              })),
-            ]}
-          />
+        <Select
+          aria-label="Lọc mục đích khám"
+          value={purposeFilter}
+          onChange={(e) => setPurposeFilter(e.target.value)}
+          options={[
+            { value: '', label: 'Tất cả mục đích khám' },
+            ...EXAM_PURPOSE_TYPES.map((p) => ({
+              value: p,
+              label: EXAM_PURPOSE_LABELS[p],
+            })),
+          ]}
+        />
 
-          <Select
-            aria-label="Lọc trạng thái gói"
-            value={activeFilter}
-            onChange={(e) => setActiveFilter(e.target.value as 'all' | 'active')}
-            options={[
-              { value: 'all', label: 'Mọi trạng thái' },
-              { value: 'active', label: 'Đang mở bán' },
-            ]}
-          />
-        </CardContent>
-      </Card>
+        <Select
+          aria-label="Xem trước theo giới tính người khám"
+          value={genderFilter}
+          onChange={(e) => setGenderFilter(e.target.value)}
+          options={[
+            { value: '', label: 'Xem trước theo người khám: Tất cả' },
+            ...APPLICABLE_GENDERS.map((g) => ({
+              value: g,
+              label:
+                g === 'ALL'
+                  ? 'Gói chung: Cả hai giới'
+                  : g === 'MALE'
+                    ? 'Người khám: Nam'
+                    : 'Người khám: Nữ',
+            })),
+          ]}
+        />
+
+        <Select
+          aria-label="Lọc trạng thái gói"
+          value={activeFilter}
+          onChange={(e) => setActiveFilter(e.target.value as 'all' | 'active')}
+          options={[
+            { value: 'all', label: 'Tất cả trạng thái' },
+            { value: 'active', label: 'Đang mở bán' },
+          ]}
+        />
+      </div>
 
       {/* Packages Grid */}
       {packagesQuery.isLoading ? (
@@ -157,18 +186,17 @@ export function ServicePackagesPage() {
         </Alert>
       ) : displayedPackages.length === 0 ? (
         <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-            <Package className="h-8 w-8 text-slate-400" />
-            <p className="text-sm font-semibold text-slate-700">
+          <CardContent className="py-10 text-center">
+            <p className="text-[13px] font-semibold text-slate-700">
               Không tìm thấy gói khám dịch vụ phù hợp
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500">
               Thử thay đổi bộ lọc mục đích khám, giới tính hoặc từ khóa tìm kiếm.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           {displayedPackages.map((pkg) => {
             const clinicalCount = pkg.items.filter(
               (i) => i.itemType === 'CLINICAL_SPECIALTY',
@@ -184,116 +212,86 @@ export function ServicePackagesPage() {
             return (
               <Card
                 key={pkg.id}
-                className="flex flex-col justify-between transition-all hover:border-teal-600/50 hover:shadow-sm"
+                className="flex flex-col justify-between transition-colors hover:border-[#0F766E]"
               >
-                <div className="p-5 space-y-4">
-                  {/* Top badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-teal-800">
+                <div className="p-4 space-y-3.5">
+                  {/* Code & semantic status */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-slate-900">
                       {pkg.packageCode}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      <Badge
-                        variant={
-                          pkg.applicableGender === 'FEMALE'
-                            ? 'purple'
-                            : pkg.applicableGender === 'MALE'
-                              ? 'info'
-                              : 'retired'
-                        }
-                      >
-                        {APPLICABLE_GENDER_LABELS[pkg.applicableGender]}
-                      </Badge>
-                      <Badge variant={pkg.isActive ? 'active' : 'retired'}>
-                        {pkg.isActive ? 'Đang mở bán' : 'Tạm ngưng'}
-                      </Badge>
-                    </div>
+                    <Badge variant={pkg.isActive ? 'active' : 'retired'} withDot>
+                      {pkg.isActive ? 'Đang mở bán' : 'Tạm ngưng'}
+                    </Badge>
                   </div>
 
-                  {/* Title & template */}
+                  {/* Title & plain metadata */}
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="line-clamp-1 text-[15px] font-bold text-slate-900" title={pkg.packageName}>
                       {pkg.packageName}
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
-                      Mục đích:{' '}
+                      <span>{EXAM_PURPOSE_LABELS[pkg.purposeType] ?? pkg.purposeType}</span>
+                      <span className="mx-1.5 text-slate-300">·</span>
                       <span className="font-medium text-slate-700">
-                        {EXAM_PURPOSE_LABELS[pkg.purposeType] ?? pkg.purposeType}
+                        {APPLICABLE_GENDER_LABELS[pkg.applicableGender]}
                       </span>
                     </p>
                     {pkg.templateFormCode && (
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Biểu mẫu:{' '}
-                        <span className="font-mono font-medium text-slate-700">
-                          {pkg.templateFormCode} v{pkg.templateVersionNo}
-                        </span>
+                      <p className="mt-0.5 font-mono text-[11.5px] text-slate-400">
+                        {pkg.templateFormCode} · v{pkg.templateVersionNo}
                       </p>
                     )}
                   </div>
 
-                  {/* Financial comparison box */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-medium text-slate-600">
-                        Giá trọn gói:
-                      </span>
-                      <span className="text-lg font-extrabold text-teal-800">
+                  {/* Financial comparison strip */}
+                  <div className="divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-[#FAFBFC] text-xs">
+                    <div className="flex items-baseline justify-between px-3 py-2">
+                      <span className="text-slate-500">Giá trọn gói</span>
+                      <span className="font-mono text-[15px] font-semibold text-[#0F766E] tabular-nums">
                         {formatCurrencyVnd(pkg.basePrice)}
                       </span>
                     </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Tổng giá lẻ cấu thành:</span>
+                    <div className="flex items-center justify-between px-3 py-2">
+                      <span className="text-slate-500">Tổng giá lẻ</span>
                       <span
                         className={
                           diff > 0
-                            ? 'font-medium text-slate-500 line-through'
-                            : 'font-medium text-slate-700'
+                            ? 'font-mono text-slate-400 line-through tabular-nums'
+                            : 'font-mono font-medium text-slate-700 tabular-nums'
                         }
                       >
                         {formatCurrencyVnd(pkg.totalRetailPrice)}
                       </span>
                     </div>
-
-                    <div className="border-t border-slate-200/80 pt-2 flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Chênh lệch gói:</span>
+                    <div className="flex items-center justify-between px-3 py-2">
+                      <span className="text-slate-500">Chênh lệch</span>
                       {pkg.totalRetailPrice === 0 ? (
-                        <span className="text-slate-400">Chưa có hạng mục</span>
+                        <span className="text-slate-400">Chưa cấu hình hạng mục</span>
                       ) : diff > 0 ? (
-                        <Badge variant="active">
-                          <TrendingDown className="h-3 w-3" />
-                          Tiết kiệm {formatCurrencyVnd(diff)} (-{percent}%)
-                        </Badge>
+                        <span className="font-mono font-medium text-emerald-700 tabular-nums">
+                          -{formatCurrencyVnd(diff)} (-{percent}%)
+                        </span>
                       ) : diff === 0 ? (
-                        <Badge variant="retired">Bằng tổng giá lẻ</Badge>
+                        <span className="font-mono text-slate-600 tabular-nums">0 đ</span>
                       ) : (
-                        <Badge variant="draft">
-                          +{formatCurrencyVnd(Math.abs(diff))} so với giá lẻ
-                        </Badge>
+                        <span className="font-mono font-medium text-amber-700 tabular-nums">
+                          +{formatCurrencyVnd(Math.abs(diff))}
+                        </span>
                       )}
                     </div>
                   </div>
-
-                  {/* Item counts */}
-                  <div className="flex items-center gap-3 text-xs text-slate-600">
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <Stethoscope className="h-3.5 w-3.5 text-teal-700" />
-                      {clinicalCount} chuyên khoa
-                    </span>
-                    <span>•</span>
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <FlaskConical className="h-3.5 w-3.5 text-indigo-600" />
-                      {diagnosticCount} dịch vụ CLS
-                    </span>
-                  </div>
                 </div>
 
-                <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3 rounded-b-xl flex justify-end">
+                <div className="flex items-center justify-between rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs">
+                  <span className="text-slate-500 tabular-nums">
+                    {clinicalCount} khoa lá · {diagnosticCount} CLS
+                  </span>
                   <Link
                     to={`/catalog/service-packages/${pkg.id}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline"
                   >
-                    {isAdmin ? 'Chi tiết & Cấu hình hạng mục' : 'Xem chi tiết hạng mục'}
+                    {isAdmin ? 'Cấu hình hạng mục' : 'Xem hạng mục'}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>

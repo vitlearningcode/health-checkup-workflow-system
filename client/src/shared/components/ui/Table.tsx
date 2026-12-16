@@ -6,7 +6,7 @@ export function Table({ className, children, ...props }: HTMLAttributes<HTMLTabl
   return (
     <div className="w-full overflow-x-auto">
       <table
-        className={cn('w-full border-collapse text-left text-sm', className)}
+        className={cn('w-full border-collapse text-left text-[13px]', className)}
         {...props}
       >
         {children}
@@ -22,7 +22,10 @@ export function TableHeader({
 }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn('border-b border-slate-200 bg-slate-50/90 text-xs font-semibold text-slate-600 uppercase tracking-wider', className)}
+      className={cn(
+        'border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold tracking-wider text-slate-500 uppercase',
+        className,
+      )}
       {...props}
     >
       {children}
@@ -64,7 +67,7 @@ export function TableHead({
 }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={cn('px-4 py-2.5 font-semibold text-slate-600 whitespace-nowrap', className)}
+      className={cn('px-3 py-2 font-semibold whitespace-nowrap text-slate-500', className)}
       {...props}
     >
       {children}
@@ -78,7 +81,10 @@ export function TableCell({
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={cn('px-4 py-3 align-middle text-slate-800', className)} {...props}>
+    <td
+      className={cn('px-3 py-2 align-middle text-[13px] leading-snug text-slate-700', className)}
+      {...props}
+    >
       {children}
     </td>
   )
@@ -97,12 +103,12 @@ export function EmptyTableState({
 }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-4 py-10 text-center">
-        <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-            <Inbox className="h-5 w-5" />
+      <td colSpan={colSpan} className="px-4 py-9 text-center">
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-1.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-400">
+            <Inbox className="h-4 w-4" />
           </div>
-          <p className="text-sm font-semibold text-slate-700">{title}</p>
+          <p className="text-[13px] font-semibold text-slate-700">{title}</p>
           <p className="text-xs text-slate-500">{description}</p>
           {action && <div className="mt-2">{action}</div>}
         </div>

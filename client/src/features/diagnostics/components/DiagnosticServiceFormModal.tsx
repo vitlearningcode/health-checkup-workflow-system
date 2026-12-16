@@ -264,7 +264,7 @@ function DiagnosticServiceFormModalInner({
         </div>
 
         {isNumericType ? (
-          <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+          <div className="rounded-md border border-[#E2E8F0] bg-[#FAFBFC] p-4 space-y-3">
             <p className="text-xs font-semibold text-teal-950">
               Khoảng tham chiếu định lượng bình thường theo giới tính
             </p>

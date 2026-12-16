@@ -343,7 +343,7 @@ function ClinicalParameterFormModalInner({
 
         {/* Visual ENUM Options Builder (zero raw JSON typing!) */}
         {dataType === 'ENUM' && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+          <div className="rounded-md border border-[#E2E8F0] bg-[#FAFBFC] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ListPlus className="h-4 w-4 text-teal-700" />
@@ -414,7 +414,7 @@ function ClinicalParameterFormModalInner({
 
         {/* Numeric Bounds & Gender Normal Ranges */}
         {dataType === 'NUMERIC' && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+          <div className="rounded-md border border-[#E2E8F0] bg-[#FAFBFC] p-4 space-y-3">
             <p className="text-xs font-semibold text-teal-950">
               Đơn vị đo &amp; Ngưỡng kiểm soát giá trị định lượng
             </p>

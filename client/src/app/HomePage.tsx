@@ -1,15 +1,4 @@
-import {
-  Award,
-  CheckCircle2,
-  ClipboardCheck,
-  FileSpreadsheet,
-  FlaskConical,
-  GitBranch,
-  Package,
-  ShieldCheck,
-  UserCheck,
-  Users,
-} from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   Alert,
@@ -38,104 +27,127 @@ export function HomePage() {
   }
 
   const expiryInfo = practitioner ? getLicenseExpiryStatus(practitioner.licenseExpiryDate) : null
+  const roleNames = roles.map((r) => getRoleLabel(r)).join(' · ')
 
   return (
-    <div className="space-y-5">
-      {/* Welcome Banner */}
-      <div className="rounded-xl border border-teal-800/15 bg-gradient-to-r from-teal-900 to-teal-700 px-6 py-5 text-white shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-teal-100">
-              Hệ thống Quản lý Quy trình Khám Sức Khỏe (Mẫu 03 — TT 25/2026/TT-BYT)
-            </p>
-            <h1 className="text-xl font-bold tracking-tight">
-              Xin chào, {user.fullName}
-            </h1>
-            <p className="text-xs text-teal-100/90">
-              Tài khoản: <span className="font-semibold text-white">{user.username}</span>
-              {user.email ? ` • ${user.email}` : ''}
-            </p>
+    <div className="space-y-4">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              PHIÊN LÀM VIỆC HIỆN TẠI
+            </span>
+            <Badge variant="active" withDot>
+              Đang trực tuyến
+            </Badge>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {roles.map((role) => (
-              <span
-                key={role}
-                className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/15 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-teal-200" />
-                {getRoleLabel(role)}
-              </span>
-            ))}
-          </div>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+            {user.fullName}
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Hệ thống Quản lý Quy trình Khám Sức Khỏe — Chuẩn Mẫu số 03 (TT 25/2026/TT-BYT)
+          </p>
         </div>
       </div>
 
-      {/* Practitioner Profile Section (For Doctors, Nurses, Lab Techs) */}
+      {/* 4-Column Flat Summary Strip */}
+      <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Tài khoản đăng nhập</p>
+          <p className="mt-1 truncate font-mono text-[14px] font-semibold text-slate-900">
+            {user.username}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Vai trò RBAC (Lớp 1)</p>
+          <p className="mt-1 truncate text-[13.5px] font-semibold text-slate-900" title={roleNames}>
+            {roleNames || 'Người dùng'}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Hồ sơ hành nghề (Lớp 2)</p>
+          <p className="mt-1 truncate font-mono text-[13.5px] font-semibold text-slate-900">
+            {practitioner
+              ? `${practitioner.practitionerCode} · ${practitioner.licenseNumber}`
+              : 'Không gắn GPHN'}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Phạm vi bàn khám lá</p>
+          <p className="mt-1 text-[14px] font-semibold text-slate-900 tabular-nums">
+            {practitioner
+              ? `${authorizedLeafSpecialties.length} khoa lá${practitioner.canConcludeKsk ? ' · Ký KL' : ''}`
+              : isAdmin
+                ? 'Toàn quyền quản trị'
+                : 'Tra cứu danh mục'}
+          </p>
+        </div>
+      </div>
+
+      {/* Practitioner Legal Profile & Assigned Specialties */}
       {practitioner ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <Card className="lg:col-span-5">
             <CardHeader>
               <div>
-                <CardTitle>Hồ sơ Chứng chỉ / Giấy phép Hành nghề</CardTitle>
+                <CardTitle>Hồ sơ Giấy phép Hành nghề (GPHN)</CardTitle>
                 <CardDescription>
-                  Thông tin pháp lý gắn với tài khoản chuyên môn hiện tại
+                  Thông tin pháp lý gắn với tài khoản chuyên môn
                 </CardDescription>
               </div>
-              <Badge variant={practitioner.isLicenseValid ? 'active' : 'danger'}>
-                {practitioner.isLicenseValid ? 'GPHN Hợp lệ' : 'GPHN Hết hiệu lực'}
+              <Badge variant={practitioner.isLicenseValid ? 'active' : 'danger'} withDot>
+                {practitioner.isLicenseValid ? 'Hợp lệ' : 'Hết hiệu lực'}
               </Badge>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3.5">
-                <div>
-                  <p className="text-xs text-slate-500">Mã nhân sự</p>
-                  <p className="font-semibold text-slate-900">{practitioner.practitionerCode}</p>
+            <CardContent className="p-0">
+              <dl className="divide-y divide-slate-100 text-[13px]">
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <dt className="text-slate-500">Mã nhân sự</dt>
+                  <dd className="font-mono font-semibold text-slate-900">
+                    {practitioner.practitionerCode}
+                  </dd>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500">Chức danh chuyên môn</p>
-                  <p className="font-semibold text-slate-900">{practitioner.professionalTitle}</p>
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <dt className="text-slate-500">Chức danh chuyên môn</dt>
+                  <dd className="font-medium text-slate-900">{practitioner.professionalTitle}</dd>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500">Số GPHN / CCHN</p>
-                  <p className="font-mono text-xs font-semibold text-teal-800">
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <dt className="text-slate-500">Số GPHN / CCHN</dt>
+                  <dd className="font-mono font-medium text-slate-900">
                     {practitioner.licenseNumber}
-                  </p>
+                  </dd>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500">Thẩm quyền Kết luận KSK</p>
-                  {practitioner.canConcludeKsk ? (
-                    <Badge variant="teal" className="mt-0.5">
-                      Được ký Kết luận KSK
-                    </Badge>
-                  ) : (
-                    <Badge variant="retired" className="mt-0.5">
-                      Không ký tổng kết
-                    </Badge>
-                  )}
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Ngày cấp GPHN</p>
-                  <p className="font-medium text-slate-800">
-                    {formatDate(practitioner.licenseIssuedDate)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Ngày hết hạn</p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-medium text-slate-800">
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <dt className="text-slate-500">Ngày cấp · Hết hạn</dt>
+                  <dd className="flex items-center gap-2 font-mono text-xs text-slate-700 tabular-nums">
+                    <span>
+                      {formatDate(practitioner.licenseIssuedDate)} →{' '}
                       {practitioner.licenseExpiryDate
                         ? formatDate(practitioner.licenseExpiryDate)
-                        : 'Không thời hạn'}
+                        : 'Vô thời hạn'}
                     </span>
                     {expiryInfo?.status === 'expiring_soon' && (
-                      <Badge variant="draft">Sắp hết hạn</Badge>
+                      <Badge variant="draft" withDot>
+                        Sắp hết hạn
+                      </Badge>
                     )}
                     {expiryInfo?.status === 'expired' && (
-                      <Badge variant="danger">Đã hết hạn</Badge>
+                      <Badge variant="danger" withDot>
+                        Đã hết hạn
+                      </Badge>
                     )}
-                  </div>
+                  </dd>
                 </div>
-              </div>
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <dt className="text-slate-500">Thẩm quyền Kết luận KSK</dt>
+                  <dd className="font-medium text-slate-800">
+                    {practitioner.canConcludeKsk
+                      ? 'Được phép ký Kết luận KSK'
+                      : 'Không ký tổng kết'}
+                  </dd>
+                </div>
+              </dl>
             </CardContent>
           </Card>
 
@@ -144,68 +156,63 @@ export function HomePage() {
               <div>
                 <CardTitle>Phân công Chuyên khoa Được phép Khám &amp; Ký</CardTitle>
                 <CardDescription>
-                  Kiểm soát phân quyền Lớp 2 theo văn bản phân công còn hiệu lực
+                  Kiểm soát phân quyền Lớp 2 theo quyết định phân công hiện hành
                 </CardDescription>
               </div>
-              <Badge variant="teal">{authorizedLeafSpecialties.length} bàn khám lá</Badge>
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
+                {authorizedLeafSpecialties.length} khoa lá mở khóa
+              </span>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-0">
               {practitioner.assignedSpecialties.length > 0 ? (
-                <div className="rounded-lg border border-slate-200">
+                <>
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Chuyên khoa phân công</TableHead>
                         <TableHead>Số QĐ phân công</TableHead>
-                        <TableHead>Hiệu lực</TableHead>
+                        <TableHead>Thời hạn hiệu lực</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {practitioner.assignedSpecialties.map((item) => (
                         <TableRow key={`${item.specialtyId}-${item.assignmentDecisionNo}`}>
                           <TableCell>
-                            <div className="font-medium text-slate-900">{item.name}</div>
-                            <div className="text-xs text-slate-500">
-                              Mã: <span className="font-mono">{item.code}</span>
-                              {!item.isLeaf && (
-                                <span className="ml-1.5 font-medium text-teal-700">
-                                  (Nhóm khoa cha — ký toàn bộ mục con)
-                                </span>
-                              )}
-                            </div>
+                            <p className="font-mono text-xs font-medium text-slate-900">
+                              {item.code}
+                            </p>
+                            <p className="text-[13px] text-slate-600">
+                              {item.name}
+                              {!item.isLeaf ? ' · Nhóm cha (8 khoa lá a–h)' : ''}
+                            </p>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-slate-700">
                             {item.assignmentDecisionNo}
                           </TableCell>
-                          <TableCell className="text-xs text-slate-600">
+                          <TableCell className="font-mono text-xs text-slate-600 tabular-nums">
                             {formatDate(item.effectiveFrom)} →{' '}
-                            {item.effectiveTo ? formatDate(item.effectiveTo) : 'Không thời hạn'}
+                            {item.effectiveTo ? formatDate(item.effectiveTo) : 'Hiện hành'}
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
-                </div>
-              ) : (
-                <Alert variant="info" title="Chưa có văn bản phân công chuyên khoa lâm sàng">
-                  Nhân sự hiện chưa gắn phân công bàn khám chuyên khoa lâm sàng (áp dụng với Điều
-                  dưỡng đo sinh hiệu hoặc Nhân sự Cận lâm sàng).
-                </Alert>
-              )}
 
-              {authorizedLeafSpecialties.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-slate-600">
-                    Danh sách chuyên khoa lá mở khóa trên hồ sơ KSK:
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {authorizedLeafSpecialties.map((leaf) => (
-                      <Badge key={leaf.specialtyId} variant="active">
-                        <CheckCircle2 className="h-3 w-3" />
-                        {leaf.name} ({leaf.code})
-                      </Badge>
-                    ))}
-                  </div>
+                  {authorizedLeafSpecialties.length > 0 && (
+                    <div className="border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs text-slate-600">
+                      <span className="font-semibold text-slate-700">Bàn khám lá hiệu lực: </span>
+                      <span>
+                        {authorizedLeafSpecialties.map((leaf) => leaf.name).join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="p-4">
+                  <Alert variant="info" title="Chưa gắn quyết định phân công bàn khám chuyên khoa">
+                    Nhân sự hiện không gắn bàn khám chuyên khoa lâm sàng (áp dụng đối với Điều dưỡng
+                    sinh hiệu hoặc Nhân sự Cận lâm sàng).
+                  </Alert>
                 </div>
               )}
             </CardContent>
@@ -213,122 +220,110 @@ export function HomePage() {
         </div>
       ) : (
         !isAdmin && (
-          <Card>
-            <CardContent className="flex items-start gap-3.5 py-5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                <Award className="h-5 w-5" />
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Thông tin vai trò nghiệp vụ của bạn
-                </h2>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  Tài khoản đang hoạt động với vai trò{' '}
-                  <span className="font-semibold text-slate-800">
-                    {roles.map((r) => getRoleLabel(r)).join(', ')}
-                  </span>
-                  . Vai trò này không yêu cầu gắn hồ sơ Giấy phép hành nghề lâm sàng (GPHN) và có
-                  quyền tra cứu danh mục chuyên khoa, dịch vụ cận lâm sàng, biểu mẫu và bảng giá gói
-                  khám hiện hành ở thanh điều hướng bên trái.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <Alert variant="info" title="Phạm vi quyền hạn tài khoản">
+            Tài khoản đang đăng nhập với vai trò <strong>{roleNames}</strong> (không yêu cầu gắn
+            GPHN lâm sàng) và được phép tra cứu danh mục chuyên khoa, dịch vụ CLS, biểu mẫu và bảng
+            giá gói khám hiện hành.
+          </Alert>
         )
       )}
 
-      {/* Quick Navigation Modules */}
-      <div>
-        <h2 className="mb-3 text-sm font-semibold text-slate-800">
-          {isAdmin
-            ? 'Phân hệ Quản trị IAM, Danh mục, Định giá & Gói khám'
-            : 'Tra cứu Danh mục Chuyên môn & Gói khám'}
-        </h2>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+      {/* Phase 2 Functional Directory */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            {isAdmin
+              ? 'PHÂN HỆ QUẢN TRỊ IAM, DANH MỤC & ĐỊNH GIÁ'
+              : 'DANH MỤC CHUYÊN MÔN & ĐỊNH GIÁ HIỆN HÀNH'}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <QuickNavTile
+            to="/catalog/specialties"
+            code="CATALOG · SPECIALTIES"
+            title="Chuyên khoa 2 tầng & Giá lẻ"
+            description="Cấu trúc Nội khoa (8 mục con a–h), 6 chuyên khoa độc lập và đơn giá khám lẻ."
+            mode={isAdmin ? 'Cấu hình' : 'Chỉ đọc'}
+          />
+          <QuickNavTile
+            to="/catalog/diagnostic-services"
+            code="CATALOG · DIAGNOSTICS"
+            title="Danh mục Cận lâm sàng"
+            description="Huyết học, Hóa sinh, Nước tiểu, CĐHA-TDCN kèm ngưỡng tham chiếu Nam/Nữ."
+            mode={isAdmin ? 'Cấu hình' : 'Chỉ đọc'}
+          />
+          <QuickNavTile
+            to="/catalog/templates"
+            code="CATALOG · TEMPLATES"
+            title="Biểu mẫu & Tham số lâm sàng"
+            description="Quản lý vòng đời pháp lý DRAFT / ACTIVE / RETIRED của Mẫu số 03 và bộ chỉ tiêu."
+            mode={isAdmin ? 'Cấu hình' : 'Chỉ đọc'}
+          />
+          <QuickNavTile
+            to="/catalog/service-packages"
+            code="CATALOG · PACKAGES"
+            title="Gói khám dịch vụ"
+            description="Thiết lập gói KSK đi học/đi làm, định kỳ và đối chiếu giá trọn gói với tổng giá lẻ."
+            mode={isAdmin ? 'Cấu hình' : 'Chỉ đọc'}
+          />
           {isAdmin && (
             <>
-              <QuickNavCard
+              <QuickNavTile
                 to="/admin/users"
-                icon={<Users className="h-5 w-5" />}
-                title="Quản lý Tài khoản"
-                description="Tạo tài khoản nội bộ, phân quyền 9 vai trò RBAC và kiểm soát trạng thái hoạt động."
-                badge="Chỉ ADMIN"
+                code="IAM · ACCOUNTS"
+                title="Tài khoản người dùng"
+                description="Khởi tạo tài khoản Argon2id, phân quyền 9 vai trò RBAC và khóa/mở tài khoản."
+                mode="ADMIN"
               />
-              <QuickNavCard
+              <QuickNavTile
                 to="/admin/practitioners"
-                icon={<UserCheck className="h-5 w-5" />}
-                title="Nhân sự & Văn bản phân công"
-                description="Quản lý GPHN/CCHN, cờ ký kết luận KSK và gán chuyên khoa cha NOI hoặc khoa lá."
-                badge="Chỉ ADMIN"
+                code="IAM · PRACTITIONERS"
+                title="Nhân sự hành nghề & Phân công"
+                description="Quản lý GPHN/CCHN, thẩm quyền ký Kết luận KSK và gán quyết định chuyên khoa."
+                mode="ADMIN"
               />
             </>
           )}
-          <QuickNavCard
-            to="/catalog/specialties"
-            icon={<GitBranch className="h-5 w-5" />}
-            title="Chuyên khoa 2 tầng & Giá lẻ"
-            description="Cấu trúc Nội khoa (8 mục con a–h), 6 chuyên khoa độc lập và đơn giá khám lẻ."
-            badge={isAdmin ? 'Cấu hình' : 'Tra cứu'}
-          />
-          <QuickNavCard
-            to="/catalog/diagnostic-services"
-            icon={<FlaskConical className="h-5 w-5" />}
-            title="Danh mục Cận lâm sàng"
-            description="Huyết học, Hóa sinh, Nước tiểu, CĐHA-TDCN kèm ngưỡng tham chiếu Nam/Nữ."
-            badge={isAdmin ? 'Cấu hình' : 'Tra cứu'}
-          />
-          <QuickNavCard
-            to="/catalog/templates"
-            icon={<FileSpreadsheet className="h-5 w-5" />}
-            title="Biểu mẫu & Tham số lâm sàng"
-            description="Quản lý vòng đời DRAFT / ACTIVE / RETIRED của Mẫu 03 và bộ tham số khám."
-            badge={isAdmin ? 'Cấu hình' : 'Tra cứu'}
-          />
-          <QuickNavCard
-            to="/catalog/service-packages"
-            icon={<Package className="h-5 w-5" />}
-            title="Gói khám dịch vụ"
-            description="Thiết lập gói KSK đi học/đi làm, định kỳ và đối chiếu giá gói so với tổng giá lẻ."
-            badge={isAdmin ? 'Cấu hình' : 'Tra cứu'}
-          />
         </div>
       </div>
     </div>
   )
 }
 
-function QuickNavCard({
+function QuickNavTile({
   to,
-  icon,
+  code,
   title,
   description,
-  badge,
+  mode,
 }: {
   to: string
-  icon: React.ReactNode
+  code: string
   title: string
   description: string
-  badge: string
+  mode: string
 }) {
   return (
     <Link
       to={to}
-      className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition-all hover:border-teal-600/50 hover:shadow-sm"
+      className="group flex flex-col justify-between rounded-md border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#0F766E]"
     >
       <div>
         <div className="flex items-center justify-between gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-700 group-hover:text-white">
-            {icon}
-          </div>
-          <Badge variant={badge === 'Chỉ ADMIN' ? 'purple' : badge === 'Cấu hình' ? 'teal' : 'retired'}>
-            <ClipboardCheck className="h-3 w-3" />
-            {badge}
-          </Badge>
+          <span className="font-mono text-[10.5px] font-medium tracking-wider text-slate-400 uppercase">
+            {code}
+          </span>
+          <span className="font-mono text-[11px] text-slate-500">{mode}</span>
         </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-teal-800">
+        <h3 className="mt-1.5 text-[14px] font-semibold text-slate-900 group-hover:text-[#0F766E]">
           {title}
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-slate-500">{description}</p>
+      </div>
+      <div className="mt-3 flex items-center gap-1 text-xs font-medium text-[#0F766E]">
+        <span>Mở phân hệ</span>
+        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
       </div>
     </Link>
   )

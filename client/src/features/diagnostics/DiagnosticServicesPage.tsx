@@ -8,9 +8,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   EmptyTableState,
   Input,
   PageLoader,
@@ -21,13 +18,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-   type BadgeVariant,
 } from '../../shared/components/ui'
 import {
   DIAGNOSTIC_CATEGORIES,
   DIAGNOSTIC_CATEGORY_LABELS,
-  DIAGNOSTIC_RESULT_DATA_TYPE_LABELS,
-  type DiagnosticCategory,
 } from '../../shared/constants/domain'
 import { cn } from '../../shared/utils/cn'
 import { formatCurrencyVnd } from '../../shared/utils/format'
@@ -36,20 +30,17 @@ import { DiagnosticServicePriceModal } from './components/DiagnosticServicePrice
 import { useDiagnosticServicesQuery } from './hooks'
 import type { DiagnosticServiceDto } from './types'
 
-const categoryBadgeVariants: Record<DiagnosticCategory, BadgeVariant> = {
-  HEMATOLOGY: 'danger',
-  BIOCHEMISTRY: 'teal',
-  URINALYSIS: 'draft',
-  IMAGING: 'purple',
-}
-
-function formatNumericRange(min: number | null, max: number | null, unit: string | null): string | null {
+function formatNumericRange(
+  min: number | null,
+  max: number | null,
+  unit: string | null,
+): string | null {
   if (min === null && max === null) {
     return null
   }
   const suffix = unit ? ` ${unit}` : ''
   if (min !== null && max !== null) {
-    return `${min} – ${max}${suffix}`
+    return `${min}–${max}${suffix}`
   }
   if (min !== null) {
     return `≥ ${min}${suffix}`
@@ -68,24 +59,46 @@ export function DiagnosticServicesPage() {
   const [editingService, setEditingService] = useState<DiagnosticServiceDto | null>(null)
   const [pricingService, setPricingService] = useState<DiagnosticServiceDto | null>(null)
 
-  const queryParams = useMemo(
-    () => ({
-      category: categoryFilter || undefined,
-      activeOnly: statusFilter === 'active' ? true : undefined,
-      search: search.trim() || undefined,
-    }),
-    [categoryFilter, statusFilter, search],
-  )
+  const servicesQuery = useDiagnosticServicesQuery()
 
-  const servicesQuery = useDiagnosticServicesQuery(queryParams)
+  const allServices = useMemo(() => servicesQuery.data ?? [], [servicesQuery.data])
+
+  const stats = useMemo(() => {
+    let active = 0
+    let numeric = 0
+    for (const s of allServices) {
+      if (s.isActive) active += 1
+      if (s.resultDataType === 'NUMERIC') numeric += 1
+    }
+    return {
+      total: allServices.length,
+      active,
+      numeric,
+      other: allServices.length - numeric,
+    }
+  }, [allServices])
 
   const displayedServices = useMemo(() => {
-    const list = servicesQuery.data ?? []
-    if (statusFilter === 'inactive') {
-      return list.filter((s) => !s.isActive)
-    }
-    return list
-  }, [servicesQuery.data, statusFilter])
+    const kw = search.trim().toLowerCase()
+    return allServices.filter((svc) => {
+      if (categoryFilter && svc.category !== categoryFilter) {
+        return false
+      }
+      if (statusFilter === 'active' && !svc.isActive) {
+        return false
+      }
+      if (statusFilter === 'inactive' && svc.isActive) {
+        return false
+      }
+      if (!kw) {
+        return true
+      }
+      return (
+        svc.serviceCode.toLowerCase().includes(kw) ||
+        svc.serviceName.toLowerCase().includes(kw)
+      )
+    })
+  }, [allServices, categoryFilter, statusFilter, search])
 
   const openCreate = () => {
     setEditingService(null)
@@ -98,16 +111,16 @@ export function DiagnosticServicesPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold text-slate-900">
-              Danh mục &amp; Định giá Cận lâm sàng
-            </h1>
-            {!isAdmin && <Badge variant="retired">Chế độ tra cứu</Badge>}
-          </div>
-          <p className="text-xs text-slate-500">
+          <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            DANH MỤC &amp; ĐỊNH GIÁ
+          </span>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+            Danh mục &amp; Định giá Cận lâm sàng
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
             Quản lý xét nghiệm Huyết học, Hóa sinh, Nước tiểu, CĐHA-TDCN (Mục III Mẫu 03) và ngưỡng
             tham chiếu Nam/Nữ.
           </p>
@@ -116,7 +129,8 @@ export function DiagnosticServicesPage() {
         {isAdmin && (
           <Button
             variant="primary"
-            leftIcon={<Plus className="h-4 w-4" />}
+            size="sm"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={openCreate}
           >
             Thêm dịch vụ CLS
@@ -124,56 +138,84 @@ export function DiagnosticServicesPage() {
         )}
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setCategoryFilter('')}
-          className={cn(
-            'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-            categoryFilter === ''
-              ? 'border-teal-700 bg-teal-700 text-white'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-          )}
-        >
-          Tất cả nhóm CLS
-        </button>
-        {DIAGNOSTIC_CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setCategoryFilter(cat)}
-            className={cn(
-              'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
-              categoryFilter === cat
-                ? 'border-teal-700 bg-teal-700 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-            )}
-          >
-            {DIAGNOSTIC_CATEGORY_LABELS[cat]}
-          </button>
-        ))}
+      {/* Unified Summary Strip */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-4 sm:divide-y-0">
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Tổng dịch vụ CLS</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {stats.total} dịch vụ
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Đang hoạt động</p>
+          <p className="mt-1 text-[15px] font-semibold text-emerald-700 tabular-nums">
+            {stats.active}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Xét nghiệm định lượng</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {stats.numeric} NUMERIC
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Panel &amp; Mô tả CĐHA</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {stats.other} dịch vụ
+          </p>
+        </div>
       </div>
 
       <Card>
-        <CardHeader className="bg-slate-50/50">
-          <div>
-            <CardTitle>Danh sách dịch vụ cận lâm sàng</CardTitle>
-            <CardDescription>
-              Tổng số hiển thị: {displayedServices.length} dịch vụ
-            </CardDescription>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-4 py-3">
+          <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+            Danh sách dịch vụ cận lâm sàng
+          </h2>
 
-          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-            <div className="w-full sm:w-64">
+          {/* Segmented Category Filter */}
+          <div className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setCategoryFilter('')}
+              className={cn(
+                'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                categoryFilter === ''
+                  ? 'border-[#0F766E]/40 bg-[#F0FDFA] font-semibold text-[#0F766E]'
+                  : 'border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+              )}
+            >
+              Tất cả nhóm
+            </button>
+            {DIAGNOSTIC_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={cn(
+                  'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                  categoryFilter === cat
+                    ? 'border-[#0F766E]/40 bg-[#F0FDFA] font-semibold text-[#0F766E]'
+                    : 'border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                )}
+              >
+                {DIAGNOSTIC_CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Search & Status Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E8F0] bg-white px-4 py-2.5">
+          <div className="flex flex-1 flex-wrap items-center gap-2.5">
+            <div className="w-full sm:w-72">
               <Input
                 placeholder="Tìm mã hoặc tên dịch vụ CLS..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                leftElement={<Search className="h-4 w-4" />}
+                leftElement={<Search className="h-3.5 w-3.5" />}
               />
             </div>
-            <div className="w-full sm:w-44">
+            <div className="w-full sm:w-48">
               <Select
                 aria-label="Lọc trạng thái dịch vụ CLS"
                 value={statusFilter}
@@ -188,7 +230,11 @@ export function DiagnosticServicesPage() {
               />
             </div>
           </div>
-        </CardHeader>
+
+          <span className="font-mono text-xs text-slate-500 tabular-nums">
+            {displayedServices.length} dịch vụ
+          </span>
+        </div>
 
         <CardContent className="p-0">
           {servicesQuery.isLoading ? (
@@ -196,7 +242,7 @@ export function DiagnosticServicesPage() {
               <PageLoader message="Đang tải danh mục dịch vụ cận lâm sàng..." />
             </div>
           ) : servicesQuery.isError ? (
-            <div className="p-5">
+            <div className="p-4">
               <Alert
                 variant="error"
                 title="Không tải được danh mục CLS"
@@ -217,14 +263,14 @@ export function DiagnosticServicesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Mã CLS</TableHead>
-                  <TableHead>Tên dịch vụ</TableHead>
-                  <TableHead>Nhóm CLS</TableHead>
-                  <TableHead>Kiểu kết quả</TableHead>
-                  <TableHead>Ngưỡng tham chiếu bình thường</TableHead>
-                  <TableHead className="text-right">Đơn giá mặc định</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  {isAdmin && <TableHead className="text-right">Thao tác</TableHead>}
+                  <TableHead className="w-12">TT</TableHead>
+                  <TableHead>MÃ &amp; TÊN DỊCH VỤ CLS</TableHead>
+                  <TableHead className="w-44">NHÓM CLS</TableHead>
+                  <TableHead className="w-28">KIỂU KẾT QUẢ</TableHead>
+                  <TableHead>NGƯỠNG THAM CHIẾU BÌNH THƯỜNG</TableHead>
+                  <TableHead className="text-right">ĐƠN GIÁ LẺ</TableHead>
+                  <TableHead>TRẠNG THÁI</TableHead>
+                  {isAdmin && <TableHead className="text-right">THAO TÁC</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -235,7 +281,7 @@ export function DiagnosticServicesPage() {
                     description="Thử chọn nhóm cận lâm sàng khác hoặc xóa từ khóa tìm kiếm."
                   />
                 ) : (
-                  displayedServices.map((svc) => {
+                  displayedServices.map((svc, idx) => {
                     const maleRange = formatNumericRange(
                       svc.refMinMale,
                       svc.refMaxMale,
@@ -247,66 +293,60 @@ export function DiagnosticServicesPage() {
                       svc.unit,
                     )
 
+                    let refSummary = svc.refTextNormal ?? '—'
+                    if (maleRange || femaleRange) {
+                      if (maleRange === femaleRange && maleRange) {
+                        refSummary = `Chung: ${maleRange}`
+                      } else {
+                        const segments: string[] = []
+                        if (maleRange) segments.push(`Nam: ${maleRange}`)
+                        if (femaleRange) segments.push(`Nữ: ${femaleRange}`)
+                        refSummary = segments.join(' · ')
+                      }
+                    }
+
                     return (
                       <TableRow key={svc.id}>
-                        <TableCell className="font-mono text-xs font-semibold text-teal-800">
-                          {svc.serviceCode}
+                        <TableCell className="font-mono text-xs text-slate-400 tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
                         </TableCell>
                         <TableCell>
-                          <p className="font-semibold text-slate-900">{svc.serviceName}</p>
-                          {svc.unit && (
-                            <p className="text-xs text-slate-500">Đơn vị: {svc.unit}</p>
-                          )}
+                          <p className="font-mono text-xs font-medium text-slate-900">
+                            {svc.serviceCode}
+                            {svc.unit ? (
+                              <span className="ml-1.5 font-sans text-slate-400">
+                                ({svc.unit})
+                              </span>
+                            ) : null}
+                          </p>
+                          <p
+                            className="line-clamp-1 text-[13px] text-slate-700"
+                            title={svc.serviceName}
+                          >
+                            {svc.serviceName}
+                          </p>
                         </TableCell>
-                        <TableCell>
-                          <Badge variant={categoryBadgeVariants[svc.category]}>
-                            {DIAGNOSTIC_CATEGORY_LABELS[svc.category]}
-                          </Badge>
+                        <TableCell className="whitespace-nowrap text-slate-700">
+                          {DIAGNOSTIC_CATEGORY_LABELS[svc.category]}
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="retired">
-                            {DIAGNOSTIC_RESULT_DATA_TYPE_LABELS[svc.resultDataType]}
-                          </Badge>
+                        <TableCell className="font-mono text-[11.5px] text-slate-500">
+                          {svc.resultDataType}
                         </TableCell>
-                        <TableCell className="max-w-xs text-xs text-slate-600">
-                          {maleRange || femaleRange ? (
-                            <div className="space-y-0.5">
-                              {maleRange === femaleRange ? (
-                                <p>
-                                  Chung: <span className="font-medium text-slate-800">{maleRange}</span>
-                                </p>
-                              ) : (
-                                <>
-                                  {maleRange && (
-                                    <p>
-                                      Nam: <span className="font-medium text-slate-800">{maleRange}</span>
-                                    </p>
-                                  )}
-                                  {femaleRange && (
-                                    <p>
-                                      Nữ: <span className="font-medium text-slate-800">{femaleRange}</span>
-                                    </p>
-                                  )}
-                                </>
-                              )}
-                              {svc.refTextNormal && (
-                                <p className="text-[11px] text-slate-500">{svc.refTextNormal}</p>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-slate-600">{svc.refTextNormal ?? '—'}</span>
-                          )}
+                        <TableCell className="max-w-xs text-[12.5px] text-slate-600 tabular-nums">
+                          <span className="line-clamp-1" title={refSummary}>
+                            {refSummary}
+                          </span>
                         </TableCell>
-                        <TableCell className="text-right font-semibold text-slate-900">
+                        <TableCell className="text-right font-mono text-xs font-semibold text-slate-900 tabular-nums">
                           {formatCurrencyVnd(svc.defaultPrice)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={svc.isActive ? 'active' : 'retired'}>
-                            {svc.isActive ? 'Đang hoạt động' : 'Ngừng áp dụng'}
+                          <Badge variant={svc.isActive ? 'active' : 'retired'} withDot>
+                            {svc.isActive ? 'Hoạt động' : 'Ngừng áp dụng'}
                           </Badge>
                         </TableCell>
                         {isAdmin && (
-                          <TableCell className="text-right">
+                          <TableCell className="text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               <Button
                                 variant="secondary"
@@ -335,6 +375,16 @@ export function DiagnosticServicesPage() {
             </Table>
           )}
         </CardContent>
+
+        <div className="flex items-center justify-between rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs text-slate-500">
+          <span className="tabular-nums">
+            Hiển thị <strong className="font-semibold text-slate-700">{displayedServices.length}</strong>{' '}
+            / <strong className="font-semibold text-slate-700">{stats.total}</strong> dịch vụ CLS
+          </span>
+          <span className="font-mono text-[11.5px] text-slate-400">
+            MỤC III · MẪU SỐ 03
+          </span>
+        </div>
       </Card>
 
       {isAdmin && (

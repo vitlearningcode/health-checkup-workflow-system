@@ -15,9 +15,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   ConfirmDialog,
   EmptyTableState,
   Input,
@@ -65,25 +62,40 @@ export function TemplatesPage() {
   const [activatingTemplate, setActivatingTemplate] =
     useState<ExamTemplateSummaryDto | null>(null)
 
-  const templatesQuery = useTemplatesQuery({
-    status: statusFilter || undefined,
-  })
+  const templatesQuery = useTemplatesQuery()
   const cloneMutation = useCloneTemplateMutation()
   const activateMutation = useActivateTemplateMutation()
 
-  const displayedTemplates = useMemo(() => {
-    const list = templatesQuery.data ?? []
-    const kw = search.trim().toLowerCase()
-    if (!kw) {
-      return list
+  const allTemplates = useMemo(() => templatesQuery.data ?? [], [templatesQuery.data])
+
+  const counts = useMemo(() => {
+    let active = 0
+    let draft = 0
+    let retired = 0
+    for (const t of allTemplates) {
+      if (t.status === 'ACTIVE') active += 1
+      else if (t.status === 'DRAFT') draft += 1
+      else retired += 1
     }
-    return list.filter(
-      (t) =>
+    return { total: allTemplates.length, active, draft, retired }
+  }, [allTemplates])
+
+  const displayedTemplates = useMemo(() => {
+    const kw = search.trim().toLowerCase()
+    return allTemplates.filter((t) => {
+      if (statusFilter && t.status !== statusFilter) {
+        return false
+      }
+      if (!kw) {
+        return true
+      }
+      return (
         t.formCode.toLowerCase().includes(kw) ||
         t.title.toLowerCase().includes(kw) ||
-        t.legalBasis.toLowerCase().includes(kw),
-    )
-  }, [templatesQuery.data, search])
+        t.legalBasis.toLowerCase().includes(kw)
+      )
+    })
+  }, [allTemplates, statusFilter, search])
 
   const handleConfirmClone = async () => {
     if (!cloningTemplate) {
@@ -92,7 +104,7 @@ export function TemplatesPage() {
     try {
       const cloned = await cloneMutation.mutateAsync(cloningTemplate.id)
       toast.success(
-        `Đã nhân bản sang phiên bản v${cloned.versionNo} (DRAFT) gồm ${cloned.parameters.length} tham số.`,
+        `Đã nhân bản sang phiên bản v${cloned.versionNo} (DRAFT) gồm ${cloned.parameters.length} chỉ tiêu.`,
       )
       setCloningTemplate(null)
       navigate(`/catalog/templates/${cloned.id}`)
@@ -117,16 +129,16 @@ export function TemplatesPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold text-slate-900">
-              Phiên bản Biểu mẫu &amp; Tham số Lâm sàng
-            </h1>
-            {!isAdmin && <Badge variant="retired">Chế độ tra cứu</Badge>}
-          </div>
-          <p className="text-xs text-slate-500">
+          <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            DANH MỤC &amp; ĐỊNH GIÁ
+          </span>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+            Biểu mẫu &amp; Tham số Lâm sàng
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
             Quản lý vòng đời biểu mẫu pháp lý (DRAFT → ACTIVE → RETIRED) theo Thông tư
             25/2026/TT-BYT.
           </p>
@@ -135,7 +147,8 @@ export function TemplatesPage() {
         {isAdmin && (
           <Button
             variant="primary"
-            leftIcon={<Plus className="h-4 w-4" />}
+            size="sm"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={() => setIsCreateOpen(true)}
           >
             Tạo mẫu DRAFT
@@ -143,25 +156,55 @@ export function TemplatesPage() {
         )}
       </div>
 
-      <Card>
-        <CardHeader className="bg-slate-50/50">
-          <div>
-            <CardTitle>Danh sách phiên bản biểu mẫu KSK</CardTitle>
-            <CardDescription>
-              Tổng số hiển thị: {displayedTemplates.length} phiên bản
-            </CardDescription>
-          </div>
+      {/* Unified Summary Strip */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-4 sm:divide-y-0">
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Tổng phiên bản</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {counts.total} phiên bản
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Đang áp dụng (ACTIVE)</p>
+          <p className="mt-1 text-[15px] font-semibold text-emerald-700 tabular-nums">
+            {counts.active}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Bản nháp (DRAFT)</p>
+          <p className="mt-1 text-[15px] font-semibold text-amber-700 tabular-nums">
+            {counts.draft}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Ngừng áp dụng (RETIRED)</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-600 tabular-nums">
+            {counts.retired}
+          </p>
+        </div>
+      </div>
 
-          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-            <div className="w-full sm:w-64">
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-4 py-3">
+          <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+            Danh sách phiên bản biểu mẫu KSK
+          </h2>
+          <span className="font-mono text-[11.5px] text-slate-400 uppercase">
+            TT 25/2026/TT-BYT
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E8F0] bg-white px-4 py-2.5">
+          <div className="flex flex-1 flex-wrap items-center gap-2.5">
+            <div className="w-full sm:w-72">
               <Input
                 placeholder="Tìm mã mẫu, tiêu đề, căn cứ pháp lý..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                leftElement={<Search className="h-4 w-4" />}
+                leftElement={<Search className="h-3.5 w-3.5" />}
               />
             </div>
-            <div className="w-full sm:w-48">
+            <div className="w-full sm:w-52">
               <Select
                 aria-label="Lọc trạng thái biểu mẫu"
                 value={statusFilter}
@@ -176,7 +219,11 @@ export function TemplatesPage() {
               />
             </div>
           </div>
-        </CardHeader>
+
+          <span className="font-mono text-xs text-slate-500 tabular-nums">
+            {displayedTemplates.length} phiên bản
+          </span>
+        </div>
 
         <CardContent className="p-0">
           {templatesQuery.isLoading ? (
@@ -184,7 +231,7 @@ export function TemplatesPage() {
               <PageLoader message="Đang tải danh sách biểu mẫu KSK..." />
             </div>
           ) : templatesQuery.isError ? (
-            <div className="p-5">
+            <div className="p-4">
               <Alert
                 variant="error"
                 title="Không tải được danh sách biểu mẫu"
@@ -205,13 +252,13 @@ export function TemplatesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Mã biểu mẫu &amp; Phiên bản</TableHead>
-                  <TableHead>Tiêu đề &amp; Căn cứ pháp lý</TableHead>
-                  <TableHead>Độ tuổi / Chế độ KL</TableHead>
-                  <TableHead className="text-center">Số tham số</TableHead>
-                  <TableHead>Hiệu lực</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead className="text-right">Thao tác</TableHead>
+                  <TableHead>MÃ BIỂU MẪU &amp; PHIÊN BẢN</TableHead>
+                  <TableHead>TIÊU ĐỀ &amp; CĂN CỨ PHÁP LÝ</TableHead>
+                  <TableHead>ĐỘ TUỔI · CHẾ ĐỘ KẾT LUẬN</TableHead>
+                  <TableHead className="text-right">CHỈ TIÊU</TableHead>
+                  <TableHead>HIỆU LỰC</TableHead>
+                  <TableHead>TRẠNG THÁI</TableHead>
+                  <TableHead className="text-right">THAO TÁC</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -224,49 +271,54 @@ export function TemplatesPage() {
                 ) : (
                   displayedTemplates.map((tpl) => (
                     <TableRow key={tpl.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-teal-800">
-                            {tpl.formCode}
-                          </span>
-                          <Badge variant="info">v{tpl.versionNo}</Badge>
-                        </div>
+                      <TableCell className="whitespace-nowrap">
+                        <span className="font-mono text-xs font-semibold text-slate-900">
+                          {tpl.formCode}
+                        </span>
+                        <span className="mx-1.5 text-slate-300">·</span>
+                        <span className="font-mono text-xs text-slate-500 tabular-nums">
+                          v{tpl.versionNo}
+                        </span>
                       </TableCell>
                       <TableCell className="max-w-sm">
-                        <p className="font-semibold text-slate-900">{tpl.title}</p>
-                        <p className="mt-0.5 text-xs text-slate-500">{tpl.legalBasis}</p>
+                        <p className="line-clamp-1 font-medium text-slate-900" title={tpl.title}>
+                          {tpl.title}
+                        </p>
+                        <p className="line-clamp-1 text-xs text-slate-500" title={tpl.legalBasis}>
+                          {tpl.legalBasis}
+                        </p>
                       </TableCell>
                       <TableCell className="text-xs">
-                        <p className="font-medium text-slate-800">
+                        <p className="font-medium text-slate-800 tabular-nums">
                           {tpl.maxAgeYears !== null
-                            ? `${tpl.minAgeYears} – ${tpl.maxAgeYears} tuổi`
-                            : `Từ đủ ${tpl.minAgeYears} tuổi trở lên`}
+                            ? `${tpl.minAgeYears}–${tpl.maxAgeYears} tuổi`
+                            : `≥ ${tpl.minAgeYears} tuổi`}
                         </p>
-                        <p className="text-slate-500">
+                        <p className="line-clamp-1 text-slate-500">
                           {CONCLUSION_MODE_LABELS[tpl.conclusionMode] ?? tpl.conclusionMode}
                         </p>
                       </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="teal">{tpl.parameterCount} tham số</Badge>
+                      <TableCell className="text-right font-mono text-xs font-semibold text-slate-800 tabular-nums">
+                        {tpl.parameterCount}
                       </TableCell>
-                      <TableCell className="text-xs text-slate-600">
+                      <TableCell className="whitespace-nowrap font-mono text-xs text-slate-600 tabular-nums">
                         {formatDate(tpl.effectiveFrom)} →{' '}
                         {tpl.effectiveTo ? formatDate(tpl.effectiveTo) : 'Hiện hành'}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={statusVariantMap[tpl.status]}>
+                        <Badge variant={statusVariantMap[tpl.status]} withDot>
                           {TEMPLATE_STATUS_LABELS[tpl.status]}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                      <TableCell className="text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <Button
                             variant="outline"
                             size="xs"
                             leftIcon={<Eye className="h-3.5 w-3.5" />}
                             onClick={() => navigate(`/catalog/templates/${tpl.id}`)}
                           >
-                            Tham số
+                            Chỉ tiêu
                           </Button>
 
                           {isAdmin && (
@@ -299,6 +351,16 @@ export function TemplatesPage() {
             </Table>
           )}
         </CardContent>
+
+        <div className="flex items-center justify-between rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs text-slate-500">
+          <span className="tabular-nums">
+            Hiển thị <strong className="font-semibold text-slate-700">{displayedTemplates.length}</strong>{' '}
+            / <strong className="font-semibold text-slate-700">{counts.total}</strong> phiên bản biểu mẫu
+          </span>
+          <span className="font-mono text-[11.5px] text-slate-400">
+            DRAFT → ACTIVE → RETIRED
+          </span>
+        </div>
       </Card>
 
       {isAdmin && (
@@ -321,7 +383,7 @@ export function TemplatesPage() {
                   Hệ thống sẽ sao chép biểu mẫu{' '}
                   <strong className="font-mono">{cloningTemplate.formCode}</strong> (v
                   {cloningTemplate.versionNo}) cùng toàn bộ{' '}
-                  <strong>{cloningTemplate.parameterCount} tham số lâm sàng</strong> sang phiên
+                  <strong>{cloningTemplate.parameterCount} chỉ tiêu lâm sàng</strong> sang phiên
                   bản kế tiếp ở trạng thái <strong>DRAFT</strong> để bạn chỉnh sửa.
                 </span>
               ) : null
@@ -338,14 +400,14 @@ export function TemplatesPage() {
             confirmVariant="primary"
             message={
               activatingTemplate ? (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <p>
                     Kích hoạt biểu mẫu{' '}
                     <strong className="font-mono">{activatingTemplate.formCode}</strong> phiên
                     bản <strong>v{activatingTemplate.versionNo}</strong> sang trạng thái{' '}
                     <strong>ACTIVE</strong>?
                   </p>
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+                  <p className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
                     Lưu ý: Bản <strong>ACTIVE</strong> hiện tại cùng mã biểu mẫu sẽ tự động chuyển
                     sang trạng thái <strong>RETIRED</strong>, cấu trúc tham số của bản mới sẽ khóa
                     bất biến và thao tác được ghi nhận vào <strong>Audit Log</strong>.

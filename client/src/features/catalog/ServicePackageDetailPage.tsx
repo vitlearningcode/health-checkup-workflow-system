@@ -1,11 +1,7 @@
 import {
-  ArrowLeft,
   Edit3,
-  FlaskConical,
   Plus,
-  Stethoscope,
   Trash2,
-  TrendingDown,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -17,9 +13,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   ConfirmDialog,
   EmptyTableState,
   PageLoader,
@@ -34,6 +27,7 @@ import {
 import {
   APPLICABLE_GENDER_LABELS,
   EXAM_PURPOSE_LABELS,
+  type ApplicableGender,
   type ServicePackageItemType,
 } from '../../shared/constants/domain'
 import { formatCurrencyVnd } from '../../shared/utils/format'
@@ -45,6 +39,12 @@ import {
 } from './hooks'
 import { computeSavingsInfo } from './schemas'
 import type { ServicePackageItemDto } from './types'
+
+function formatGenderShort(gender: ApplicableGender): string {
+  if (gender === 'FEMALE') return 'Chỉ Nữ'
+  if (gender === 'MALE') return 'Chỉ Nam'
+  return 'Tất cả'
+}
 
 export function ServicePackageDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -102,10 +102,9 @@ export function ServicePackageDetailPage() {
       <div className="space-y-4">
         <Link
           to="/catalog/service-packages"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Quay lại danh sách gói khám
+          ← Quay lại danh sách gói khám
         </Link>
         <Alert
           variant="error"
@@ -129,32 +128,31 @@ export function ServicePackageDetailPage() {
   const { diff, percent } = computeSavingsInfo(pkg.basePrice, pkg.totalRetailPrice)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <Link
-            to="/catalog/service-packages"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-800"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Danh sách gói khám dịch vụ
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-bold text-slate-900">{pkg.packageName}</h1>
-            <Badge variant={pkg.isActive ? 'active' : 'retired'}>
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              CHI TIẾT GÓI KHÁM DỊCH VỤ
+            </span>
+            <Badge variant={pkg.isActive ? 'active' : 'retired'} withDot>
               {pkg.isActive ? 'Đang mở bán' : 'Tạm ngưng'}
             </Badge>
           </div>
-          <p className="text-xs text-slate-600">
-            Mã gói: <span className="font-mono font-semibold">{pkg.packageCode}</span> • Mục
-            đích: <strong>{EXAM_PURPOSE_LABELS[pkg.purposeType] ?? pkg.purposeType}</strong> • Giới
-            tính: <strong>{APPLICABLE_GENDER_LABELS[pkg.applicableGender]}</strong>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+            {pkg.packageName}
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            <span className="font-mono font-medium text-slate-700">{pkg.packageCode}</span>
+            <span className="mx-1.5 text-slate-300">·</span>
+            <span>{EXAM_PURPOSE_LABELS[pkg.purposeType] ?? pkg.purposeType}</span>
+            <span className="mx-1.5 text-slate-300">·</span>
+            <span>{APPLICABLE_GENDER_LABELS[pkg.applicableGender]}</span>
             {pkg.templateFormCode && (
               <>
-                {' '}
-                • Biểu mẫu:{' '}
-                <span className="font-mono font-medium">
+                <span className="mx-1.5 text-slate-300">·</span>
+                <span className="font-mono">
                   {pkg.templateFormCode} v{pkg.templateVersionNo}
                 </span>
               </>
@@ -166,7 +164,7 @@ export function ServicePackageDetailPage() {
           <Button
             variant="outline"
             size="sm"
-            leftIcon={<Edit3 className="h-4 w-4" />}
+            leftIcon={<Edit3 className="h-3.5 w-3.5" />}
             onClick={() => setIsEditPackageOpen(true)}
           >
             Sửa thông tin gói
@@ -174,99 +172,70 @@ export function ServicePackageDetailPage() {
         )}
       </div>
 
-      {/* Pricing Summary Cards */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-teal-200 bg-teal-50/40">
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-teal-900">
-              Giá trọn gói niêm yết (basePrice)
-            </p>
-            <p className="mt-1 text-xl font-extrabold text-teal-800">
-              {formatCurrencyVnd(pkg.basePrice)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-slate-500">
-              Tổng giá lẻ cấu thành (totalRetailPrice)
-            </p>
-            <p className="mt-1 text-xl font-bold text-slate-800">
-              {formatCurrencyVnd(pkg.totalRetailPrice)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-slate-500">Mức ưu đãi / Tiết kiệm</p>
-            <div className="mt-1.5">
-              {pkg.totalRetailPrice === 0 ? (
-                <span className="text-xs text-slate-400">Chưa có hạng mục</span>
-              ) : diff > 0 ? (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-base font-bold text-emerald-700">
-                    {formatCurrencyVnd(diff)}
-                  </span>
-                  <Badge variant="active">
-                    <TrendingDown className="h-3 w-3" />-{percent}%
-                  </Badge>
-                </div>
-              ) : diff === 0 ? (
-                <span className="text-sm font-semibold text-slate-700">
-                  0 đ (Bằng giá lẻ)
-                </span>
-              ) : (
-                <span className="text-sm font-semibold text-amber-700">
-                  +{formatCurrencyVnd(Math.abs(diff))} so với giá lẻ
-                </span>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-slate-500">Tổng số hạng mục trong gói</p>
-            <p className="mt-1 text-sm font-bold text-slate-900">
-              {clinicalItems.length} chuyên khoa • {diagnosticItems.length} CLS
-            </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              Tổng cộng {pkg.items.length} dịch vụ thành phần
-            </p>
-          </CardContent>
-        </Card>
+      {/* 4-Column Unified Financial Summary Strip */}
+      <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Giá trọn gói niêm yết</p>
+          <p className="mt-1 font-mono text-[16px] font-semibold text-[#0F766E] tabular-nums">
+            {formatCurrencyVnd(pkg.basePrice)}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Tổng giá lẻ cấu thành</p>
+          <p className="mt-1 font-mono text-[16px] font-semibold text-slate-900 tabular-nums">
+            {formatCurrencyVnd(pkg.totalRetailPrice)}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Mức ưu đãi / Tiết kiệm</p>
+          <p className="mt-1 font-mono text-[14px] font-semibold tabular-nums">
+            {pkg.totalRetailPrice === 0 ? (
+              <span className="font-sans font-normal text-slate-400">Chưa có hạng mục</span>
+            ) : diff > 0 ? (
+              <span className="text-emerald-700">
+                -{formatCurrencyVnd(diff)} (-{percent}%)
+              </span>
+            ) : diff === 0 ? (
+              <span className="text-slate-700">0 đ (Bằng giá lẻ)</span>
+            ) : (
+              <span className="text-amber-700">+{formatCurrencyVnd(Math.abs(diff))}</span>
+            )}
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Cơ cấu hạng mục</p>
+          <p className="mt-1 text-[14px] font-semibold text-slate-900 tabular-nums">
+            {clinicalItems.length} khoa lá / {diagnosticItems.length} CLS
+          </p>
+        </div>
       </div>
 
       {/* Table 1: Clinical Specialties */}
       <Card>
-        <CardHeader className="bg-slate-50/50">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-              <Stethoscope className="h-4 w-4" />
-            </div>
-            <div>
-              <CardTitle>
-                1. Danh sách Chuyên khoa Lâm sàng ({clinicalItems.length})
-              </CardTitle>
-              <CardDescription>
-                Tổng giá lẻ nhóm lâm sàng: {formatCurrencyVnd(clinicalSubtotal)}
-              </CardDescription>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3">
+          <div>
+            <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+              1. Danh sách Chuyên khoa Lâm sàng
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Tổng cộng giá lẻ nhóm chuyên khoa:{' '}
+              <span className="font-mono font-semibold text-slate-800 tabular-nums">
+                {formatCurrencyVnd(clinicalSubtotal)}
+              </span>
+            </p>
           </div>
 
           {isAdmin && (
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<Plus className="h-4 w-4" />}
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
               onClick={() => setAddingItemType('CLINICAL_SPECIALTY')}
             >
               Thêm chuyên khoa
             </Button>
           )}
-        </CardHeader>
+        </div>
 
         <CardContent className="p-0">
           <PackageItemsTable
@@ -276,36 +245,44 @@ export function ServicePackageDetailPage() {
             onRemove={setRemovingItem}
           />
         </CardContent>
+
+        <div className="flex items-center justify-between rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs text-slate-500">
+          <span className="tabular-nums">
+            Hiển thị <strong className="font-semibold text-slate-700">{clinicalItems.length}</strong>{' '}
+            chuyên khoa lá
+          </span>
+          <span className="font-mono text-slate-700 tabular-nums">
+            Tạm tính: {formatCurrencyVnd(clinicalSubtotal)}
+          </span>
+        </div>
       </Card>
 
       {/* Table 2: Diagnostic Services */}
       <Card>
-        <CardHeader className="bg-slate-50/50">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
-              <FlaskConical className="h-4 w-4" />
-            </div>
-            <div>
-              <CardTitle>
-                2. Danh sách Dịch vụ Cận lâm sàng ({diagnosticItems.length})
-              </CardTitle>
-              <CardDescription>
-                Tổng giá lẻ nhóm cận lâm sàng: {formatCurrencyVnd(diagnosticSubtotal)}
-              </CardDescription>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3">
+          <div>
+            <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+              2. Danh sách Dịch vụ Cận lâm sàng
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Tổng cộng giá lẻ nhóm cận lâm sàng:{' '}
+              <span className="font-mono font-semibold text-slate-800 tabular-nums">
+                {formatCurrencyVnd(diagnosticSubtotal)}
+              </span>
+            </p>
           </div>
 
           {isAdmin && (
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<Plus className="h-4 w-4" />}
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
               onClick={() => setAddingItemType('DIAGNOSTIC_SERVICE')}
             >
               Thêm dịch vụ CLS
             </Button>
           )}
-        </CardHeader>
+        </div>
 
         <CardContent className="p-0">
           <PackageItemsTable
@@ -315,6 +292,16 @@ export function ServicePackageDetailPage() {
             onRemove={setRemovingItem}
           />
         </CardContent>
+
+        <div className="flex items-center justify-between rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs text-slate-500">
+          <span className="tabular-nums">
+            Hiển thị <strong className="font-semibold text-slate-700">{diagnosticItems.length}</strong>{' '}
+            dịch vụ cận lâm sàng
+          </span>
+          <span className="font-mono text-slate-700 tabular-nums">
+            Tạm tính: {formatCurrencyVnd(diagnosticSubtotal)}
+          </span>
+        </div>
       </Card>
 
       {isAdmin && (
@@ -372,12 +359,12 @@ function PackageItemsTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Mã hạng mục</TableHead>
-          <TableHead>Tên chuyên khoa / dịch vụ</TableHead>
-          <TableHead>Giới tính áp dụng</TableHead>
-          <TableHead>Quy tắc khám</TableHead>
-          <TableHead className="text-right">Giá lẻ cấu thành</TableHead>
-          {isAdmin && <TableHead className="text-right">Thao tác</TableHead>}
+          <TableHead className="w-12">TT</TableHead>
+          <TableHead className="w-44">MÃ HẠNG MỤC</TableHead>
+          <TableHead>TÊN CHUYÊN KHOA / DỊCH VỤ</TableHead>
+          <TableHead>ÁP DỤNG &amp; QUY TẮC KHÁM</TableHead>
+          <TableHead className="text-right">GIÁ LẺ CẤU THÀNH</TableHead>
+          {isAdmin && <TableHead className="w-24 text-right">THAO TÁC</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -388,38 +375,39 @@ function PackageItemsTable({
             description="Các hạng mục trong gói sẽ tự động sinh bàn khám và chỉ định CLS khi tiếp đón."
           />
         ) : (
-          items.map((item) => (
+          items.map((item, idx) => (
             <TableRow key={item.id}>
-              <TableCell className="font-mono text-xs font-semibold text-teal-800">
+              <TableCell className="font-mono text-xs text-slate-400 tabular-nums">
+                {String(idx + 1).padStart(2, '0')}
+              </TableCell>
+              <TableCell className="font-mono text-xs font-medium text-slate-900">
                 {item.itemCode ?? '—'}
               </TableCell>
-              <TableCell className="font-medium text-slate-900">
+              <TableCell className="font-medium text-slate-800">
                 {item.itemName ?? '—'}
               </TableCell>
-              <TableCell>
-                <Badge
-                  variant={
-                    item.applicableGender === 'FEMALE'
-                      ? 'purple'
-                      : item.applicableGender === 'MALE'
-                        ? 'info'
-                        : 'retired'
+              <TableCell className="text-[12.5px] whitespace-nowrap">
+                <span
+                  className={
+                    item.applicableGender !== 'ALL'
+                      ? 'font-medium text-slate-900'
+                      : 'text-slate-600'
                   }
                 >
-                  {APPLICABLE_GENDER_LABELS[item.applicableGender]}
-                </Badge>
+                  {formatGenderShort(item.applicableGender)}
+                </span>
+                <span className="mx-1.5 text-slate-300">·</span>
+                <span className={item.isRequired ? 'text-slate-700' : 'text-slate-500'}>
+                  {item.isRequired ? 'Bắt buộc' : 'Tùy chọn'}
+                </span>
+                {item.allowExemption && (
+                  <>
+                    <span className="mx-1.5 text-slate-300">·</span>
+                    <span className="text-[#0F766E]">Cho phép miễn khám</span>
+                  </>
+                )}
               </TableCell>
-              <TableCell>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant={item.isRequired ? 'teal' : 'retired'}>
-                    {item.isRequired ? 'Bắt buộc' : 'Tùy chọn'}
-                  </Badge>
-                  {item.allowExemption && (
-                    <Badge variant="draft">Cho phép miễn khám</Badge>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell className="text-right font-semibold text-slate-900">
+              <TableCell className="text-right font-mono text-xs font-semibold text-slate-900 tabular-nums">
                 {formatCurrencyVnd(item.itemPriceSnapshot)}
               </TableCell>
               {isAdmin && (
@@ -427,7 +415,7 @@ function PackageItemsTable({
                   <Button
                     variant="ghost"
                     size="xs"
-                    className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
                     leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                     onClick={() => onRemove(item)}
                   >

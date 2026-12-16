@@ -15,24 +15,24 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-teal-700 text-white shadow-xs hover:bg-teal-800 active:bg-teal-900 focus-visible:ring-teal-700/30',
+    'border border-[#0F766E] bg-[#0F766E] text-white hover:border-[#115E59] hover:bg-[#115E59] active:bg-teal-900 focus-visible:ring-[#0F766E]/25',
   secondary:
-    'bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100/80 focus-visible:ring-teal-700/30',
+    'border border-[#0F766E]/30 bg-[#F0FDFA] text-[#0F766E] hover:border-[#0F766E]/50 hover:bg-teal-100/60 focus-visible:ring-[#0F766E]/25',
   outline:
-    'border border-slate-300 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400/30',
+    'border border-[#E2E8F0] bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400/25',
   ghost:
-    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400/30',
+    'border border-transparent bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400/25',
   danger:
-    'bg-rose-600 text-white shadow-xs hover:bg-rose-700 active:bg-rose-800 focus-visible:ring-rose-600/30',
+    'border border-red-600 bg-red-600 text-white hover:bg-red-700 active:bg-red-800 focus-visible:ring-red-600/25',
   amber:
-    'bg-amber-600 text-white shadow-xs hover:bg-amber-700 active:bg-amber-800 focus-visible:ring-amber-600/30',
+    'border border-amber-600 bg-amber-600 text-white hover:bg-amber-700 active:bg-amber-800 focus-visible:ring-amber-600/25',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
   xs: 'h-7 px-2.5 text-xs gap-1.5 rounded-md',
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-9 px-3.5 text-sm gap-2 rounded-lg',
-  lg: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-md',
+  md: 'h-8.5 px-3.5 text-[13px] gap-1.5 rounded-md',
+  lg: 'h-9.5 px-4 text-sm gap-2 rounded-md',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(

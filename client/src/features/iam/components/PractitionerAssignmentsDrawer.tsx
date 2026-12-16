@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FileCheck2, GitBranch, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { extractApiErrorMessage } from '../../../shared/api/problemDetails'
@@ -153,7 +153,7 @@ export function PractitionerAssignmentsDrawer({
         }
         description={
           practitioner
-            ? `${practitioner.professionalTitle} • GPHN: ${practitioner.licenseNumber}`
+            ? `${practitioner.professionalTitle} · GPHN: ${practitioner.licenseNumber}`
             : undefined
         }
         footer={
@@ -162,16 +162,15 @@ export function PractitionerAssignmentsDrawer({
           </Button>
         }
       >
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Add New Assignment Form */}
-          <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-teal-950">
-              <FileCheck2 className="h-4 w-4 text-teal-700" />
+          <div className="rounded-md border border-[#E2E8F0] bg-[#FAFBFC] p-4">
+            <h3 className="text-[13.5px] font-semibold text-slate-900">
               Thêm văn bản phân công chuyên khoa mới
             </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Có thể phân công vào nhóm khoa cha <span className="font-semibold">NOI</span> (ký cả 8
-              mục con Nội khoa a–h) hoặc gán từng chuyên khoa lá riêng biệt.
+            <p className="mt-0.5 text-xs text-slate-500">
+              Có thể phân công vào nhóm khoa cha <span className="font-mono font-semibold">NOI</span>{' '}
+              (ký cả 8 mục con Nội khoa a–h) hoặc gán từng chuyên khoa lá riêng biệt.
             </p>
 
             {submitError && (
@@ -195,7 +194,7 @@ export function PractitionerAssignmentsDrawer({
                     label={`Nhóm khoa cha: ${parent.name} (${parent.code})`}
                   >
                     <option value={parent.id}>
-                      ★ {parent.code} — {parent.name} (Ký được cả 8 mục con a–h)
+                      {parent.code} — {parent.name} (Ký được cả 8 mục con a–h)
                     </option>
                     {parent.children.map((child) => (
                       <option key={child.id} value={child.id}>
@@ -255,7 +254,7 @@ export function PractitionerAssignmentsDrawer({
                 <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                    className="h-4 w-4 rounded-sm border-slate-300 text-[#0F766E] focus:ring-[#0F766E]"
                     {...register('isActive')}
                   />
                   <span>Văn bản đang có hiệu lực thi hành</span>
@@ -265,7 +264,7 @@ export function PractitionerAssignmentsDrawer({
                   type="submit"
                   variant="primary"
                   size="sm"
-                  leftIcon={<Plus className="h-4 w-4" />}
+                  leftIcon={<Plus className="h-3.5 w-3.5" />}
                   isLoading={assignMutation.isPending}
                 >
                   Lưu văn bản phân công
@@ -275,11 +274,14 @@ export function PractitionerAssignmentsDrawer({
           </div>
 
           {/* Current Assignments List */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Danh sách văn bản phân công hiện có ({assignments.length})
+              <h3 className="text-[13.5px] font-semibold text-slate-900">
+                Danh sách văn bản phân công hiện có
               </h3>
+              <span className="font-mono text-xs text-slate-500 tabular-nums">
+                {assignments.length} văn bản
+              </span>
             </div>
 
             {assignmentsQuery.isLoading ? (
@@ -287,9 +289,8 @@ export function PractitionerAssignmentsDrawer({
             ) : assignmentsQuery.isError ? (
               <Alert variant="error">{extractApiErrorMessage(assignmentsQuery.error)}</Alert>
             ) : assignments.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                <GitBranch className="mx-auto h-6 w-6 text-slate-400" />
-                <p className="mt-2 text-xs font-semibold text-slate-700">
+              <div className="rounded-md border border-dashed border-slate-300 bg-[#FAFBFC] p-6 text-center">
+                <p className="text-xs font-semibold text-slate-700">
                   Chưa có văn bản phân công chuyên khoa nào
                 </p>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -297,35 +298,37 @@ export function PractitionerAssignmentsDrawer({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white">
                 {assignments.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                    className="flex flex-wrap items-start justify-between gap-3 px-4 py-3"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
+                        <span className="font-mono text-xs font-semibold text-slate-900">
+                          {item.specialtyCode}
+                        </span>
+                        <span className="text-[13px] font-semibold text-slate-900">
                           {item.specialtyName}
                         </span>
-                        <Badge variant="info" className="font-mono">
-                          {item.specialtyCode}
-                        </Badge>
                         {!item.specialtyIsLeaf && (
-                          <Badge variant="teal">Khoa cha • Ký được cả 8 mục con a–h</Badge>
+                          <span className="text-xs font-medium text-[#0F766E]">
+                            · Khoa cha (8 khoa lá a–h)
+                          </span>
                         )}
-                        <Badge variant={item.isActive ? 'active' : 'retired'}>
+                        <Badge variant={item.isActive ? 'active' : 'retired'} withDot>
                           {item.isActive ? 'Đang hiệu lực' : 'Ngừng hiệu lực'}
                         </Badge>
                       </div>
-                      <p className="text-xs text-slate-600">
-                        Số văn bản:{' '}
-                        <span className="font-mono font-semibold text-slate-800">
+                      <p className="text-xs text-slate-500">
+                        Số QĐ:{' '}
+                        <span className="font-mono font-medium text-slate-700">
                           {item.assignmentDecisionNo}
-                        </span>{' '}
-                        • Thời hạn: <span className="font-medium">{formatDate(item.effectiveFrom)}</span>{' '}
-                        →{' '}
-                        <span className="font-medium">
+                        </span>
+                        <span className="mx-1.5 text-slate-300">·</span>
+                        <span className="font-mono tabular-nums">
+                          {formatDate(item.effectiveFrom)} →{' '}
                           {item.effectiveTo ? formatDate(item.effectiveTo) : 'Không thời hạn'}
                         </span>
                       </p>
@@ -334,7 +337,7 @@ export function PractitionerAssignmentsDrawer({
                     <Button
                       variant="ghost"
                       size="xs"
-                      className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
                       leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                       onClick={() => setRemovingItem(item)}
                     >

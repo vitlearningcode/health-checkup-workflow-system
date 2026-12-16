@@ -11,7 +11,7 @@ export function RequireAuth() {
 
   if (isInitializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F7F9] p-6">
         <div className="w-full max-w-md">
           <PageLoader message="Đang xác thực phiên làm việc..." />
         </div>
@@ -42,8 +42,8 @@ export function RoleGuard({
       <div className="mx-auto max-w-lg py-10">
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
-              <ShieldAlert className="h-6 w-6" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-600">
+              <ShieldAlert className="h-5 w-5" />
             </div>
             <h2 className="text-base font-semibold text-slate-900">
               Không có quyền truy cập khu vực này

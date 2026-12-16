@@ -23,9 +23,9 @@ export function Spinner({ className, size = 'md' }: SpinnerProps) {
 
 export function PageLoader({ message = 'Đang tải dữ liệu hệ thống...' }: { message?: string }) {
   return (
-    <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white p-8 text-center">
+    <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-md border border-[#E2E8F0] bg-white p-8 text-center">
       <Spinner size="lg" />
-      <p className="text-sm font-medium text-slate-600">{message}</p>
+      <p className="text-[13px] font-medium text-slate-600">{message}</p>
     </div>
   )
 }

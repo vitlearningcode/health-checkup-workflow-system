@@ -23,7 +23,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       {label && (
         <label htmlFor={id} className="block text-xs font-semibold text-slate-700">
           {label}
-          {required && <span className="ml-0.5 text-rose-600">*</span>}
+          {required && <span className="ml-0.5 text-red-600">*</span>}
         </label>
       )}
       <select
@@ -31,8 +31,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         id={id}
         required={required}
         className={cn(
-          'h-9 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 shadow-2xs transition-colors focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
-          error ? 'border-rose-400 focus:border-rose-600 focus:ring-rose-600/20' : 'border-slate-300',
+          'h-8.5 w-full rounded-md border bg-white px-2.5 text-[13px] text-slate-900 transition-colors focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+          error
+            ? 'border-red-400 focus:border-red-600 focus:ring-red-600/15'
+            : 'border-[#E2E8F0]',
           className,
         )}
         {...props}
@@ -46,7 +48,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           : children}
       </select>
       {error ? (
-        <p className="text-xs font-medium text-rose-600">{error}</p>
+        <p className="text-xs font-medium text-red-600">{error}</p>
       ) : (
         helperText && <p className="text-xs text-slate-500">{helperText}</p>
       )}

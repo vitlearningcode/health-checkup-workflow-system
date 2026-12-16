@@ -3,7 +3,6 @@ import {
   ChevronRight,
   Coins,
   Edit3,
-  FolderTree,
   Plus,
   Search,
 } from 'lucide-react'
@@ -16,9 +15,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   EmptyTableState,
   Input,
   PageLoader,
@@ -91,16 +87,30 @@ export function SpecialtiesPage() {
     const roots = treeQuery.data ?? []
     let leafCount = 0
     let parentCount = 0
+    let standaloneCount = 0
     for (const r of roots) {
       if (r.isLeaf) {
         leafCount += 1
+        standaloneCount += 1
       } else {
         parentCount += 1
         leafCount += r.children.length
       }
     }
-    return { parentCount, leafCount }
+    return { parentCount, leafCount, standaloneCount, totalNodes: parentCount + leafCount }
   }, [treeQuery.data])
+
+  const visibleRowCount = useMemo(() => {
+    let count = 0
+    for (const root of filteredRoots) {
+      count += 1
+      const isCollapsed = Boolean(collapsedParents[root.id]) && search.trim() === ''
+      if (!root.isLeaf && !isCollapsed) {
+        count += root.children.length
+      }
+    }
+    return count
+  }, [filteredRoots, collapsedParents, search])
 
   const toggleParentCollapse = (parentId: string) => {
     setCollapsedParents((prev) => ({
@@ -128,16 +138,16 @@ export function SpecialtiesPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold text-slate-900">
-              Chuyên khoa 2 tầng &amp; Định giá Khám lẻ
-            </h1>
-            {!isAdmin && <Badge variant="retired">Chế độ tra cứu</Badge>}
-          </div>
-          <p className="text-xs text-slate-500">
+          <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            DANH MỤC &amp; ĐỊNH GIÁ
+          </span>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+            Chuyên khoa 2 tầng &amp; Định giá Khám lẻ
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500">
             Cấu trúc cây 2 tầng theo Mẫu số 03 Phụ lục XXIV (Nhóm Nội khoa 8 mục a–h &amp; các chuyên
             khoa độc lập).
           </p>
@@ -146,7 +156,8 @@ export function SpecialtiesPage() {
         {isAdmin && (
           <Button
             variant="primary"
-            leftIcon={<Plus className="h-4 w-4" />}
+            size="sm"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={openCreateRoot}
           >
             Thêm chuyên khoa
@@ -154,26 +165,49 @@ export function SpecialtiesPage() {
         )}
       </div>
 
-      <Card>
-        <CardHeader className="bg-slate-50/50">
-          <div>
-            <CardTitle>Cây danh mục chuyên khoa lâm sàng</CardTitle>
-            <CardDescription>
-              Gồm {stats.parentCount} nhóm chuyên khoa cha và {stats.leafCount} chuyên khoa lá trực
-              tiếp khám
-            </CardDescription>
-          </div>
+      {/* Unified Summary Strip */}
+      <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Nhóm chuyên khoa cha (Tầng 1)</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {stats.parentCount} nhóm cha
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Chuyên khoa lá trực tiếp khám</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {stats.leafCount} khoa lá
+          </p>
+        </div>
+        <div className="px-4 py-3">
+          <p className="text-xs text-slate-500">Chuyên khoa độc lập</p>
+          <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
+            {stats.standaloneCount} khoa
+          </p>
+        </div>
+      </div>
 
-          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-            <div className="w-full sm:w-64">
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-4 py-3">
+          <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+            Cây danh mục chuyên khoa lâm sàng
+          </h2>
+          <span className="font-mono text-[11.5px] text-slate-400">
+            2-LEVEL HIERARCHY
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E8F0] bg-white px-4 py-2.5">
+          <div className="flex flex-1 flex-wrap items-center gap-2.5">
+            <div className="w-full sm:w-72">
               <Input
                 placeholder="Tìm mã hoặc tên chuyên khoa..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                leftElement={<Search className="h-4 w-4" />}
+                leftElement={<Search className="h-3.5 w-3.5" />}
               />
             </div>
-            <div className="w-full sm:w-44">
+            <div className="w-full sm:w-48">
               <Select
                 aria-label="Lọc trạng thái chuyên khoa"
                 value={activeFilter}
@@ -185,7 +219,11 @@ export function SpecialtiesPage() {
               />
             </div>
           </div>
-        </CardHeader>
+
+          <span className="font-mono text-xs text-slate-500 tabular-nums">
+            {visibleRowCount} dòng hiển thị
+          </span>
+        </div>
 
         <CardContent className="p-0">
           {treeQuery.isLoading ? (
@@ -193,7 +231,7 @@ export function SpecialtiesPage() {
               <PageLoader message="Đang tải cây danh mục chuyên khoa..." />
             </div>
           ) : treeQuery.isError ? (
-            <div className="p-5">
+            <div className="p-4">
               <Alert
                 variant="error"
                 title="Không tải được danh mục chuyên khoa"
@@ -214,13 +252,13 @@ export function SpecialtiesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tên chuyên khoa (Cấu trúc 2 tầng)</TableHead>
-                  <TableHead>Mã CK</TableHead>
-                  <TableHead>Phân cấp</TableHead>
-                  <TableHead className="text-right">Đơn giá khám lẻ</TableHead>
-                  <TableHead className="text-center">Thứ tự</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  {isAdmin && <TableHead className="text-right">Thao tác</TableHead>}
+                  <TableHead className="w-12">TT</TableHead>
+                  <TableHead>TÊN CHUYÊN KHOA (CẤU TRÚC 2 TẦNG)</TableHead>
+                  <TableHead className="w-40">MÃ CK</TableHead>
+                  <TableHead className="w-52">PHÂN CẤP</TableHead>
+                  <TableHead className="text-right">ĐƠN GIÁ KHÁM LẺ</TableHead>
+                  <TableHead>TRẠNG THÁI</TableHead>
+                  {isAdmin && <TableHead className="text-right">THAO TÁC</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -237,59 +275,52 @@ export function SpecialtiesPage() {
 
                     return (
                       <Fragment key={root.id}>
-                        <TableRow className={isParent ? 'bg-teal-50/35 hover:bg-teal-50/60' : ''}>
+                        <TableRow className={isParent ? 'bg-[#F8FAFC]' : ''}>
+                          <TableCell className="font-mono text-xs text-slate-400 tabular-nums">
+                            {String(root.displayOrder).padStart(2, '0')}
+                          </TableCell>
                           <TableCell>
                             {isParent ? (
                               <button
                                 type="button"
                                 onClick={() => toggleParentCollapse(root.id)}
-                                className="inline-flex items-center gap-2 text-left font-semibold text-teal-950 hover:text-teal-800"
+                                className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-900 hover:text-[#0F766E]"
                               >
                                 {isCollapsed ? (
-                                  <ChevronRight className="h-4 w-4 text-teal-700" />
+                                  <ChevronRight className="h-4 w-4 text-slate-500" />
                                 ) : (
-                                  <ChevronDown className="h-4 w-4 text-teal-700" />
+                                  <ChevronDown className="h-4 w-4 text-slate-500" />
                                 )}
-                                <FolderTree className="h-4 w-4 text-teal-700" />
                                 <span>{root.name}</span>
                               </button>
                             ) : (
-                              <span className="font-semibold text-slate-900">{root.name}</span>
+                              <span className="font-medium text-slate-900">{root.name}</span>
                             )}
                           </TableCell>
-                          <TableCell className="font-mono text-xs font-semibold text-slate-700">
+                          <TableCell className="font-mono text-xs font-medium text-slate-800">
                             {root.code}
                           </TableCell>
-                          <TableCell>
-                            {isParent ? (
-                              <Badge variant="teal">
-                                Nhóm khoa cha ({root.children.length} mục con)
-                              </Badge>
-                            ) : (
-                              <Badge variant="info">Chuyên khoa độc lập</Badge>
-                            )}
+                          <TableCell className="text-[12.5px] text-slate-600">
+                            {isParent
+                              ? `Nhóm khoa cha · ${root.children.length} khoa lá`
+                              : 'Chuyên khoa độc lập'}
                           </TableCell>
-                          <TableCell className="text-right font-semibold">
+                          <TableCell className="text-right">
                             {isParent ? (
-                              <span className="text-xs font-normal text-slate-400">
-                                Không khám lẻ (Nhóm cha)
-                              </span>
+                              <span className="text-xs text-slate-400">—</span>
                             ) : (
-                              <span className="text-slate-900">
+                              <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
                                 {formatCurrencyVnd(root.defaultPrice)}
                               </span>
                             )}
                           </TableCell>
-                          <TableCell className="text-center text-xs text-slate-500">
-                            #{root.displayOrder}
-                          </TableCell>
                           <TableCell>
-                            <Badge variant={root.isActive ? 'active' : 'retired'}>
+                            <Badge variant={root.isActive ? 'active' : 'retired'} withDot>
                               {root.isActive ? 'Đang áp dụng' : 'Ngừng áp dụng'}
                             </Badge>
                           </TableCell>
                           {isAdmin && (
-                            <TableCell className="text-right">
+                            <TableCell className="text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
                                 {isParent ? (
                                   <Button
@@ -329,8 +360,11 @@ export function SpecialtiesPage() {
                           root.children.map((child, idx) => {
                             const isLast = idx === root.children.length - 1
                             return (
-                              <TableRow key={child.id} className="bg-white">
-                                <TableCell className="pl-10">
+                              <TableRow key={child.id}>
+                                <TableCell className="font-mono text-xs text-slate-400 tabular-nums">
+                                  {String(child.displayOrder).padStart(2, '0')}
+                                </TableCell>
+                                <TableCell className="pl-8">
                                   <div className="flex items-center gap-2">
                                     <span
                                       aria-hidden="true"
@@ -346,22 +380,19 @@ export function SpecialtiesPage() {
                                 <TableCell className="font-mono text-xs text-slate-600">
                                   {child.code}
                                 </TableCell>
-                                <TableCell>
-                                  <Badge variant="retired">Mục con {root.code}</Badge>
+                                <TableCell className="text-[12.5px] text-slate-500">
+                                  Khoa lá · <span className="font-mono">{root.code}</span>
                                 </TableCell>
-                                <TableCell className="text-right font-semibold text-slate-900">
+                                <TableCell className="text-right font-mono text-xs font-semibold text-slate-900 tabular-nums">
                                   {formatCurrencyVnd(child.defaultPrice)}
                                 </TableCell>
-                                <TableCell className="text-center text-xs text-slate-500">
-                                  #{child.displayOrder}
-                                </TableCell>
                                 <TableCell>
-                                  <Badge variant={child.isActive ? 'active' : 'retired'}>
+                                  <Badge variant={child.isActive ? 'active' : 'retired'} withDot>
                                     {child.isActive ? 'Đang áp dụng' : 'Ngừng áp dụng'}
                                   </Badge>
                                 </TableCell>
                                 {isAdmin && (
-                                  <TableCell className="text-right">
+                                  <TableCell className="text-right whitespace-nowrap">
                                     <div className="inline-flex items-center gap-1.5">
                                       <Button
                                         variant="secondary"
@@ -393,6 +424,16 @@ export function SpecialtiesPage() {
             </Table>
           )}
         </CardContent>
+
+        <div className="flex items-center justify-between rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-4 py-2.5 text-xs text-slate-500">
+          <span className="tabular-nums">
+            Hiển thị <strong className="font-semibold text-slate-700">{visibleRowCount}</strong>{' '}
+            / <strong className="font-semibold text-slate-700">{stats.totalNodes}</strong> mục chuyên khoa
+          </span>
+          <span className="font-mono text-[11.5px] text-slate-400">
+            MỤC II · MẪU SỐ 03
+          </span>
+        </div>
       </Card>
 
       {isAdmin && (

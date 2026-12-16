@@ -45,10 +45,10 @@ export function ConfirmDialog({
       }
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
-          <AlertTriangle className="h-5 w-5" />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-amber-200 bg-amber-50 text-amber-700">
+          <AlertTriangle className="h-4 w-4" />
         </div>
-        <div className="text-sm leading-relaxed text-slate-700">{message}</div>
+        <div className="text-[13px] leading-relaxed text-slate-700">{message}</div>
       </div>
     </Modal>
   )

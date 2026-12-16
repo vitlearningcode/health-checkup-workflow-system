@@ -68,7 +68,7 @@ export function Modal({
 
   if (variant === 'drawer') {
     return (
-      <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-[1px]">
+      <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40">
         <div
           aria-hidden="true"
           className="flex-1"
@@ -83,13 +83,13 @@ export function Modal({
           aria-modal="true"
           aria-labelledby="modal-title"
           className={cn(
-            'flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl',
+            'flex h-full w-full flex-col border-l border-[#E2E8F0] bg-white shadow-xl',
             drawerSizeClasses[size],
           )}
         >
-          <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+          <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-3.5">
             <div>
-              <h2 id="modal-title" className="text-base font-semibold text-slate-900">
+              <h2 id="modal-title" className="text-[15px] font-bold text-slate-900">
                 {title}
               </h2>
               {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
@@ -99,7 +99,7 @@ export function Modal({
               aria-label="Đóng ngăn kéo"
               disabled={preventClose}
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+              className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
             >
               <X className="h-4 w-4" />
             </button>
@@ -108,7 +108,7 @@ export function Modal({
           <div className="flex-1 overflow-y-auto p-5">{children}</div>
 
           {footer && (
-            <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[#E2E8F0] bg-[#FAFBFC] px-5 py-3">
               {footer}
             </div>
           )}
@@ -118,7 +118,7 @@ export function Modal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/45 p-4 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/40 p-4">
       <div
         aria-hidden="true"
         className="fixed inset-0"
@@ -133,13 +133,13 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          'relative z-10 flex max-h-[90vh] w-full flex-col rounded-xl border border-slate-200 bg-white shadow-2xl',
+          'relative z-10 flex max-h-[90vh] w-full flex-col rounded-md border border-[#E2E8F0] bg-white shadow-xl',
           centerSizeClasses[size],
         )}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-3.5">
           <div>
-            <h2 id="modal-title" className="text-base font-semibold text-slate-900">
+            <h2 id="modal-title" className="text-[15px] font-bold text-slate-900">
               {title}
             </h2>
             {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
@@ -149,7 +149,7 @@ export function Modal({
             aria-label="Đóng hộp thoại"
             disabled={preventClose}
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -158,7 +158,7 @@ export function Modal({
         <div className="overflow-y-auto p-5">{children}</div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50 px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 rounded-b-md border-t border-[#E2E8F0] bg-[#FAFBFC] px-5 py-3">
             {footer}
           </div>
         )}

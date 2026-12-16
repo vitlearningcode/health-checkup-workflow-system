@@ -10,4 +10,4 @@ Closes #
 - [ ] `dotnet test tests/Ksk.UnitTests` đạt 100% PASS
 - [ ] Đã test thực tế các endpoint trên Scalar UI + PostgreSQL (`health_check_db`)
 - [ ] Không chứa secrets (`appsettings.Development.json`, mật khẩu DB) hay mock data cứng
-- [ ] Đã cập nhật tiến độ vào `Bang_Quan_Ly_Cong_Viec_KSK.xlsx`
+- [ ] Đã gắn đúng Issue (`Closes #...`), Milestone và liên kết vào GitHub Project

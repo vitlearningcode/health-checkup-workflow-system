@@ -1,9 +1,11 @@
 ---
 name: ksk-react-ui
-description: Use when building React 19 + TypeScript UI screens, TanStack Query/Table hooks, React Hook Form + Zod forms, role-based navigation, or the Dynamic Clinical Parameter Form Renderer.
+description: Use when building React 19 + TypeScript UI screens, TanStack Query/Table hooks, React Hook Form + Zod forms, role-based navigation, or the Dynamic Clinical Parameter Form Renderer. MUST always be loaded together with ksk-clinical-design.
 ---
 
 # Skill: Frontend React 19 + TypeScript (Clinical SPA)
+
+> **MANDATORY VISUAL DESIGN RULE:** Every task that creates, edits, or styles any React layout, page, component, table, modal, drawer, form, or dashboard **MUST** strictly comply with [`.agent/skills/ksk-clinical-design/SKILL.md`](../ksk-clinical-design/SKILL.md) and [`client/DESIGN.md`](../../../client/DESIGN.md) (*Swiss Clinical Workstation* — light `#FAFBFC` sidebar, `#F6F7F9` canvas, `1px solid #E2E8F0` flat cards without drop shadows, `rounded-md` geometry, `Be Vietnam Pro` + `IBM Plex Mono` `tabular-nums`, high-density tables, and zero pastel pill spam).
 
 ## 1. Architecture & Feature Folders (`client/src/`)
 - `app/`: Router, AuthProvider, QueryClientProvider, RoleGuard.

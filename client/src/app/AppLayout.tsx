@@ -1,4 +1,5 @@
 import {
+  Building2,
   ChevronRight,
   ClipboardPlus,
   FileText,
@@ -20,6 +21,7 @@ import {
   useServicePackageDetailQuery,
   useTemplateDetailQuery,
 } from '../features/catalog/hooks'
+import { useCorporateContractDetailQuery } from '../features/corporate/hooks'
 import { useExamCaseDetailQuery } from '../features/reception/hooks'
 import { Badge } from '../shared/components/ui'
 import { getRoleLabel, type KskRole } from '../shared/constants/domain'
@@ -71,6 +73,12 @@ const NAV_GROUPS: NavGroup[] = [
         label: 'Thanh toán đầu vào',
         icon: <ReceiptText className="h-4 w-4" />,
         allowedRoles: ['CASHIER', 'ADMIN'],
+      },
+      {
+        to: '/corporate-contracts',
+        label: 'Khám đoàn & Check-in',
+        icon: <Building2 className="h-4 w-4" />,
+        allowedRoles: ['RECEPTIONIST', 'ADMIN'],
       },
     ],
   },
@@ -138,10 +146,12 @@ export function AppLayout() {
   const templateMatch = useMatch('/catalog/templates/:id')
   const packageMatch = useMatch('/catalog/service-packages/:id')
   const examCaseMatch = useMatch('/reception/cases/:id')
+  const contractMatch = useMatch('/corporate-contracts/:id')
 
   const templateDetailQuery = useTemplateDetailQuery(templateMatch?.params.id)
   const packageDetailQuery = useServicePackageDetailQuery(packageMatch?.params.id)
   const examCaseDetailQuery = useExamCaseDetailQuery(examCaseMatch?.params.id)
+  const contractDetailQuery = useCorporateContractDetailQuery(contractMatch?.params.id)
 
   const visibleGroups = NAV_GROUPS.filter((group) => !group.adminOnly || isAdmin)
     .map((group) => ({
@@ -165,6 +175,18 @@ export function AppLayout() {
         {
           label: c ? c.caseCode : 'Chi tiết hồ sơ',
           mono: Boolean(c),
+        },
+      ]
+    }
+
+    if (contractMatch) {
+      const cc = contractDetailQuery.data
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Khám đoàn & Check-in', to: '/corporate-contracts' },
+        {
+          label: cc ? cc.contractCode : 'Chi tiết hợp đồng',
+          mono: Boolean(cc),
         },
       ]
     }
@@ -204,6 +226,8 @@ export function AppLayout() {
         ]
       case '/billing':
         return [{ label: 'Vận hành KSK' }, { label: 'Thanh toán đầu vào' }]
+      case '/corporate-contracts':
+        return [{ label: 'Vận hành KSK' }, { label: 'Khám đoàn & Check-in' }]
       case '/catalog/specialties':
         return [{ label: 'Danh mục' }, { label: 'Chuyên khoa & Giá lẻ' }]
       case '/catalog/diagnostic-services':
@@ -223,6 +247,8 @@ export function AppLayout() {
     location.pathname,
     examCaseMatch,
     examCaseDetailQuery.data,
+    contractMatch,
+    contractDetailQuery.data,
     templateMatch,
     templateDetailQuery.data,
     packageMatch,

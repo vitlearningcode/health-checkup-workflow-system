@@ -64,6 +64,16 @@ const BillingPage = lazy(() =>
     default: m.BillingPage,
   })),
 )
+const CorporateContractsPage = lazy(() =>
+  import('../features/corporate/CorporateContractsPage').then((m) => ({
+    default: m.CorporateContractsPage,
+  })),
+)
+const CorporateContractDetailPage = lazy(() =>
+  import('../features/corporate/CorporateContractDetailPage').then((m) => ({
+    default: m.CorporateContractDetailPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -84,6 +94,11 @@ export function AppRouter() {
               <Route path="/reception" element={<ReceptionPage />} />
               <Route path="/reception/new" element={<IndividualReceptionPage />} />
               <Route path="/reception/cases/:id" element={<ExamCaseDetailPage />} />
+              <Route path="/corporate-contracts" element={<CorporateContractsPage />} />
+              <Route
+                path="/corporate-contracts/:id"
+                element={<CorporateContractDetailPage />}
+              />
             </Route>
 
             <Route element={<RoleGuard allowedRoles={['CASHIER', 'ADMIN']} />}>

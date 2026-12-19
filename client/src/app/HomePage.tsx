@@ -20,7 +20,7 @@ import { formatDate, getLicenseExpiryStatus } from '../shared/utils/format'
 import { useAuth } from './useAuth'
 
 export function HomePage() {
-  const { user, roles, practitioner, authorizedLeafSpecialties, isAdmin } = useAuth()
+  const { user, roles, practitioner, authorizedLeafSpecialties, isAdmin, hasAnyRole } = useAuth()
 
   if (!user) {
     return null
@@ -28,6 +28,8 @@ export function HomePage() {
 
   const expiryInfo = practitioner ? getLicenseExpiryStatus(practitioner.licenseExpiryDate) : null
   const roleNames = roles.map((r) => getRoleLabel(r)).join(' · ')
+  const canAccessReception = hasAnyRole(['RECEPTIONIST', 'ADMIN'])
+  const canAccessBilling = hasAnyRole(['CASHIER', 'ADMIN'])
 
   return (
     <div className="space-y-4">
@@ -222,10 +224,66 @@ export function HomePage() {
         !isAdmin && (
           <Alert variant="info" title="Phạm vi quyền hạn tài khoản">
             Tài khoản đang đăng nhập với vai trò <strong>{roleNames}</strong> (không yêu cầu gắn
-            GPHN lâm sàng) và được phép tra cứu danh mục chuyên khoa, dịch vụ CLS, biểu mẫu và bảng
-            giá gói khám hiện hành.
+            GPHN lâm sàng).{' '}
+            {canAccessReception && canAccessBilling
+              ? 'Được phép truy cập đầy đủ quầy Tiếp nhận, Khám đoàn & Check-in, Xác nhận thanh toán đầu vào và tra cứu danh mục.'
+              : canAccessReception
+                ? 'Được phép thao tác tại quầy Tiếp nhận & Hồ sơ KSK, Tiếp nhận cá nhân (22 câu tiền sử), Hợp đồng đoàn, Import Excel & Check-in.'
+                : canAccessBilling
+                  ? 'Được phép thao tác tại quầy Xác nhận thanh toán đầu vào, đối chiếu bảng kê, in phiếu thu và tra cứu danh mục.'
+                  : 'Được phép tra cứu danh mục chuyên khoa, dịch vụ CLS, biểu mẫu và bảng giá gói khám hiện hành.'}
           </Alert>
         )
+      )}
+
+      {/* Phase 3A Operational Workstations */}
+      {(canAccessReception || canAccessBilling) && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              QUẦY VẬN HÀNH KHÁM SỨC KHỎE
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {canAccessReception && (
+              <>
+                <QuickNavTile
+                  to="/reception"
+                  code="KSK · RECEPTION"
+                  title="Tiếp nhận & Hồ sơ KSK"
+                  description="Tra cứu hồ sơ cá nhân/khám đoàn, quản lý danh bạ bệnh nhân và theo dõi trạng thái."
+                  mode="Lễ tân"
+                />
+                <QuickNavTile
+                  to="/reception/new"
+                  code="KSK · INTAKE"
+                  title="Tiếp nhận cá nhân mới"
+                  description="Tra cứu CCCD 12 số, chọn gói/ON_DEMAND, khai 22 câu tiền sử Mẫu số 03 và tạo hồ sơ."
+                  mode="Lễ tân"
+                />
+              </>
+            )}
+            {canAccessBilling && (
+              <QuickNavTile
+                to="/billing"
+                code="BILLING · INTAKE"
+                title="Xác nhận thanh toán đầu vào"
+                description="Hàng đợi chờ thu, xác nhận Tiền mặt / Chuyển khoản mở khóa khám và in phiếu thu."
+                mode="Thu ngân"
+              />
+            )}
+            {canAccessReception && (
+              <QuickNavTile
+                to="/corporate-contracts"
+                code="KSK · CORPORATE"
+                title="Khám đoàn & Quầy Check-in"
+                description="Hợp đồng doanh nghiệp, Import Excel (ClosedXML + SHA-256) và Check-in ngày khám."
+                mode="Lễ tân"
+              />
+            )}
+          </div>
+        </div>
       )}
 
       {/* Phase 2 Functional Directory */}

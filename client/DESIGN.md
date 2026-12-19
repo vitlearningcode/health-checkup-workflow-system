@@ -66,3 +66,11 @@ Applies across **Phase 2, Phase 3, and Phase 4** frontend implementations. Alway
 - **Badge Discipline (Anti-Pastel-Spam):**
   - **Semantic Status Only:** Use status dot + subtle semantic tag (`ACTIVE`, `DRAFT`, `RETIRED`, `CONCLUDED_LOCKED`, `AMENDED`, `ABNORMAL`, `HIGH`, `LOW`, expired license).
   - **Plain Metadata:** Render `NUMERIC`, `TEXT`, `ENUM`, `BOOLEAN` in plain `font-mono text-[11.5px] text-slate-500`. Render applicability/flags as dot-joined text (`Tất cả · Bắt buộc`, `Chỉ Nữ · Tùy chọn`).
+
+---
+
+## 5. Phase 3A Operational Patterns (Reception, Billing & Corporate)
+
+- **Compact Binary Segmented Toggle (`[Không] [Có]`):** Used in `MedicalHistoryForm` (22 questions Mẫu số 03) with crisp `1px solid #E2E8F0` group framing, `rounded-md`, keyboard-navigable buttons, and inline detail input revealed strictly beneath rows marked `"Có"`.
+- **Medical Print Receipt (`@media print`):** When `PaymentReceiptModal` is open, `body.printing-receipt-modal` isolates `#ksk-printable-receipt` cleanly on a pure `#FFFFFF` page, hiding Sidebar, Topbar, and `.no-print` action buttons without modal scroll clipping.
+- **Standardized Billing Terminology:** Always use **"Xác nhận thanh toán đầu vào"** (short nav label: **"Thanh toán đầu vào"**) across every UI label, toast, breadcrumb, and receipt.

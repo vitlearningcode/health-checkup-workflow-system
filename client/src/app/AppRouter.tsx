@@ -44,6 +44,21 @@ const ServicePackageDetailPage = lazy(() =>
     default: m.ServicePackageDetailPage,
   })),
 )
+const ReceptionPage = lazy(() =>
+  import('../features/reception/ReceptionPage').then((m) => ({
+    default: m.ReceptionPage,
+  })),
+)
+const IndividualReceptionPage = lazy(() =>
+  import('../features/reception/IndividualReceptionPage').then((m) => ({
+    default: m.IndividualReceptionPage,
+  })),
+)
+const ExamCaseDetailPage = lazy(() =>
+  import('../features/reception/ExamCaseDetailPage').then((m) => ({
+    default: m.ExamCaseDetailPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -58,6 +73,12 @@ export function AppRouter() {
             <Route element={<RoleGuard allowedRoles={['ADMIN']} />}>
               <Route path="/admin/users" element={<UsersPage />} />
               <Route path="/admin/practitioners" element={<PractitionersPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={['RECEPTIONIST', 'ADMIN']} />}>
+              <Route path="/reception" element={<ReceptionPage />} />
+              <Route path="/reception/new" element={<IndividualReceptionPage />} />
+              <Route path="/reception/cases/:id" element={<ExamCaseDetailPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

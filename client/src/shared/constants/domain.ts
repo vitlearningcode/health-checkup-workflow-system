@@ -144,3 +144,292 @@ export const SERVICE_PACKAGE_ITEM_TYPE_LABELS: Record<ServicePackageItemType, st
   CLINICAL_SPECIALTY: 'Chuyên khoa lâm sàng',
   DIAGNOSTIC_SERVICE: 'Dịch vụ Cận lâm sàng',
 }
+
+// ===== Phase 3A: Reception, Upfront Intake Billing & Corporate Contracts =====
+
+export const CITIZEN_ID_TYPES = ['CCCD', 'PERSONAL_ID', 'PASSPORT'] as const
+export type CitizenIdType = (typeof CITIZEN_ID_TYPES)[number]
+
+export const CITIZEN_ID_TYPE_LABELS: Record<CitizenIdType, string> = {
+  CCCD: 'CCCD (12 số)',
+  PERSONAL_ID: 'Số định danh cá nhân (12 số)',
+  PASSPORT: 'Hộ chiếu (Passport)',
+}
+
+export const PATIENT_GENDERS = ['MALE', 'FEMALE'] as const
+export type PatientGender = (typeof PATIENT_GENDERS)[number]
+
+export const PATIENT_GENDER_LABELS: Record<PatientGender, string> = {
+  MALE: 'Nam',
+  FEMALE: 'Nữ',
+}
+
+export const BLOOD_TYPES = [
+  'A+',
+  'A-',
+  'B+',
+  'B-',
+  'AB+',
+  'AB-',
+  'O+',
+  'O-',
+  'A',
+  'B',
+  'AB',
+  'O',
+] as const
+export type BloodType = (typeof BLOOD_TYPES)[number]
+
+export const EXAM_MODES = ['INDIVIDUAL', 'CORPORATE_BATCH'] as const
+export type ExamMode = (typeof EXAM_MODES)[number]
+
+export const EXAM_MODE_LABELS: Record<ExamMode, string> = {
+  INDIVIDUAL: 'Khám cá nhân',
+  CORPORATE_BATCH: 'Khám đoàn hợp đồng',
+}
+
+export const EXAM_CASE_STATUSES = [
+  'REGISTERED',
+  'IN_PROGRESS',
+  'READY_FOR_CONCLUSION',
+  'CONCLUDED_LOCKED',
+  'AMENDED',
+  'CANCELLED',
+] as const
+export type ExamCaseStatus = (typeof EXAM_CASE_STATUSES)[number]
+
+export const EXAM_CASE_STATUS_LABELS: Record<ExamCaseStatus, string> = {
+  REGISTERED: 'Đã tiếp nhận',
+  IN_PROGRESS: 'Đang khám',
+  READY_FOR_CONCLUSION: 'Chờ kết luận',
+  CONCLUDED_LOCKED: 'Đã kết luận (Khóa)',
+  AMENDED: 'Đang đính chính',
+  CANCELLED: 'Đã hủy',
+}
+
+export const CASE_BILLING_STATUSES = ['UNPAID', 'PAID', 'CONTRACT_DEBT'] as const
+export type CaseBillingStatus = (typeof CASE_BILLING_STATUSES)[number]
+
+export const CASE_BILLING_STATUS_LABELS: Record<CaseBillingStatus, string> = {
+  UNPAID: 'Chờ thanh toán đầu vào',
+  PAID: 'Đã thanh toán',
+  CONTRACT_DEBT: 'Công nợ hợp đồng',
+}
+
+export const STATION_ORDER_SOURCES = [
+  'PACKAGE_MANDATORY',
+  'ON_DEMAND_SELECTED',
+  'DOCTOR_SUPPLEMENTAL',
+] as const
+export type StationOrderSource = (typeof STATION_ORDER_SOURCES)[number]
+
+export const STATION_ORDER_SOURCE_LABELS: Record<StationOrderSource, string> = {
+  PACKAGE_MANDATORY: 'Trong gói khám',
+  ON_DEMAND_SELECTED: 'Chọn thêm khi tiếp nhận',
+  DOCTOR_SUPPLEMENTAL: 'Chỉ định bổ sung',
+}
+
+export const STATION_STATUSES = ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'EXEMPTED'] as const
+export type StationStatus = (typeof STATION_STATUSES)[number]
+
+export const STATION_STATUS_LABELS: Record<StationStatus, string> = {
+  PENDING: 'Chờ khám',
+  IN_PROGRESS: 'Đang khám',
+  COMPLETED: 'Hoàn tất',
+  EXEMPTED: 'Miễn khám',
+}
+
+export const DIAGNOSTIC_ORDER_STATUSES = [
+  'ORDERED',
+  'IN_PROGRESS',
+  'RESULTED',
+  'CANCELLED',
+] as const
+export type DiagnosticOrderStatus = (typeof DIAGNOSTIC_ORDER_STATUSES)[number]
+
+export const DIAGNOSTIC_ORDER_STATUS_LABELS: Record<DiagnosticOrderStatus, string> = {
+  ORDERED: 'Chờ thực hiện',
+  IN_PROGRESS: 'Đang thực hiện',
+  RESULTED: 'Đã có kết quả',
+  CANCELLED: 'Đã hủy',
+}
+
+export const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'CORPORATE_DEBT'] as const
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
+
+export const INTAKE_PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER'] as const
+export type IntakePaymentMethod = (typeof INTAKE_PAYMENT_METHODS)[number]
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: 'Tiền mặt',
+  BANK_TRANSFER: 'Chuyển khoản',
+  CORPORATE_DEBT: 'Công nợ hợp đồng đoàn',
+}
+
+export const PAYMENT_STATUSES = ['CONFIRMED', 'VOIDED'] as const
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  CONFIRMED: 'Đã xác nhận',
+  VOIDED: 'Đã hủy',
+}
+
+export const CORPORATE_CONTRACT_STATUSES = [
+  'DRAFT',
+  'ACTIVE',
+  'COMPLETED',
+  'CANCELLED',
+] as const
+export type CorporateContractStatus = (typeof CORPORATE_CONTRACT_STATUSES)[number]
+
+export const CORPORATE_CONTRACT_STATUS_LABELS: Record<CorporateContractStatus, string> = {
+  DRAFT: 'Bản nháp',
+  ACTIVE: 'Đang hiệu lực',
+  COMPLETED: 'Đã hoàn tất',
+  CANCELLED: 'Đã hủy',
+}
+
+export const BATCH_IMPORT_JOB_STATUSES = [
+  'UPLOADED',
+  'VALIDATED',
+  'PARTIALLY_IMPORTED',
+  'COMPLETED',
+  'FAILED',
+  'CANCELLED',
+] as const
+export type BatchImportJobStatus = (typeof BATCH_IMPORT_JOB_STATUSES)[number]
+
+export const BATCH_IMPORT_JOB_STATUS_LABELS: Record<BatchImportJobStatus, string> = {
+  UPLOADED: 'Đã tải lên',
+  VALIDATED: 'Đã kiểm tra',
+  PARTIALLY_IMPORTED: 'Import một phần',
+  COMPLETED: 'Hoàn tất import',
+  FAILED: 'Thất bại',
+  CANCELLED: 'Đã hủy',
+}
+
+export const BATCH_IMPORT_ROW_STATUSES = [
+  'VALID',
+  'INVALID',
+  'IMPORTED',
+  'SKIPPED_DUPLICATE',
+] as const
+export type BatchImportRowStatus = (typeof BATCH_IMPORT_ROW_STATUSES)[number]
+
+export const BATCH_IMPORT_ROW_STATUS_LABELS: Record<BatchImportRowStatus, string> = {
+  VALID: 'Hợp lệ',
+  INVALID: 'Lỗi dữ liệu',
+  IMPORTED: 'Đã tạo hồ sơ',
+  SKIPPED_DUPLICATE: 'Trùng lặp (Bỏ qua)',
+}
+
+export type SemanticBadgeVariant = 'active' | 'draft' | 'retired' | 'danger' | 'teal' | 'neutral'
+
+export function getExamCaseStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'REGISTERED':
+      return 'draft'
+    case 'IN_PROGRESS':
+      return 'teal'
+    case 'READY_FOR_CONCLUSION':
+      return 'active'
+    case 'CONCLUDED_LOCKED':
+      return 'active'
+    case 'AMENDED':
+      return 'draft'
+    case 'CANCELLED':
+      return 'danger'
+    default:
+      return 'neutral'
+  }
+}
+
+export function getBillingStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'UNPAID':
+      return 'draft'
+    case 'PAID':
+      return 'active'
+    case 'CONTRACT_DEBT':
+      return 'teal'
+    default:
+      return 'neutral'
+  }
+}
+
+export function getCorporateContractStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'DRAFT':
+      return 'draft'
+    case 'ACTIVE':
+      return 'active'
+    case 'COMPLETED':
+      return 'teal'
+    case 'CANCELLED':
+      return 'retired'
+    default:
+      return 'neutral'
+  }
+}
+
+export function getBatchJobStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'UPLOADED':
+      return 'neutral'
+    case 'VALIDATED':
+      return 'teal'
+    case 'PARTIALLY_IMPORTED':
+      return 'draft'
+    case 'COMPLETED':
+      return 'active'
+    case 'FAILED':
+      return 'danger'
+    case 'CANCELLED':
+      return 'retired'
+    default:
+      return 'neutral'
+  }
+}
+
+export function getBatchRowStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'VALID':
+      return 'active'
+    case 'IMPORTED':
+      return 'teal'
+    case 'SKIPPED_DUPLICATE':
+      return 'draft'
+    case 'INVALID':
+      return 'danger'
+    default:
+      return 'neutral'
+  }
+}
+
+export function getStationStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'COMPLETED':
+      return 'active'
+    case 'IN_PROGRESS':
+      return 'teal'
+    case 'EXEMPTED':
+      return 'retired'
+    case 'PENDING':
+    default:
+      return 'draft'
+  }
+}
+
+export function getDiagnosticOrderStatusBadgeVariant(status: string): SemanticBadgeVariant {
+  switch (status) {
+    case 'RESULTED':
+      return 'active'
+    case 'IN_PROGRESS':
+      return 'teal'
+    case 'CANCELLED':
+      return 'danger'
+    case 'ORDERED':
+    default:
+      return 'draft'
+  }
+}

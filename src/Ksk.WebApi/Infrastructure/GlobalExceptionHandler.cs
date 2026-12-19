@@ -198,7 +198,13 @@ internal sealed class GlobalExceptionHandler(
             "uq_batch_file_idempotency" => "Tệp Excel này đã được tải lên trước đó cho hợp đồng này.",
             "uq_diag_order_pending" => "Dịch vụ cận lâm sàng này đang ở trạng thái chờ kết quả cho hồ sơ hiện tại.",
             "uq_billing_single_confirmed_case" => "Hồ sơ khám này đã được xác nhận thanh toán trước đó.",
+            "payment_records_receipt_code_key" => "Mã biên lai thu phí đã tồn tại trong hệ thống.",
             "uq_patient_identity" => "Số giấy tờ tùy thân (CCCD/Hộ chiếu) đã tồn tại trong danh mục người khám.",
+            "corporate_contracts_contract_code_key" => "Mã hợp đồng khám đoàn đã tồn tại trong hệ thống.",
+            "exam_cases_case_code_key" => "Mã hồ sơ khám đã tồn tại trong hệ thống.",
+            "uq_station_case_specialty" => "Chuyên khoa này đã được chỉ định cho hồ sơ khám hiện tại.",
+            "uq_batch_row_no" => "Số thứ tự dòng trong lô import bị trùng lặp.",
+            "batch_import_rows_created_exam_case_id_key" => "Hồ sơ khám này đã được liên kết với một dòng import khác.",
             _ => "Dữ liệu bị trùng lặp với bản ghi đã tồn tại trong hệ thống."
         };
 
@@ -217,6 +223,13 @@ internal sealed class GlobalExceptionHandler(
             "ck_pkg_purpose" or "ck_pkg_gender" or "ck_pkg_item_type" or "ck_pkg_item_gender" or "ck_pkg_item_xor" => "Thông tin gói khám hoặc hạng mục gói khám không hợp lệ.",
             "ck_case_billing_gate" => "Hồ sơ khám chưa được thanh toán hoặc chưa xác nhận công nợ hợp đồng.",
             "ck_case_amendment_state" => "Thông tin mở đính chính hồ sơ không hợp lệ (lý do tối thiểu 10 ký tự).",
+            "ck_case_cancel_reason" => "Lý do hủy hồ sơ phải có tối thiểu 5 ký tự.",
+            "ck_case_package_required" => "Hồ sơ khám theo gói bắt buộc phải gắn gói khám.",
+            "ck_case_billing_mode" or "ck_case_contract_binding" => "Chế độ thanh toán hoặc liên kết hợp đồng đoàn không khớp với loại hình khám.",
+            "ck_patient_vn_12digits" or "ck_patient_id_type" or "ck_patient_nationality" or "ck_patient_issued_date" or "ck_patient_gender" or "ck_patient_blood_type" => "Thông tin hành chính hoặc giấy tờ tùy thân của bệnh nhân không hợp lệ.",
+            "ck_contract_dates" or "ck_contract_status" => "Thông tin thời hạn hoặc trạng thái hợp đồng đoàn không hợp lệ.",
+            "ck_batch_status" or "ck_batch_counts" or "ck_batch_row_status" => "Trạng thái hoặc số liệu kiểm đếm của lô import Excel không hợp lệ.",
+            "ck_pay_method" or "ck_pay_status" => "Phương thức hoặc trạng thái biên lai thu phí không hợp lệ.",
             "ck_vitals_bp_logic" => "Huyết áp tâm thu phải lớn hơn huyết áp tâm trương.",
             _ => "Dữ liệu không thỏa mãn ràng buộc nghiệp vụ của cơ sở dữ liệu."
         };

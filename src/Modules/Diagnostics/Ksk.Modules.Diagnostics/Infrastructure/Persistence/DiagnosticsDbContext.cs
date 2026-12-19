@@ -10,6 +10,8 @@ public sealed class DiagnosticsDbContext(DbContextOptions<DiagnosticsDbContext> 
 {
     public DbSet<DiagnosticService> DiagnosticServices => Set<DiagnosticService>();
 
+    public DbSet<DiagnosticOrder> DiagnosticOrders => Set<DiagnosticOrder>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

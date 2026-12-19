@@ -3,6 +3,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Ksk.Modules.Billing.Contracts\Ksk.Modules.Billing.Contracts.csproj" />
     <ProjectReference Include="..\..\HealthCheck\Ksk.Modules.HealthCheck.Contracts\Ksk.Modules.HealthCheck.Contracts.csproj" />
+    <ProjectReference Include="..\..\Iam\Ksk.Modules.Iam.Contracts\Ksk.Modules.Iam.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
@@ -14,5 +19,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ksk.UnitTests" />
+  </ItemGroup>
 
 </Project>

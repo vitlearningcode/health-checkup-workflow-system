@@ -1,5 +1,6 @@
 using Ksk.Modules.HealthCheck.Domain.Audit.Entities;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Entities;
+using Ksk.Modules.HealthCheck.Domain.Ksk.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ksk.Modules.HealthCheck.Infrastructure.Persistence;
@@ -17,6 +18,18 @@ public sealed class HealthCheckDbContext(DbContextOptions<HealthCheckDbContext> 
     public DbSet<ServicePackage> ServicePackages => Set<ServicePackage>();
 
     public DbSet<ServicePackageItem> ServicePackageItems => Set<ServicePackageItem>();
+
+    public DbSet<Patient> Patients => Set<Patient>();
+
+    public DbSet<CorporateContract> CorporateContracts => Set<CorporateContract>();
+
+    public DbSet<BatchImportJob> BatchImportJobs => Set<BatchImportJob>();
+
+    public DbSet<BatchImportRow> BatchImportRows => Set<BatchImportRow>();
+
+    public DbSet<ExamCase> ExamCases => Set<ExamCase>();
+
+    public DbSet<StationExecution> StationExecutions => Set<StationExecution>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 

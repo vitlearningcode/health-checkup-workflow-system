@@ -1,10 +1,10 @@
 -- =====================================================================
--- HEALTH CHECKUP SYSTEM — POSTGRESQL DDL v3.5 FINAL (CONSOLIDATED)
+-- HEALTH CHECKUP SYSTEM — POSTGRESQL DDL FINAL (CONSOLIDATED)
 -- Chuẩn pháp lý: TT 32/2023/TT-BYT sửa đổi bởi TT 25/2026/TT-BYT (PL XXIV)
 -- Kiến trúc    : Pragmatic Modular Monolith (6 Schemas, 22 Tables)
 --   • Shared Kernel : iam
 --   • Core Module   : ksk + catalog
---   • Satellites    : billing (Cách A), diagnostics (0 Cross-Schema FK)
+--   • Satellites    : billing, diagnostics (0 Cross-Schema FK)
 --   • Compliance    : audit (Append-only bằng DB Role + Trigger)
 -- =====================================================================
 CREATE SCHEMA IF NOT EXISTS iam;
@@ -532,7 +532,7 @@ CREATE TABLE ksk.integration_outbox (
 CREATE INDEX ix_outbox_pending ON ksk.integration_outbox (created_at) WHERE status = 'PENDING';
 
 -- =====================================================================
--- 4. SCHEMA: BILLING (Satellite Light — Cách A, 0 Cross-Schema FKs)
+-- 4. SCHEMA: BILLING (Satellite Light, 0 Cross-Schema FKs)
 -- =====================================================================
 CREATE TABLE billing.payment_records (
     id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -25,6 +25,6 @@ description: Use when building Specialty 2-level hierarchy, Diagnostic Service c
 - When registering `ON_DEMAND` (no package) OR **adding extra services mid-exam while on a package**:
   - `order_source = 'ON_DEMAND_SELECTED'` (patient requests) or `'DOCTOR_SUPPLEMENTAL'` (doctor orders).
   - Snapshot `price_snapshot` from current `iam.specialties.default_price` or `diagnostics.diagnostic_services.default_price`.
-  - Do NOT block exam execution when adding supplemental items (Cách A billing).
+  - Do NOT block exam execution when adding supplemental items (Upfront Intake Billing).
 - **Total Case Cost Formula (Zero Double-Counting):**
   `Total = package_price_snapshot + SUM(stations.price_snapshot WHERE order_source != 'PACKAGE_MANDATORY') + SUM(diagnostic_orders.price_snapshot WHERE order_source != 'PACKAGE_MANDATORY' AND status != 'CANCELLED')`.

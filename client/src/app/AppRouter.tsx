@@ -59,6 +59,11 @@ const ExamCaseDetailPage = lazy(() =>
     default: m.ExamCaseDetailPage,
   })),
 )
+const BillingPage = lazy(() =>
+  import('../features/billing/BillingPage').then((m) => ({
+    default: m.BillingPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -79,6 +84,10 @@ export function AppRouter() {
               <Route path="/reception" element={<ReceptionPage />} />
               <Route path="/reception/new" element={<IndividualReceptionPage />} />
               <Route path="/reception/cases/:id" element={<ExamCaseDetailPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={['CASHIER', 'ADMIN']} />}>
+              <Route path="/billing" element={<BillingPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

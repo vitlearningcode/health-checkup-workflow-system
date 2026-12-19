@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   Package,
+  ReceiptText,
   ShieldCheck,
   UserCheck,
   Users,
@@ -64,6 +65,12 @@ const NAV_GROUPS: NavGroup[] = [
         label: 'Tiếp nhận & Hồ sơ',
         icon: <ClipboardPlus className="h-4 w-4" />,
         allowedRoles: ['RECEPTIONIST', 'ADMIN'],
+      },
+      {
+        to: '/billing',
+        label: 'Thanh toán đầu vào',
+        icon: <ReceiptText className="h-4 w-4" />,
+        allowedRoles: ['CASHIER', 'ADMIN'],
       },
     ],
   },
@@ -195,6 +202,8 @@ export function AppLayout() {
           { label: 'Tiếp nhận & Hồ sơ', to: '/reception' },
           { label: 'Tiếp nhận cá nhân mới' },
         ]
+      case '/billing':
+        return [{ label: 'Vận hành KSK' }, { label: 'Thanh toán đầu vào' }]
       case '/catalog/specialties':
         return [{ label: 'Danh mục' }, { label: 'Chuyên khoa & Giá lẻ' }]
       case '/catalog/diagnostic-services':

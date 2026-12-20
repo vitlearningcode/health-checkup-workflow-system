@@ -12,6 +12,7 @@ using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.CancelExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.RegisterIndividualExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.CreatePatient;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.UpdatePatient;
+using Ksk.Modules.HealthCheck.Application.Ksk.Vitals.UpsertVitalSigns;
 using Ksk.Modules.HealthCheck.Contracts;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Repositories;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Repositories;
@@ -44,7 +45,9 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IExamCaseRepository, EfExamCaseRepository>();
         services.AddScoped<ICorporateContractRepository, EfCorporateContractRepository>();
         services.AddScoped<IBatchImportRepository, EfBatchImportRepository>();
+        services.AddScoped<IVitalSignsRepository, EfVitalSignsRepository>();
         services.AddScoped<IExamCaseBillingGateway, EfExamCaseBillingGateway>();
+        services.AddScoped<IExamCaseClinicalGateway, EfExamCaseClinicalGateway>();
         services.AddSingleton<ICorporateBatchExcelService, ClosedXmlCorporateBatchExcelService>();
 
         services.AddScoped<IValidator<CreateTemplateCommand>, CreateTemplateCommandValidator>();
@@ -59,6 +62,7 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IValidator<CancelExamCaseCommand>, CancelExamCaseCommandValidator>();
         services.AddScoped<IValidator<CreateCorporateContractCommand>, CreateCorporateContractCommandValidator>();
         services.AddScoped<IValidator<UpdateCorporateContractCommand>, UpdateCorporateContractCommandValidator>();
+        services.AddScoped<IValidator<UpsertVitalSignsCommand>, UpsertVitalSignsCommandValidator>();
 
         return services;
     }
@@ -70,6 +74,7 @@ public static class HealthCheckModuleExtensions
         app.MapPatientEndpoints();
         app.MapExamCaseEndpoints();
         app.MapCorporateContractEndpoints();
+        app.MapVitalSignsEndpoints();
         return app;
     }
 }

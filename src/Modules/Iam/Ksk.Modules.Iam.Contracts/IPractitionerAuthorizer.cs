@@ -21,4 +21,12 @@ public interface IPractitionerAuthorizer
     Task<Result<AuthorizedPractitionerDto>> AuthorizeConclusionAsync(
         Guid userAccountId,
         CancellationToken cancellationToken = default);
+
+    Task<Result<AuthorizedPractitionerDto>> AuthorizePractitionerByIdAsync(
+        Guid practitionerId,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlySet<Guid>>> GetAuthorizedLeafSpecialtyIdsAsync(
+        Guid userAccountId,
+        CancellationToken cancellationToken = default);
 }

@@ -80,7 +80,89 @@ public sealed class ExamCase
 
     public CorporateContract? CorporateContract { get; set; }
 
+    public VitalSign? VitalSign { get; set; }
+
     public ICollection<StationExecution> Stations { get; set; } = new List<StationExecution>();
+
+    public Result EnsureEditableForVitals()
+    {
+        if (Status is ExamCaseStatuses.InProgress or ExamCaseStatuses.Amended)
+        {
+            return Result.Success();
+        }
+
+        return Error.Unprocessable(
+            "VitalSigns.InvalidCaseStatus",
+            $"Chỉ cho phép đo hoặc cập nhật sinh hiệu khi hồ sơ ở trạng thái IN_PROGRESS hoặc AMENDED (hiện tại: '{Status}').");
+    }
+
+    public Result EnsureEditableForClinicalExam()
+    {
+        if (Status is ExamCaseStatuses.InProgress or ExamCaseStatuses.ReadyForConclusion or ExamCaseStatuses.Amended)
+        {
+            return Result.Success();
+        }
+
+        return Error.Unprocessable(
+            "ExamCase.InvalidClinicalStatus",
+            $"Không thể thực hiện thao tác lâm sàng khi hồ sơ ở trạng thái '{Status}'.");
+    }
+
+    public void MarkAmendmentChanged()
+    {
+        if (Status == ExamCaseStatuses.Amended && !AmendmentHasChanges)
+        {
+            AmendmentHasChanges = true;
+            RowVersion++;
+        }
+    }
+
+    public void RollbackReadyToInProgress()
+    {
+        if (Status == ExamCaseStatuses.ReadyForConclusion)
+        {
+            Status = ExamCaseStatuses.InProgress;
+            RowVersion++;
+        }
+    }
+
+    public void SyncClinicalReadiness(
+        bool hasVitalSign,
+        ICollection<StationExecution> stations,
+        IReadOnlyCollection<(bool IsRequired, string Status)> diagnosticOrders)
+    {
+        if (Status is not (ExamCaseStatuses.InProgress or ExamCaseStatuses.ReadyForConclusion))
+        {
+            return;
+        }
+
+        var vitalsOk = !RequiresVitals || hasVitalSign;
+        var stationsOk = stations
+            .Where(s => s.IsRequired)
+            .All(s => s.Status is StationStatuses.Completed or StationStatuses.Exempted);
+
+        var activeDiagnostics = diagnosticOrders
+            .Where(d => d.Status != "CANCELLED")
+            .ToList();
+
+        var diagnosticsOk = activeDiagnostics
+            .Where(d => d.IsRequired)
+            .All(d => d.Status == "RESULTED");
+
+        var hasAnyWork = hasVitalSign || stations.Count > 0 || activeDiagnostics.Count > 0;
+        var isReady = vitalsOk && stationsOk && diagnosticsOk && hasAnyWork;
+
+        if (isReady && Status == ExamCaseStatuses.InProgress)
+        {
+            Status = ExamCaseStatuses.ReadyForConclusion;
+            RowVersion++;
+        }
+        else if (!isReady && Status == ExamCaseStatuses.ReadyForConclusion)
+        {
+            Status = ExamCaseStatuses.InProgress;
+            RowVersion++;
+        }
+    }
 
     public Result UnlockAfterGatekeepingPayment()
     {

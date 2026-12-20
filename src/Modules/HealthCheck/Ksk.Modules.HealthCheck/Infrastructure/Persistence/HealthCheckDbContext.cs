@@ -29,6 +29,8 @@ public sealed class HealthCheckDbContext(DbContextOptions<HealthCheckDbContext> 
 
     public DbSet<ExamCase> ExamCases => Set<ExamCase>();
 
+    public DbSet<VitalSign> VitalSigns => Set<VitalSign>();
+
     public DbSet<StationExecution> StationExecutions => Set<StationExecution>();
 
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

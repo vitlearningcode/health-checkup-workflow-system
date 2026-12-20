@@ -1,4 +1,5 @@
 using Ksk.Modules.Diagnostics.Contracts;
+using Ksk.Modules.HealthCheck.Application.Ksk.Vitals.Dtos;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Entities;
 using Ksk.Modules.Iam.Contracts;
@@ -24,7 +25,8 @@ public sealed record StationExecutionDto(
     DateTimeOffset OrderedAt,
     Guid? PractitionerId,
     DateTimeOffset? StartedAt,
-    DateTimeOffset? CompletedAt);
+    DateTimeOffset? CompletedAt,
+    int RowVersion = 1);
 
 public sealed record ExamCaseListItemDto(
     Guid Id,
@@ -86,7 +88,8 @@ public sealed record ExamCaseDetailDto(
     DateOnly? ValidUntilDate,
     int RowVersion,
     IReadOnlyList<StationExecutionDto> Stations,
-    IReadOnlyList<DiagnosticOrderSummaryDto> DiagnosticOrders);
+    IReadOnlyList<DiagnosticOrderSummaryDto> DiagnosticOrders,
+    VitalSignsDto? VitalSigns = null);
 
 internal static class ExamCaseMapper
 {
@@ -159,7 +162,8 @@ internal static class ExamCaseMapper
                     s.OrderedAt,
                     s.PractitionerId,
                     s.StartedAt,
-                    s.CompletedAt);
+                    s.CompletedAt,
+                    s.RowVersion);
             })
             .ToList();
 
@@ -207,6 +211,7 @@ internal static class ExamCaseMapper
             examCase.ValidUntilDate,
             examCase.RowVersion,
             stationDtos,
-            diagnosticOrders);
+            diagnosticOrders,
+            examCase.VitalSign is null ? null : VitalSignsMapper.ToDto(examCase.VitalSign));
     }
 }

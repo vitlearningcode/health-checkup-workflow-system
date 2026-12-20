@@ -168,3 +168,21 @@ public static class BatchImportRowStatuses
         SkippedDuplicate
     };
 }
+
+public static class ClinicalAbnormalFlags
+{
+    public const string Normal = "NORMAL";
+    public const string Low = "LOW";
+    public const string High = "HIGH";
+    public const string Abnormal = "ABNORMAL";
+    public const string Critical = "CRITICAL";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
+    {
+        Normal,
+        Low,
+        High,
+        Abnormal,
+        Critical
+    };
+}

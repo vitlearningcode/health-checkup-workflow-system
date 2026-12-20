@@ -33,6 +33,8 @@ public sealed class HealthCheckDbContext(DbContextOptions<HealthCheckDbContext> 
 
     public DbSet<StationExecution> StationExecutions => Set<StationExecution>();
 
+    public DbSet<ClinicalObservation> ClinicalObservations => Set<ClinicalObservation>();
+
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

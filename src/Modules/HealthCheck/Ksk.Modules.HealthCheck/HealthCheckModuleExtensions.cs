@@ -8,6 +8,7 @@ using Ksk.Modules.HealthCheck.Application.Catalog.Templates.UpdateClinicalParame
 using Ksk.Modules.HealthCheck.Application.Corporate.Abstractions;
 using Ksk.Modules.HealthCheck.Application.Corporate.Contracts.CreateContract;
 using Ksk.Modules.HealthCheck.Application.Corporate.Contracts.UpdateContract;
+using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.AddSupplementalStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.BatchExamineInternalMedicine;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExamineStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExemptStation;
@@ -79,6 +80,7 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IValidator<BatchExamineInternalMedicineCommand>, BatchExamineInternalMedicineCommandValidator>();
         services.AddScoped<IValidator<ExemptStationCommand>, ExemptStationCommandValidator>();
         services.AddScoped<IValidator<ReopenStationCommand>, ReopenStationCommandValidator>();
+        services.AddScoped<IValidator<AddSupplementalStationCommand>, AddSupplementalStationCommandValidator>();
 
         return services;
     }

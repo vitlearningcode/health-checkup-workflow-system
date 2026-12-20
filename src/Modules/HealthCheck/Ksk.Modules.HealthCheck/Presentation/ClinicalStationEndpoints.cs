@@ -1,3 +1,4 @@
+using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.AddSupplementalStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.BatchExamineInternalMedicine;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.Dtos;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExamineStation;
@@ -5,6 +6,7 @@ using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExemptStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.GetDetail;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.GetQueue;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ReopenStation;
+using Ksk.Modules.HealthCheck.Application.Ksk.Dtos;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Services;
 using Ksk.Modules.Iam.Contracts;
 using Ksk.SharedKernel.Http;
@@ -35,6 +37,11 @@ public sealed record ExemptStationRequest(
 public sealed record ReopenStationRequest(
     string Reason,
     int? RowVersion = null);
+
+public sealed record AddSupplementalStationRequest(
+    Guid SpecialtyId,
+    bool? IsRequired = true,
+    string? Reason = null);
 
 internal static class ClinicalStationEndpoints
 {
@@ -213,6 +220,37 @@ internal static class ClinicalStationEndpoints
         .WithName("ReopenClinicalStation")
         .WithSummary("Mở lại trạm COMPLETED / EXEMPTED về IN_PROGRESS (tự kéo lùi READY_FOR_CONCLUSION -> IN_PROGRESS)")
         .Produces<ClinicalStationDetailDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        app.MapPost("/api/v1/exam-cases/{caseId:guid}/stations/supplemental", async (
+            Guid caseId,
+            [FromBody] AddSupplementalStationRequest request,
+            ISender sender,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(
+                new AddSupplementalStationCommand(caseId, request.SpecialtyId, request.IsRequired, request.Reason),
+                cancellationToken);
+
+            return result.ToCreatedHttpResult(
+                s => $"/api/v1/exam-cases/{caseId}/stations/{s.Id}",
+                httpContext);
+        })
+        .WithTags("KSK — Parallel Specialty Exam")
+        .RequireAuthorization(policy => policy.RequireRole(
+            KskRoles.SpecialtyDoctor,
+            KskRoles.ConcludingDoctor,
+            KskRoles.ClinicalDirector,
+            KskRoles.Admin))
+        .WithName("AddSupplementalStation")
+        .WithSummary("Chỉ định bổ sung chuyên khoa ngoài gói (DOCTOR_SUPPLEMENTAL, tự chụp defaultPrice, kéo READY_FOR_CONCLUSION -> IN_PROGRESS)")
+        .Produces<StationExecutionDto>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)

@@ -1,5 +1,7 @@
 import {
+  Building2,
   ChevronRight,
+  ClipboardPlus,
   FileText,
   FlaskConical,
   LayoutGrid,
@@ -7,6 +9,7 @@ import {
   LogOut,
   Menu,
   Package,
+  ReceiptText,
   ShieldCheck,
   UserCheck,
   Users,
@@ -18,8 +21,10 @@ import {
   useServicePackageDetailQuery,
   useTemplateDetailQuery,
 } from '../features/catalog/hooks'
+import { useCorporateContractDetailQuery } from '../features/corporate/hooks'
+import { useExamCaseDetailQuery } from '../features/reception/hooks'
 import { Badge } from '../shared/components/ui'
-import { getRoleLabel } from '../shared/constants/domain'
+import { getRoleLabel, type KskRole } from '../shared/constants/domain'
 import { cn } from '../shared/utils/cn'
 import { useAuth } from './useAuth'
 
@@ -28,6 +33,7 @@ interface NavItem {
   label: string
   icon: ReactNode
   end?: boolean
+  allowedRoles?: readonly KskRole[]
 }
 
 interface NavGroup {
@@ -50,6 +56,29 @@ const NAV_GROUPS: NavGroup[] = [
         label: 'Tổng quan & Hồ sơ',
         icon: <LayoutGrid className="h-4 w-4" />,
         end: true,
+      },
+    ],
+  },
+  {
+    title: 'VẬN HÀNH KSK',
+    items: [
+      {
+        to: '/reception',
+        label: 'Tiếp nhận & Hồ sơ',
+        icon: <ClipboardPlus className="h-4 w-4" />,
+        allowedRoles: ['RECEPTIONIST', 'ADMIN'],
+      },
+      {
+        to: '/billing',
+        label: 'Thanh toán đầu vào',
+        icon: <ReceiptText className="h-4 w-4" />,
+        allowedRoles: ['CASHIER', 'ADMIN'],
+      },
+      {
+        to: '/corporate-contracts',
+        label: 'Khám đoàn & Check-in',
+        icon: <Building2 className="h-4 w-4" />,
+        allowedRoles: ['RECEPTIONIST', 'ADMIN'],
       },
     ],
   },
@@ -110,22 +139,57 @@ function MedicalCrossMark() {
 }
 
 export function AppLayout() {
-  const { user, roles, practitioner, isAdmin, logout } = useAuth()
+  const { user, roles, practitioner, isAdmin, hasAnyRole, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
 
   const templateMatch = useMatch('/catalog/templates/:id')
   const packageMatch = useMatch('/catalog/service-packages/:id')
+  const examCaseMatch = useMatch('/reception/cases/:id')
+  const contractMatch = useMatch('/corporate-contracts/:id')
 
   const templateDetailQuery = useTemplateDetailQuery(templateMatch?.params.id)
   const packageDetailQuery = useServicePackageDetailQuery(packageMatch?.params.id)
+  const examCaseDetailQuery = useExamCaseDetailQuery(examCaseMatch?.params.id)
+  const contractDetailQuery = useCorporateContractDetailQuery(contractMatch?.params.id)
 
   const visibleGroups = NAV_GROUPS.filter((group) => !group.adminOnly || isAdmin)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !item.allowedRoles || hasAnyRole(item.allowedRoles),
+      ),
+    }))
+    .filter((group) => group.items.length > 0)
   const primaryRoleCode = roles[0] ?? 'USER'
   const primaryRoleLabel = roles.length > 0 ? getRoleLabel(roles[0]) : 'Người dùng'
 
   const breadcrumbs = useMemo<BreadcrumbItem[]>(() => {
     const path = location.pathname
+
+    if (examCaseMatch) {
+      const c = examCaseDetailQuery.data
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Tiếp nhận & Hồ sơ', to: '/reception' },
+        {
+          label: c ? c.caseCode : 'Chi tiết hồ sơ',
+          mono: Boolean(c),
+        },
+      ]
+    }
+
+    if (contractMatch) {
+      const cc = contractDetailQuery.data
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Khám đoàn & Check-in', to: '/corporate-contracts' },
+        {
+          label: cc ? cc.contractCode : 'Chi tiết hợp đồng',
+          mono: Boolean(cc),
+        },
+      ]
+    }
 
     if (templateMatch) {
       const tpl = templateDetailQuery.data
@@ -152,6 +216,18 @@ export function AppLayout() {
     }
 
     switch (path) {
+      case '/reception':
+        return [{ label: 'Vận hành KSK' }, { label: 'Tiếp nhận & Hồ sơ' }]
+      case '/reception/new':
+        return [
+          { label: 'Vận hành KSK' },
+          { label: 'Tiếp nhận & Hồ sơ', to: '/reception' },
+          { label: 'Tiếp nhận cá nhân mới' },
+        ]
+      case '/billing':
+        return [{ label: 'Vận hành KSK' }, { label: 'Thanh toán đầu vào' }]
+      case '/corporate-contracts':
+        return [{ label: 'Vận hành KSK' }, { label: 'Khám đoàn & Check-in' }]
       case '/catalog/specialties':
         return [{ label: 'Danh mục' }, { label: 'Chuyên khoa & Giá lẻ' }]
       case '/catalog/diagnostic-services':
@@ -169,6 +245,10 @@ export function AppLayout() {
     }
   }, [
     location.pathname,
+    examCaseMatch,
+    examCaseDetailQuery.data,
+    contractMatch,
+    contractDetailQuery.data,
     templateMatch,
     templateDetailQuery.data,
     packageMatch,

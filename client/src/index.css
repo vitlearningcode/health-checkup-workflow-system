@@ -39,3 +39,35 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@media print {
+  body.printing-receipt-modal {
+    background: #ffffff !important;
+  }
+
+  body.printing-receipt-modal * {
+    visibility: hidden !important;
+  }
+
+  body.printing-receipt-modal #ksk-printable-receipt,
+  body.printing-receipt-modal #ksk-printable-receipt * {
+    visibility: visible !important;
+  }
+
+  body.printing-receipt-modal #ksk-printable-receipt {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 20px 28px !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  body.printing-receipt-modal .no-print {
+    display: none !important;
+  }
+}

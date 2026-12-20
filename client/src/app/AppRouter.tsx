@@ -44,6 +44,36 @@ const ServicePackageDetailPage = lazy(() =>
     default: m.ServicePackageDetailPage,
   })),
 )
+const ReceptionPage = lazy(() =>
+  import('../features/reception/ReceptionPage').then((m) => ({
+    default: m.ReceptionPage,
+  })),
+)
+const IndividualReceptionPage = lazy(() =>
+  import('../features/reception/IndividualReceptionPage').then((m) => ({
+    default: m.IndividualReceptionPage,
+  })),
+)
+const ExamCaseDetailPage = lazy(() =>
+  import('../features/reception/ExamCaseDetailPage').then((m) => ({
+    default: m.ExamCaseDetailPage,
+  })),
+)
+const BillingPage = lazy(() =>
+  import('../features/billing/BillingPage').then((m) => ({
+    default: m.BillingPage,
+  })),
+)
+const CorporateContractsPage = lazy(() =>
+  import('../features/corporate/CorporateContractsPage').then((m) => ({
+    default: m.CorporateContractsPage,
+  })),
+)
+const CorporateContractDetailPage = lazy(() =>
+  import('../features/corporate/CorporateContractDetailPage').then((m) => ({
+    default: m.CorporateContractDetailPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -58,6 +88,21 @@ export function AppRouter() {
             <Route element={<RoleGuard allowedRoles={['ADMIN']} />}>
               <Route path="/admin/users" element={<UsersPage />} />
               <Route path="/admin/practitioners" element={<PractitionersPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={['RECEPTIONIST', 'ADMIN']} />}>
+              <Route path="/reception" element={<ReceptionPage />} />
+              <Route path="/reception/new" element={<IndividualReceptionPage />} />
+              <Route path="/reception/cases/:id" element={<ExamCaseDetailPage />} />
+              <Route path="/corporate-contracts" element={<CorporateContractsPage />} />
+              <Route
+                path="/corporate-contracts/:id"
+                element={<CorporateContractDetailPage />}
+              />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={['CASHIER', 'ADMIN']} />}>
+              <Route path="/billing" element={<BillingPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

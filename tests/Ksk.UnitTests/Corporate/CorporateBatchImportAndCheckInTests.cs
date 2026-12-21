@@ -340,6 +340,7 @@ public sealed class CorporateBatchImportAndCheckInTests
         public Task<IReadOnlyDictionary<Guid, SpecialtyLookupDto>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<Guid, SpecialtyLookupDto>>(ids.Distinct().Where(_items.ContainsKey).ToDictionary(id => id, id => _items[id]));
         public Task<bool> IsLeafActiveAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(true);
+        public Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<SpecialtyLookupDto>>(_items.Values.ToList());
     }
     private sealed class FakeDiagnosticOrderGateway : IDiagnosticOrderGateway
     {

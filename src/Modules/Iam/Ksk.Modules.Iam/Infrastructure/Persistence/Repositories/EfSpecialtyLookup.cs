@@ -19,7 +19,8 @@ internal sealed class EfSpecialtyLookup(IamDbContext dbContext) : ISpecialtyLook
                 s.Name,
                 s.IsLeaf,
                 s.DefaultPrice,
-                s.IsActive))
+                s.IsActive,
+                s.DisplayOrder))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -43,7 +44,8 @@ internal sealed class EfSpecialtyLookup(IamDbContext dbContext) : ISpecialtyLook
                 s.Name,
                 s.IsLeaf,
                 s.DefaultPrice,
-                s.IsActive))
+                s.IsActive,
+                s.DisplayOrder))
             .ToListAsync(cancellationToken);
 
         return items.ToDictionary(s => s.Id);
@@ -56,5 +58,24 @@ internal sealed class EfSpecialtyLookup(IamDbContext dbContext) : ISpecialtyLook
         return await dbContext.Specialties
             .AsNoTracking()
             .AnyAsync(s => s.Id == id && s.IsLeaf && s.IsActive, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Specialties
+            .AsNoTracking()
+            .OrderBy(s => s.DisplayOrder)
+            .ThenBy(s => s.Code)
+            .Select(s => new SpecialtyLookupDto(
+                s.Id,
+                s.ParentSpecialtyId,
+                s.Code,
+                s.Name,
+                s.IsLeaf,
+                s.DefaultPrice,
+                s.IsActive,
+                s.DisplayOrder))
+            .ToListAsync(cancellationToken);
     }
 }

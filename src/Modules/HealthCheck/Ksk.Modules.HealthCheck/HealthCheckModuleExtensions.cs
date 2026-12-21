@@ -23,11 +23,15 @@ using Ksk.Modules.HealthCheck.Application.Ksk.Patients.UpdatePatient;
 using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Application.Ksk.RuleEngine;
 using Ksk.Modules.HealthCheck.Application.Ksk.Vitals.UpsertVitalSigns;
+using Ksk.Modules.HealthCheck.Application.Reporting.Dashboard;
+using Ksk.Modules.HealthCheck.Application.Reporting.Excel;
+using Ksk.Modules.HealthCheck.Application.Reporting.Pdf;
 using Ksk.Modules.HealthCheck.Contracts;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Repositories;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Repositories;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Services;
 using Ksk.Modules.HealthCheck.Infrastructure.Excel;
+using Ksk.Modules.HealthCheck.Infrastructure.Pdf;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence.Queries;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence.Repositories;
@@ -37,6 +41,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using QuestPDF.Infrastructure;
 
 namespace Ksk.Modules.HealthCheck;
 
@@ -46,6 +51,8 @@ public static class HealthCheckModuleExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        QuestPDF.Settings.License = LicenseType.Community;
+
         var connectionString = configuration.GetConnectionString("HealthCheckDb");
         services.AddDbContext<HealthCheckDbContext>(options =>
             options.UseNpgsql(connectionString));
@@ -61,9 +68,12 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IClinicalStationRepository, EfClinicalStationRepository>();
         services.AddScoped<IConclusionRepository, EfConclusionRepository>();
         services.AddScoped<IPatientHistoryReadQueries, DapperPatientHistoryReadQueries>();
+        services.AddScoped<IDashboardReadQueries, DapperDashboardReadQueries>();
         services.AddScoped<IExamCaseBillingGateway, EfExamCaseBillingGateway>();
         services.AddScoped<IExamCaseClinicalGateway, EfExamCaseClinicalGateway>();
         services.AddSingleton<ICorporateBatchExcelService, ClosedXmlCorporateBatchExcelService>();
+        services.AddSingleton<ICorporateSummaryExcelService, ClosedXmlCorporateSummaryExcelService>();
+        services.AddSingleton<IMau03PdfExportService, QuestPdfMau03ExportService>();
 
         services.AddSingleton<IParameterDataTypeValidator, NumericParameterDataTypeValidator>();
         services.AddSingleton<IParameterDataTypeValidator, TextParameterDataTypeValidator>();
@@ -110,6 +120,7 @@ public static class HealthCheckModuleExtensions
         app.MapVitalSignsEndpoints();
         app.MapClinicalStationEndpoints();
         app.MapConclusionEndpoints();
+        app.MapDashboardEndpoints();
         return app;
     }
 }

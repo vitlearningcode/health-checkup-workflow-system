@@ -411,6 +411,8 @@ public sealed class IndividualReceptionAndCancelTests
             Task.FromResult<IReadOnlyDictionary<Guid, SpecialtyLookupDto>>(ids.Distinct().Where(_items.ContainsKey).ToDictionary(id => id, id => _items[id]));
         public Task<bool> IsLeafActiveAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_items.TryGetValue(id, out var s) && s.IsLeaf && s.IsActive);
+        public Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SpecialtyLookupDto>>(_items.Values.ToList());
     }
 
     private sealed class FakeDiagnosticServiceLookup : IDiagnosticServiceLookup

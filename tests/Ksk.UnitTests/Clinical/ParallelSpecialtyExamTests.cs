@@ -320,6 +320,7 @@ public sealed class ParallelSpecialtyExamTests
         public Task<IReadOnlyDictionary<Guid, SpecialtyLookupDto>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<Guid, SpecialtyLookupDto>>(ids.Distinct().Where(map.ContainsKey).ToDictionary(id => id, id => map[id]));
         public Task<bool> IsLeafActiveAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(map.TryGetValue(id, out var s) && s.IsLeaf && s.IsActive);
+        public Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<SpecialtyLookupDto>>(map.Values.ToList());
     }
 
     private sealed class FakePractitionerLookup : IPractitionerLookup

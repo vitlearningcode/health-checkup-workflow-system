@@ -4,6 +4,7 @@ using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.GetAuditLogs;
 using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.GetConclusionReview;
 using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.GetConclusionsQueue;
 using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.OpenAmendment;
+using Ksk.Modules.HealthCheck.Application.Reporting.Pdf;
 using Ksk.Modules.Iam.Contracts;
 using Ksk.SharedKernel.Http;
 using MediatR;
@@ -173,5 +174,36 @@ internal static class ConclusionEndpoints
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound);
+
+        caseGroup.MapGet("/{caseId:guid}/pdf", async (
+            Guid caseId,
+            [FromQuery] Guid? versionId,
+            ISender sender,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(new ExportExamCaseMau03PdfQuery(caseId, versionId), cancellationToken);
+            if (result.IsFailure)
+            {
+                return ResultHttpMapper.ToProblemResult(result.Error, httpContext);
+            }
+
+            return Microsoft.AspNetCore.Http.Results.File(
+                result.Value.Content,
+                result.Value.ContentType,
+                result.Value.FileName);
+        })
+        .RequireAuthorization(policy => policy.RequireRole(
+            KskRoles.Admin,
+            KskRoles.ClinicalDirector,
+            KskRoles.ConcludingDoctor,
+            KskRoles.Receptionist))
+        .WithName("ExportExamCaseMau03Pdf")
+        .WithSummary("Xuất Giấy khám sức khỏe Mẫu số 03 (Phụ lục XXIV — TT 25/2026/TT-BYT) định dạng PDF (hỗ trợ ?versionId= in bản lưu lịch sử)")
+        .Produces(StatusCodes.Status200OK, contentType: "application/pdf")
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 }

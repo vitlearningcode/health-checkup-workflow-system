@@ -31,6 +31,7 @@ public static class DiagnosticsModuleExtensions
         services.AddScoped<IDiagnosticOrderRepository, EfDiagnosticOrderRepository>();
         services.AddScoped<IDiagnosticServiceLookup, EfDiagnosticServiceLookup>();
         services.AddScoped<IDiagnosticOrderGateway, EfDiagnosticOrderGateway>();
+        services.AddScoped<IDiagnosticsReportingGateway, DapperDiagnosticsReportingGateway>();
 
         services.AddScoped<IValidator<CreateDiagnosticServiceCommand>, CreateDiagnosticServiceCommandValidator>();
         services.AddScoped<IValidator<UpdateDiagnosticServiceCommand>, UpdateDiagnosticServiceCommandValidator>();

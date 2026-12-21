@@ -208,6 +208,7 @@ internal sealed class GlobalExceptionHandler(
             "vital_signs_exam_case_id_key" => "Hồ sơ khám này đã có bản ghi thể lực và sinh hiệu.",
             "uq_obs_station_param" => "Tham số lâm sàng này đã được ghi nhận trong trạm khám hiện tại.",
             "uq_conclusion_ver" => "Số phiên bản kết luận đã tồn tại cho hồ sơ này.",
+            "uq_conclusion_case_id" => "Cặp mã hồ sơ và mã phiên bản kết luận bị trùng lặp.",
             "uq_conclusion_single_current" => "Hồ sơ khám đã có một phiên bản kết luận hiện hành.",
             "conclusion_versions_supersedes_id_key" => "Phiên bản kết luận cũ đã được thay thế trước đó.",
             _ => "Dữ liệu bị trùng lặp với bản ghi đã tồn tại trong hệ thống."
@@ -245,6 +246,10 @@ internal sealed class GlobalExceptionHandler(
             "ck_obs_flag" or "ck_obs_single_value" => "Dữ liệu chỉ số lâm sàng hoặc cờ bất thường không hợp lệ.",
             "ck_diag_source" or "ck_diag_status" or "ck_diag_flag" or "ck_diag_resulted" => "Trạng thái, nguồn chỉ định hoặc kết quả cận lâm sàng không hợp lệ.",
             "ck_case_amendment_dirty" or "ck_case_concluded_at" or "ck_case_valid_until" => "Trạng thái khóa hoặc đính chính hồ sơ khám không hợp lệ.",
+            "ck_case_status" or "ck_case_mode" or "ck_case_purpose" or "ck_case_psychiatric_rule" => "Trạng thái, hình thức hoặc mục đích khám của hồ sơ không hợp lệ.",
+            "ck_conclusion_override" => "Khi chọn phân loại cuối khác phân loại gợi ý, bắt buộc nhập lý do điều chỉnh (overrideReason).",
+            "ck_conclusion_amendment" => "Bản đính chính kết luận (v2+) bắt buộc trỏ về phiên bản trước (supersedesId) và có lý do đính chính tối thiểu 10 ký tự.",
+            "conclusion_versions_version_no_check" or "conclusion_versions_suggested_classification_check" or "conclusion_versions_final_classification_check" => "Số phiên bản hoặc phân loại sức khỏe (Loại I–V) trong kết luận không hợp lệ.",
             _ => "Dữ liệu không thỏa mãn ràng buộc nghiệp vụ của cơ sở dữ liệu."
         };
 
@@ -260,9 +265,20 @@ internal sealed class GlobalExceptionHandler(
             return "Nhật ký kiểm toán (audit log) là bất biến, không cho phép sửa hoặc xóa.";
         }
 
-        if (messageText.Contains("conclusion_versions", StringComparison.OrdinalIgnoreCase))
+        if (messageText.Contains("conclusion_versions is immutable", StringComparison.OrdinalIgnoreCase))
         {
-            return "Phiên bản kết luận đã ký là bất biến, không được phép chỉnh sửa hoặc xóa.";
+            return "Phiên bản kết luận là bất biến, tuyệt đối không cho phép xóa (DELETE).";
+        }
+
+        if (messageText.Contains("only allows transitioning is_current", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Phiên bản kết luận chỉ cho phép chuyển cờ is_current từ TRUE sang FALSE khi phát hành bản đính chính mới.";
+        }
+
+        if (messageText.Contains("Cannot alter historical fields of ksk.conclusion_versions", StringComparison.OrdinalIgnoreCase) ||
+            messageText.Contains("conclusion_versions", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Phiên bản kết luận đã ký là bất biến, không được phép chỉnh sửa nội dung lịch sử hoặc xóa.";
         }
 
         if (messageText.Contains("template_version", StringComparison.OrdinalIgnoreCase))

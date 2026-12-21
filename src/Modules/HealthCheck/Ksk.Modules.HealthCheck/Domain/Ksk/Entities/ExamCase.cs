@@ -84,6 +84,8 @@ public sealed class ExamCase
 
     public ICollection<StationExecution> Stations { get; set; } = new List<StationExecution>();
 
+    public ICollection<ConclusionVersion> ConclusionVersions { get; set; } = new List<ConclusionVersion>();
+
     public Result EnsureEditableForVitals()
     {
         if (Status is ExamCaseStatuses.InProgress or ExamCaseStatuses.Amended)
@@ -291,6 +293,82 @@ public sealed class ExamCase
 
         Status = ExamCaseStatuses.Cancelled;
         CancelReason = trimmedReason;
+        RowVersion++;
+
+        return Result.Success();
+    }
+
+    public Result LockWithConclusion(
+        string? refreshedPatientSnapshotJson,
+        DateTimeOffset concludedAt,
+        DateOnly? validUntilDate,
+        int expectedRowVersion)
+    {
+        if (RowVersion != expectedRowVersion)
+        {
+            return Error.Conflict(
+                "ExamCase.ConcurrencyConflict",
+                "Hồ sơ khám đã được người dùng khác cập nhật trước đó. Vui lòng tải lại dữ liệu mới nhất.");
+        }
+
+        if (Status is not (ExamCaseStatuses.ReadyForConclusion or ExamCaseStatuses.Amended))
+        {
+            return Error.Unprocessable(
+                "ExamCase.InvalidStatusForConclusion",
+                $"Chỉ cho phép ký kết luận khi hồ sơ ở trạng thái READY_FOR_CONCLUSION hoặc AMENDED (hiện tại: '{Status}').");
+        }
+
+        // Refresh patient snapshot right before locking v1; keep frozen permanently after v1.
+        if (Status == ExamCaseStatuses.ReadyForConclusion && !string.IsNullOrWhiteSpace(refreshedPatientSnapshotJson))
+        {
+            PatientSnapshotJson = refreshedPatientSnapshotJson;
+        }
+
+        Status = ExamCaseStatuses.ConcludedLocked;
+        ConcludedAt = concludedAt;
+        ValidUntilDate = validUntilDate;
+        PendingAmendmentReason = null;
+        AmendmentOpenedBy = null;
+        AmendmentOpenedAt = null;
+        AmendmentHasChanges = false;
+        RowVersion++;
+
+        return Result.Success();
+    }
+
+    public Result OpenForAmendment(
+        string amendmentReason,
+        Guid openedByUserId,
+        DateTimeOffset openedAt,
+        int? expectedRowVersion)
+    {
+        if (expectedRowVersion.HasValue && RowVersion != expectedRowVersion.Value)
+        {
+            return Error.Conflict(
+                "ExamCase.ConcurrencyConflict",
+                "Hồ sơ khám đã được người dùng khác cập nhật trước đó. Vui lòng tải lại dữ liệu mới nhất.");
+        }
+
+        if (Status != ExamCaseStatuses.ConcludedLocked)
+        {
+            return Error.Unprocessable(
+                "ExamCase.CannotAmendInCurrentStatus",
+                $"Chỉ cho phép mở đính chính trên hồ sơ đang khóa kết luận CONCLUDED_LOCKED (hiện tại: '{Status}').");
+        }
+
+        var trimmedReason = amendmentReason.Trim();
+        if (trimmedReason.Length < 10)
+        {
+            return Error.Validation(
+                "ExamCase.InvalidAmendmentReason",
+                "Lý do mở đính chính phải có tối thiểu 10 ký tự.");
+        }
+
+        Status = ExamCaseStatuses.Amended;
+        PendingAmendmentReason = trimmedReason;
+        AmendmentOpenedBy = openedByUserId;
+        AmendmentOpenedAt = openedAt;
+        AmendmentHasChanges = false;
         RowVersion++;
 
         return Result.Success();

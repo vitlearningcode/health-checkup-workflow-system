@@ -13,6 +13,9 @@ using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.BatchExamineInter
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExamineStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExemptStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ReopenStation;
+using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.ConcludeExamCase;
+using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.OpenAmendment;
+using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.PatientHistory;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.CancelExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.RegisterIndividualExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.CreatePatient;
@@ -26,6 +29,7 @@ using Ksk.Modules.HealthCheck.Domain.Ksk.Repositories;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Services;
 using Ksk.Modules.HealthCheck.Infrastructure.Excel;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence;
+using Ksk.Modules.HealthCheck.Infrastructure.Persistence.Queries;
 using Ksk.Modules.HealthCheck.Infrastructure.Persistence.Repositories;
 using Ksk.Modules.HealthCheck.Presentation;
 using Ksk.SharedKernel.Abstractions;
@@ -55,6 +59,8 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IBatchImportRepository, EfBatchImportRepository>();
         services.AddScoped<IVitalSignsRepository, EfVitalSignsRepository>();
         services.AddScoped<IClinicalStationRepository, EfClinicalStationRepository>();
+        services.AddScoped<IConclusionRepository, EfConclusionRepository>();
+        services.AddScoped<IPatientHistoryReadQueries, DapperPatientHistoryReadQueries>();
         services.AddScoped<IExamCaseBillingGateway, EfExamCaseBillingGateway>();
         services.AddScoped<IExamCaseClinicalGateway, EfExamCaseClinicalGateway>();
         services.AddSingleton<ICorporateBatchExcelService, ClosedXmlCorporateBatchExcelService>();
@@ -88,6 +94,8 @@ public static class HealthCheckModuleExtensions
         services.AddScoped<IValidator<ExemptStationCommand>, ExemptStationCommandValidator>();
         services.AddScoped<IValidator<ReopenStationCommand>, ReopenStationCommandValidator>();
         services.AddScoped<IValidator<AddSupplementalStationCommand>, AddSupplementalStationCommandValidator>();
+        services.AddScoped<IValidator<ConcludeExamCaseCommand>, ConcludeExamCaseCommandValidator>();
+        services.AddScoped<IValidator<OpenExamCaseAmendmentCommand>, OpenExamCaseAmendmentCommandValidator>();
 
         return services;
     }
@@ -101,6 +109,7 @@ public static class HealthCheckModuleExtensions
         app.MapCorporateContractEndpoints();
         app.MapVitalSignsEndpoints();
         app.MapClinicalStationEndpoints();
+        app.MapConclusionEndpoints();
         return app;
     }
 }

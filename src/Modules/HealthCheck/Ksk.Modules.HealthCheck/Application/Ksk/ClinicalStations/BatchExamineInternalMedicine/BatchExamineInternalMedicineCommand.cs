@@ -1,7 +1,7 @@
 using FluentValidation;
-using Ksk.Modules.Diagnostics.Contracts;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.Dtos;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExamineStation;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Repositories;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Services;
@@ -73,7 +73,7 @@ internal sealed class BatchExamineInternalMedicineCommandHandler(
     IParameterValueValidator parameterValueValidator,
     IPractitionerAuthorizer practitionerAuthorizer,
     ISpecialtyLookup specialtyLookup,
-    IDiagnosticOrderGateway diagnosticOrderGateway,
+    ICaseReadinessEvaluator readinessEvaluator,
     IAuditLogWriter auditLogWriter,
     ICurrentUser currentUser,
     IClock clock)
@@ -224,11 +224,7 @@ internal sealed class BatchExamineInternalMedicineCommandHandler(
             }
             else
             {
-                var orders = await diagnosticOrderGateway.GetByExamCaseIdAsync(examCase.Id, ct);
-                examCase.SyncClinicalReadiness(
-                    examCase.VitalSign is not null,
-                    examCase.Stations,
-                    orders.Select(o => (o.IsRequired, o.Status)).ToList());
+                await readinessEvaluator.EvaluateAndSyncStateAsync(examCase, ct);
             }
 
             await stationRepository.SaveChangesAsync(ct);

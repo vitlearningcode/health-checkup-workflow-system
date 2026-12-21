@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Ksk.Modules.Diagnostics.Contracts;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.Dtos;
 using Ksk.Modules.HealthCheck.Application.Ksk.Dtos;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Domain.Catalog;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Entities;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
@@ -20,7 +20,7 @@ internal sealed class ExamineStationCommandHandler(
     IParameterValueValidator parameterValueValidator,
     IPractitionerAuthorizer practitionerAuthorizer,
     ISpecialtyLookup specialtyLookup,
-    IDiagnosticOrderGateway diagnosticOrderGateway,
+    ICaseReadinessEvaluator readinessEvaluator,
     IAuditLogWriter auditLogWriter,
     ICurrentUser currentUser,
     IClock clock)
@@ -106,11 +106,7 @@ internal sealed class ExamineStationCommandHandler(
         }
         else
         {
-            var orders = await diagnosticOrderGateway.GetByExamCaseIdAsync(examCase.Id, cancellationToken);
-            examCase.SyncClinicalReadiness(
-                examCase.VitalSign is not null,
-                examCase.Stations,
-                orders.Select(o => (o.IsRequired, o.Status)).ToList());
+            await readinessEvaluator.EvaluateAndSyncStateAsync(examCase, cancellationToken);
         }
 
         await stationRepository.SaveChangesAsync(cancellationToken);

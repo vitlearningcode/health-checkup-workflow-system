@@ -3,6 +3,7 @@ using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.BatchExamineInter
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExamineStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ExemptStation;
 using Ksk.Modules.HealthCheck.Application.Ksk.ClinicalStations.ReopenStation;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Domain.Catalog;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Entities;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
@@ -50,7 +51,7 @@ public sealed class ParallelSpecialtyExamTests
         var repo = new InMemoryClinicalStationRepository();
         var specialtyLookup = CreateSpecialtyLookup();
         var examCase = CreateExamCase(ExamCaseStatuses.InProgress, PatientGenders.Male);
-        examCase.VitalSign = new VitalSign { Id = Guid.NewGuid(), ExamCaseId = examCase.Id };
+        examCase.VitalSign = new VitalSign { Id = Guid.NewGuid(), ExamCaseId = examCase.Id, HeightCm = 170m, WeightKg = 65m };
 
         var batchItems = new List<InternalMedicineStationExamineItem>();
         foreach (var childId in NoiChildIds)
@@ -80,6 +81,7 @@ public sealed class ParallelSpecialtyExamTests
                 [new ParameterObservationInput(param.Id, null, "Chưa ghi nhận bất thường", null, null)],
                 station.RowVersion));
         }
+        examCase.BillingStatus = CaseBillingStatuses.Paid;
         repo.Cases.Add(examCase);
 
         var handler = new BatchExamineInternalMedicineCommandHandler(
@@ -87,7 +89,7 @@ public sealed class ParallelSpecialtyExamTests
             _paramValidator,
             new FakeAuthorizer(BsNoiPracId, BsNoiUserId, NoiChildIds.ToHashSet()),
             specialtyLookup,
-            new FakeDiagGateway(),
+            new CaseReadinessEvaluator(new FakeDiagGateway(), specialtyLookup),
             new RecordingAuditLogWriter(),
             new FakeCurrentUser(BsNoiUserId, [KskRoles.SpecialtyDoctor]),
             _clock);
@@ -117,12 +119,15 @@ public sealed class ParallelSpecialtyExamTests
         examCase.Stations.Add(sanStation);
         repo.Cases.Add(examCase);
 
+        var specialtyLookup = CreateSpecialtyLookup();
+        var evaluator = new CaseReadinessEvaluator(new FakeDiagGateway(), specialtyLookup);
+
         var unassignedHandler = new ExamineStationCommandHandler(
             repo,
             _paramValidator,
             new FakeAuthorizer(BsNoiPracId, BsNoiUserId, NoiChildIds.ToHashSet()),
-            CreateSpecialtyLookup(),
-            new FakeDiagGateway(),
+            specialtyLookup,
+            evaluator,
             new RecordingAuditLogWriter(),
             new FakeCurrentUser(BsNoiUserId, [KskRoles.SpecialtyDoctor]),
             _clock);
@@ -139,8 +144,8 @@ public sealed class ParallelSpecialtyExamTests
             repo,
             _paramValidator,
             new FakeAuthorizer(BsNoiPracId, BsNoiUserId, new HashSet<Guid> { SanPkId }, licenseExpired: true),
-            CreateSpecialtyLookup(),
-            new FakeDiagGateway(),
+            specialtyLookup,
+            evaluator,
             new RecordingAuditLogWriter(),
             new FakeCurrentUser(BsNoiUserId, [KskRoles.SpecialtyDoctor]),
             _clock);
@@ -171,11 +176,12 @@ public sealed class ParallelSpecialtyExamTests
         examCase.Stations.Add(sanStation);
         repo.Cases.Add(examCase);
 
+        var specialtyLookup = CreateSpecialtyLookup();
         var handler = new ExemptStationCommandHandler(
             repo,
             new FakeAuthorizer(Guid.NewGuid(), BsNoiUserId, new HashSet<Guid> { SanPkId }),
-            CreateSpecialtyLookup(),
-            new FakeDiagGateway(),
+            specialtyLookup,
+            new CaseReadinessEvaluator(new FakeDiagGateway(), specialtyLookup),
             audit,
             new FakeCurrentUser(BsNoiUserId, [KskRoles.SpecialtyDoctor]),
             _clock);
@@ -327,6 +333,8 @@ public sealed class ParallelSpecialtyExamTests
         public Task<Result<IReadOnlyList<DiagnosticOrderSummaryDto>>> CreateInitialOrdersAsync(CreateInitialDiagnosticOrdersRequest request, CancellationToken cancellationToken = default) => Task.FromResult(Result.Success<IReadOnlyList<DiagnosticOrderSummaryDto>>([]));
         public Task<IReadOnlyList<DiagnosticOrderSummaryDto>> GetByExamCaseIdAsync(Guid examCaseId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<DiagnosticOrderSummaryDto>>([]);
         public Task<IReadOnlyDictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>> GetByExamCaseIdsAsync(IReadOnlyCollection<Guid> examCaseIds, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>>(new Dictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>());
+        public Task<DiagnosticCaseReadinessSummaryDto> GetCaseReadinessSummaryAsync(Guid examCaseId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new DiagnosticCaseReadinessSummaryDto(examCaseId, 0, 0, 0, 0, [], []));
         public Task CancelPendingOrdersByExamCaseAsync(Guid examCaseId, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 

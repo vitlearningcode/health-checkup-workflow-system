@@ -4,6 +4,7 @@ using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.CancelExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.GetExamCaseById;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.ListExamCases;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.RegisterIndividualExamCase;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.Iam.Contracts;
 using Ksk.SharedKernel.Http;
 using MediatR;
@@ -93,6 +94,29 @@ internal static class ExamCaseEndpoints
         .WithName("GetExamCaseById")
         .WithSummary("Chi tiết hồ sơ KSK gồm snapshot bệnh nhân, tiền sử 22 câu, trạm khám, CLS và tổng chi phí")
         .Produces<ExamCaseDetailDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/{id:guid}/readiness", async (
+            Guid id,
+            ISender sender,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(new GetExamCaseReadinessQuery(id), cancellationToken);
+            return result.ToHttpResult(httpContext);
+        })
+        .RequireAuthorization(policy => policy.RequireRole(
+            KskRoles.Admin,
+            KskRoles.ClinicalDirector,
+            KskRoles.ConcludingDoctor,
+            KskRoles.SpecialtyDoctor,
+            KskRoles.Nurse,
+            KskRoles.Receptionist))
+        .WithName("GetExamCaseReadiness")
+        .WithSummary("Kiểm tra điều kiện sẵn sàng kết luận (Guard Check) và đánh giá phân loại sức khỏe sơ bộ (Worst-Case Rule Engine)")
+        .Produces<ExamCaseReadinessEvaluationDto>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound);

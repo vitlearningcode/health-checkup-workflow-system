@@ -126,6 +126,25 @@ public sealed class ExamCase
         }
     }
 
+    public void ApplyReadinessEvaluation(bool isReady)
+    {
+        if (Status is not (ExamCaseStatuses.InProgress or ExamCaseStatuses.ReadyForConclusion))
+        {
+            return;
+        }
+
+        if (isReady && Status == ExamCaseStatuses.InProgress)
+        {
+            Status = ExamCaseStatuses.ReadyForConclusion;
+            RowVersion++;
+        }
+        else if (!isReady && Status == ExamCaseStatuses.ReadyForConclusion)
+        {
+            Status = ExamCaseStatuses.InProgress;
+            RowVersion++;
+        }
+    }
+
     public void SyncClinicalReadiness(
         bool hasVitalSign,
         ICollection<StationExecution> stations,
@@ -152,16 +171,7 @@ public sealed class ExamCase
         var hasAnyWork = hasVitalSign || stations.Count > 0 || activeDiagnostics.Count > 0;
         var isReady = vitalsOk && stationsOk && diagnosticsOk && hasAnyWork;
 
-        if (isReady && Status == ExamCaseStatuses.InProgress)
-        {
-            Status = ExamCaseStatuses.ReadyForConclusion;
-            RowVersion++;
-        }
-        else if (!isReady && Status == ExamCaseStatuses.ReadyForConclusion)
-        {
-            Status = ExamCaseStatuses.InProgress;
-            RowVersion++;
-        }
+        ApplyReadinessEvaluation(isReady);
     }
 
     public Result UnlockAfterGatekeepingPayment()

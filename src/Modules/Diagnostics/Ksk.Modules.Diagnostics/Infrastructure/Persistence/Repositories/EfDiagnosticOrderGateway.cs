@@ -187,6 +187,72 @@ internal sealed class EfDiagnosticOrderGateway(
             .ToDictionary(g => g.Key, g => (IReadOnlyList<DiagnosticOrderSummaryDto>)g.ToList());
     }
 
+    public async Task<DiagnosticCaseReadinessSummaryDto> GetCaseReadinessSummaryAsync(
+        Guid examCaseId,
+        CancellationToken cancellationToken = default)
+    {
+        var activeOrders = await dbContext.DiagnosticOrders
+            .AsNoTracking()
+            .Where(o => o.ExamCaseId == examCaseId && o.Status != DiagnosticOrderStatuses.Cancelled)
+            .OrderBy(o => o.OrderedAt)
+            .ThenBy(o => o.ServiceNameSnapshot)
+            .Select(o => new
+            {
+                o.Id,
+                o.DiagnosticServiceId,
+                ServiceCode = o.DiagnosticService != null ? o.DiagnosticService.ServiceCode : string.Empty,
+                Category = o.DiagnosticService != null ? o.DiagnosticService.Category : string.Empty,
+                o.ServiceNameSnapshot,
+                o.IsRequired,
+                o.Status,
+                o.ResultNumeric,
+                o.ResultText,
+                o.UnitSnapshot,
+                o.RefRangeSnapshot,
+                o.AbnormalFlag
+            })
+            .ToListAsync(cancellationToken);
+
+        var requiredOrders = activeOrders.Where(o => o.IsRequired).ToList();
+        var pendingRequired = requiredOrders
+            .Where(o => o.Status != DiagnosticOrderStatuses.Resulted)
+            .Select(o => new PendingRequiredDiagnosticDto(
+                o.Id,
+                o.DiagnosticServiceId,
+                o.ServiceCode,
+                o.ServiceNameSnapshot,
+                o.Status))
+            .ToList();
+
+        var abnormalOrders = activeOrders
+            .Where(o =>
+                o.Status == DiagnosticOrderStatuses.Resulted &&
+                o.AbnormalFlag != DiagnosticAbnormalFlags.Normal)
+            .Select(o => new AbnormalDiagnosticOrderDto(
+                o.Id,
+                o.DiagnosticServiceId,
+                o.ServiceCode,
+                o.Category,
+                o.ServiceNameSnapshot,
+                o.ResultNumeric,
+                o.ResultText,
+                o.UnitSnapshot,
+                o.RefRangeSnapshot,
+                o.AbnormalFlag))
+            .ToList();
+
+        var resultedRequiredCount = requiredOrders.Count - pendingRequired.Count;
+
+        return new DiagnosticCaseReadinessSummaryDto(
+            examCaseId,
+            activeOrders.Count,
+            requiredOrders.Count,
+            resultedRequiredCount,
+            pendingRequired.Count,
+            pendingRequired,
+            abnormalOrders);
+    }
+
     public async Task CancelPendingOrdersByExamCaseAsync(
         Guid examCaseId,
         CancellationToken cancellationToken = default)

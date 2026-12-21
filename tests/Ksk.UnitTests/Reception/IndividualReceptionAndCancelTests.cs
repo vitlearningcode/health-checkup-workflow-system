@@ -459,6 +459,19 @@ public sealed class IndividualReceptionAndCancelTests
             Task.FromResult<IReadOnlyDictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>>(
                 _orders.Where(o => examCaseIds.Contains(o.ExamCaseId)).GroupBy(o => o.ExamCaseId).ToDictionary(g => g.Key, g => (IReadOnlyList<DiagnosticOrderSummaryDto>)g.ToList()));
 
+        public Task<DiagnosticCaseReadinessSummaryDto> GetCaseReadinessSummaryAsync(Guid examCaseId, CancellationToken cancellationToken = default)
+        {
+            var active = _orders.Where(o => o.ExamCaseId == examCaseId && o.Status != "CANCELLED").ToList();
+            var req = active.Where(o => o.IsRequired).ToList();
+            var pending = req.Where(o => o.Status != "RESULTED")
+                .Select(o => new PendingRequiredDiagnosticDto(o.Id, o.DiagnosticServiceId, o.ServiceCode, o.ServiceNameSnapshot, o.Status))
+                .ToList();
+            var abnormal = active.Where(o => o.Status == "RESULTED" && o.AbnormalFlag != "NORMAL")
+                .Select(o => new AbnormalDiagnosticOrderDto(o.Id, o.DiagnosticServiceId, o.ServiceCode, o.Category, o.ServiceNameSnapshot, o.ResultNumeric, o.ResultText, o.UnitSnapshot, o.RefRangeSnapshot, o.AbnormalFlag))
+                .ToList();
+            return Task.FromResult(new DiagnosticCaseReadinessSummaryDto(examCaseId, active.Count, req.Count, req.Count - pending.Count, pending.Count, pending, abnormal));
+        }
+
         public Task CancelPendingOrdersByExamCaseAsync(Guid examCaseId, CancellationToken cancellationToken = default)
         {
             for (var i = 0; i < _orders.Count; i++)

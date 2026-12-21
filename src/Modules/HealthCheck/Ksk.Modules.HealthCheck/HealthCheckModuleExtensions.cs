@@ -17,6 +17,8 @@ using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.CancelExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.ExamCases.RegisterIndividualExamCase;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.CreatePatient;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.UpdatePatient;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
+using Ksk.Modules.HealthCheck.Application.Ksk.RuleEngine;
 using Ksk.Modules.HealthCheck.Application.Ksk.Vitals.UpsertVitalSigns;
 using Ksk.Modules.HealthCheck.Contracts;
 using Ksk.Modules.HealthCheck.Domain.Catalog.Repositories;
@@ -62,6 +64,11 @@ public static class HealthCheckModuleExtensions
         services.AddSingleton<IParameterDataTypeValidator, BooleanParameterDataTypeValidator>();
         services.AddSingleton<IParameterDataTypeValidator, EnumParameterDataTypeValidator>();
         services.AddSingleton<IParameterValueValidator, CompositeParameterValueValidator>();
+
+        services.AddScoped<ICaseReadinessEvaluator, CaseReadinessEvaluator>();
+        services.AddSingleton<IHealthClassificationStrategy, OnDemandSkipClassificationStrategy>();
+        services.AddSingleton<IHealthClassificationStrategy, RoutineWorstCaseClassificationStrategy>();
+        services.AddSingleton<IHealthClassificationRuleEngine, HealthClassificationRuleEngine>();
 
         services.AddScoped<IValidator<CreateTemplateCommand>, CreateTemplateCommandValidator>();
         services.AddScoped<IValidator<AddClinicalParameterCommand>, AddClinicalParameterCommandValidator>();

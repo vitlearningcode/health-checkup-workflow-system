@@ -1,4 +1,5 @@
 using Ksk.Modules.Diagnostics.Contracts;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Application.Ksk.Vitals.UpsertVitalSigns;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Entities;
@@ -138,7 +139,7 @@ public sealed class VitalSignsStationTests
     }
 
     private UpsertVitalSignsCommandHandler CreateHandler() =>
-        new(_repository, _diagGateway, _authorizer, _auditWriter, _currentUser, _clock);
+        new(_repository, new CaseReadinessEvaluator(_diagGateway, new EmptySpecialtyLookup()), _authorizer, _auditWriter, _currentUser, _clock);
 
     private static ExamCase CreateCase(string status) =>
         new()
@@ -198,7 +199,17 @@ public sealed class VitalSignsStationTests
         public Task<Result<IReadOnlyList<DiagnosticOrderSummaryDto>>> CreateInitialOrdersAsync(CreateInitialDiagnosticOrdersRequest request, CancellationToken cancellationToken = default) => Task.FromResult(Result.Success<IReadOnlyList<DiagnosticOrderSummaryDto>>([]));
         public Task<IReadOnlyList<DiagnosticOrderSummaryDto>> GetByExamCaseIdAsync(Guid examCaseId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<DiagnosticOrderSummaryDto>>([]);
         public Task<IReadOnlyDictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>> GetByExamCaseIdsAsync(IReadOnlyCollection<Guid> examCaseIds, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>>(new Dictionary<Guid, IReadOnlyList<DiagnosticOrderSummaryDto>>());
+        public Task<DiagnosticCaseReadinessSummaryDto> GetCaseReadinessSummaryAsync(Guid examCaseId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(new DiagnosticCaseReadinessSummaryDto(examCaseId, 0, 0, 0, 0, [], []));
         public Task CancelPendingOrdersByExamCaseAsync(Guid examCaseId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class EmptySpecialtyLookup : ISpecialtyLookup
+    {
+        public Task<SpecialtyLookupDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult<SpecialtyLookupDto?>(null);
+        public Task<IReadOnlyDictionary<Guid, SpecialtyLookupDto>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, SpecialtyLookupDto>>(new Dictionary<Guid, SpecialtyLookupDto>());
+        public Task<bool> IsLeafActiveAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(false);
     }
 
     private sealed class RecordingAuditLogWriter : IAuditLogWriter

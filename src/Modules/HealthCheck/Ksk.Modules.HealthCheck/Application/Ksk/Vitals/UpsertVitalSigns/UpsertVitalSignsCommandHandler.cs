@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Ksk.Modules.Diagnostics.Contracts;
 using Ksk.Modules.HealthCheck.Application.Ksk.Dtos;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Application.Ksk.Vitals.Dtos;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Entities;
@@ -14,7 +14,7 @@ namespace Ksk.Modules.HealthCheck.Application.Ksk.Vitals.UpsertVitalSigns;
 
 internal sealed class UpsertVitalSignsCommandHandler(
     IVitalSignsRepository vitalSignsRepository,
-    IDiagnosticOrderGateway diagnosticOrderGateway,
+    ICaseReadinessEvaluator readinessEvaluator,
     IPractitionerAuthorizer practitionerAuthorizer,
     IAuditLogWriter auditLogWriter,
     ICurrentUser currentUser,
@@ -124,11 +124,7 @@ internal sealed class UpsertVitalSignsCommandHandler(
         }
         else
         {
-            var diagnosticOrders = await diagnosticOrderGateway.GetByExamCaseIdAsync(examCase.Id, cancellationToken);
-            examCase.SyncClinicalReadiness(
-                hasVitalSign: true,
-                examCase.Stations,
-                diagnosticOrders.Select(o => (o.IsRequired, o.Status)).ToList());
+            await readinessEvaluator.EvaluateAndSyncStateAsync(examCase, cancellationToken);
         }
 
         await vitalSignsRepository.SaveChangesAsync(cancellationToken);

@@ -306,6 +306,11 @@ public sealed class PractitionerAuthorizerTests
             CancellationToken cancellationToken = default) =>
             Task.FromResult(_practitionersByUserId.GetValueOrDefault(userAccountId));
 
+        public Task<Practitioner?> GetPractitionerByIdAsync(
+            Guid practitionerId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(_practitionersByUserId.Values.FirstOrDefault(p => p.Id == practitionerId));
+
         public Task<Specialty?> GetSpecialtyByIdAsync(
             Guid specialtyId,
             CancellationToken cancellationToken = default) =>

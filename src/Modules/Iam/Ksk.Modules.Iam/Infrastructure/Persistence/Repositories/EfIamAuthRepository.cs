@@ -33,6 +33,15 @@ internal sealed class EfIamAuthRepository(IamDbContext dbContext) : IIamAuthRepo
             .FirstOrDefaultAsync(p => p.UserAccountId == userAccountId, cancellationToken);
     }
 
+    public async Task<Practitioner?> GetPractitionerByIdAsync(
+        Guid practitionerId,
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Practitioners
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == practitionerId, cancellationToken);
+    }
+
     public async Task<Specialty?> GetSpecialtyByIdAsync(
         Guid specialtyId,
         CancellationToken cancellationToken = default)

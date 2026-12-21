@@ -205,6 +205,11 @@ internal sealed class GlobalExceptionHandler(
             "uq_station_case_specialty" => "Chuyên khoa này đã được chỉ định cho hồ sơ khám hiện tại.",
             "uq_batch_row_no" => "Số thứ tự dòng trong lô import bị trùng lặp.",
             "batch_import_rows_created_exam_case_id_key" => "Hồ sơ khám này đã được liên kết với một dòng import khác.",
+            "vital_signs_exam_case_id_key" => "Hồ sơ khám này đã có bản ghi thể lực và sinh hiệu.",
+            "uq_obs_station_param" => "Tham số lâm sàng này đã được ghi nhận trong trạm khám hiện tại.",
+            "uq_conclusion_ver" => "Số phiên bản kết luận đã tồn tại cho hồ sơ này.",
+            "uq_conclusion_single_current" => "Hồ sơ khám đã có một phiên bản kết luận hiện hành.",
+            "conclusion_versions_supersedes_id_key" => "Phiên bản kết luận cũ đã được thay thế trước đó.",
             _ => "Dữ liệu bị trùng lặp với bản ghi đã tồn tại trong hệ thống."
         };
 
@@ -231,6 +236,15 @@ internal sealed class GlobalExceptionHandler(
             "ck_batch_status" or "ck_batch_counts" or "ck_batch_row_status" => "Trạng thái hoặc số liệu kiểm đếm của lô import Excel không hợp lệ.",
             "ck_pay_method" or "ck_pay_status" => "Phương thức hoặc trạng thái biên lai thu phí không hợp lệ.",
             "ck_vitals_bp_logic" => "Huyết áp tâm thu phải lớn hơn huyết áp tâm trương.",
+            "ck_vitals_has_metric" => "Phải nhập ít nhất một chỉ số thể lực hoặc sinh hiệu.",
+            "vital_signs_height_cm_check" or "vital_signs_weight_kg_check" or "vital_signs_pulse_rate_check" or
+                "vital_signs_systolic_bp_check" or "vital_signs_diastolic_bp_check" or
+                "vital_signs_respiratory_rate_check" or "vital_signs_temperature_c_check" or
+                "vital_signs_physical_classification_check" => "Giá trị thể lực hoặc sinh hiệu nằm ngoài biên sinh lý hợp lý.",
+            "ck_station_source" or "ck_station_status" or "ck_station_exempt" or "ck_station_completed" => "Trạng thái hoặc thông tin ký/miễn khám trạm chuyên khoa không hợp lệ.",
+            "ck_obs_flag" or "ck_obs_single_value" => "Dữ liệu chỉ số lâm sàng hoặc cờ bất thường không hợp lệ.",
+            "ck_diag_source" or "ck_diag_status" or "ck_diag_flag" or "ck_diag_resulted" => "Trạng thái, nguồn chỉ định hoặc kết quả cận lâm sàng không hợp lệ.",
+            "ck_case_amendment_dirty" or "ck_case_concluded_at" or "ck_case_valid_until" => "Trạng thái khóa hoặc đính chính hồ sơ khám không hợp lệ.",
             _ => "Dữ liệu không thỏa mãn ràng buộc nghiệp vụ của cơ sở dữ liệu."
         };
 
@@ -279,6 +293,64 @@ internal sealed class GlobalExceptionHandler(
         if (messageText.Contains("must reference a leaf specialty", StringComparison.OrdinalIgnoreCase))
         {
             return "Chỉ được phép gắn chuyên khoa lá (isLeaf = true), không được gắn nhóm chuyên khoa cha.";
+        }
+
+        if (messageText.Contains("vital_signs when exam_case", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không được phép ghi hoặc sửa sinh hiệu khi hồ sơ không ở trạng thái IN_PROGRESS, READY_FOR_CONCLUSION hoặc AMENDED.";
+        }
+
+        if (messageText.Contains("station_executions when exam_case", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không được phép thay đổi trạm khám khi hồ sơ đã khóa kết luận hoặc đã hủy.";
+        }
+
+        if (messageText.Contains("while exam_case", StringComparison.OrdinalIgnoreCase) &&
+            messageText.Contains("REGISTERED", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể bắt đầu khám trạm chuyên khoa khi hồ sơ đang ở trạng thái REGISTERED.";
+        }
+
+        if (messageText.Contains("Cannot delete station_executions", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể xóa trạm khám khi đã bắt đầu thực hiện.";
+        }
+
+        if (messageText.Contains("clinical_observations when exam_case", StringComparison.OrdinalIgnoreCase) ||
+            messageText.Contains("trg_locked_case", StringComparison.OrdinalIgnoreCase) ||
+            messageText.Contains("trg_clinical_obs", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể ghi nhận chỉ số lâm sàng khi hồ sơ đang ở trạng thái bị khóa hoặc chưa mở khám.";
+        }
+
+        if (messageText.Contains("clinical_observations on EXEMPTED station", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Không thể ghi nhận chỉ số lâm sàng trên trạm khám đã được miễn khám (EXEMPTED).";
+        }
+
+        if (messageText.Contains("does not belong to station specialty", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Tham số lâm sàng không thuộc chuyên khoa hoặc phiên bản biểu mẫu của trạm khám.";
+        }
+
+        if (messageText.Contains("restricted to gender", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Tham số lâm sàng không áp dụng cho giới tính của người khám.";
+        }
+
+        if (messageText.Contains("Observation value column does not match", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Giá trị nhập vào không khớp kiểu dữ liệu (NUMERIC/TEXT/BOOLEAN/ENUM) của tham số.";
+        }
+
+        if (messageText.Contains("out of valid bounds", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Giá trị số nằm ngoài ngưỡng hợp lệ [valid_min, valid_max] của tham số.";
+        }
+
+        if (messageText.Contains("ENUM value_code", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Mã lựa chọn ENUM không nằm trong danh sách cho phép của tham số.";
         }
 
         return $"Thao tác bị từ chối bởi quy tắc bảo vệ dữ liệu: {messageText}";

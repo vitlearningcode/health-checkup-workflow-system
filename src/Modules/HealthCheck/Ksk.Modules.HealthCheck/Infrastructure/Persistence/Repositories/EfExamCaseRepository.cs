@@ -71,6 +71,7 @@ internal sealed class EfExamCaseRepository(HealthCheckDbContext dbContext) : IEx
             .Include(ec => ec.Patient)
             .Include(ec => ec.TemplateVersion)
             .Include(ec => ec.ServicePackage)
+            .Include(ec => ec.VitalSign)
             .Include(ec => ec.Stations)
             .FirstOrDefaultAsync(ec => ec.Id == id, cancellationToken);
     }

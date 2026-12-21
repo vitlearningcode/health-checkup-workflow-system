@@ -19,6 +19,10 @@ public interface IIamAuthRepository
         Guid userAccountId,
         CancellationToken cancellationToken = default);
 
+    Task<Practitioner?> GetPractitionerByIdAsync(
+        Guid practitionerId,
+        CancellationToken cancellationToken = default);
+
     Task<Specialty?> GetSpecialtyByIdAsync(
         Guid specialtyId,
         CancellationToken cancellationToken = default);

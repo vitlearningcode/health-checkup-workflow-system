@@ -101,6 +101,80 @@ public sealed class PractitionerAuthorizer(
         return ToDto(practitioner);
     }
 
+    public async Task<Result<AuthorizedPractitionerDto>> AuthorizePractitionerByIdAsync(
+        Guid practitionerId,
+        CancellationToken cancellationToken = default)
+    {
+        var practitioner = await iamRepository.GetPractitionerByIdAsync(practitionerId, cancellationToken);
+        if (practitioner is null)
+        {
+            return Error.NotFound(
+                "Iam.PractitionerNotFound",
+                $"Không tìm thấy nhân sự y tế '{practitionerId}'.");
+        }
+
+        if (!practitioner.IsActive)
+        {
+            return Error.Forbidden(
+                "Iam.PractitionerInactive",
+                $"Hồ sơ nhân sự y tế ({practitioner.PractitionerCode}) đang bị tạm khóa.");
+        }
+
+        if (practitioner.LicenseExpiryDate.HasValue && practitioner.LicenseExpiryDate.Value < clock.Today)
+        {
+            return Error.Forbidden(
+                "Iam.LicenseExpired",
+                $"Giấy phép hành nghề ({practitioner.LicenseNumber}) đã hết hạn từ ngày {practitioner.LicenseExpiryDate.Value:dd/MM/yyyy}.");
+        }
+
+        return ToDto(practitioner);
+    }
+
+    public async Task<Result<IReadOnlySet<Guid>>> GetAuthorizedLeafSpecialtyIdsAsync(
+        Guid userAccountId,
+        CancellationToken cancellationToken = default)
+    {
+        var practitionerResult = await LoadAndValidateLicenseAsync(userAccountId, cancellationToken);
+        if (practitionerResult.IsFailure)
+        {
+            return practitionerResult.Error;
+        }
+
+        var today = clock.Today;
+        var activeAssignments = practitionerResult.Value.PractitionerSpecialties
+            .Where(ps =>
+                ps.IsActive &&
+                ps.Specialty.IsActive &&
+                ps.EffectiveFrom <= today &&
+                (ps.EffectiveTo is null || ps.EffectiveTo >= today))
+            .ToList();
+
+        var leafIds = activeAssignments
+            .Where(ps => ps.Specialty.IsLeaf)
+            .Select(ps => ps.SpecialtyId)
+            .ToHashSet();
+
+        var parentIds = activeAssignments
+            .Where(ps => !ps.Specialty.IsLeaf)
+            .Select(ps => ps.SpecialtyId)
+            .Distinct()
+            .ToArray();
+
+        if (parentIds.Length > 0)
+        {
+            var expandedChildren = await iamRepository.GetActiveLeafSpecialtiesByParentIdsAsync(
+                parentIds,
+                cancellationToken);
+
+            foreach (var child in expandedChildren)
+            {
+                leafIds.Add(child.Id);
+            }
+        }
+
+        return Result.Success<IReadOnlySet<Guid>>(leafIds);
+    }
+
     private async Task<Result<Practitioner>> LoadAndValidateLicenseAsync(
         Guid userAccountId,
         CancellationToken cancellationToken)

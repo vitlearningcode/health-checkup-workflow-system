@@ -41,6 +41,7 @@ public static class IamModuleExtensions
         services.AddScoped<IPractitionerRepository, EfPractitionerRepository>();
         services.AddScoped<ISpecialtyRepository, EfSpecialtyRepository>();
         services.AddScoped<ISpecialtyLookup, EfSpecialtyLookup>();
+        services.AddScoped<IPractitionerLookup, EfPractitionerLookup>();
 
         services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

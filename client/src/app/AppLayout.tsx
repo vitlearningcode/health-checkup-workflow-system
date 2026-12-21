@@ -174,6 +174,8 @@ export function AppLayout() {
   const packageMatch = useMatch('/catalog/service-packages/:id')
   const examCaseMatch = useMatch('/reception/cases/:id')
   const contractMatch = useMatch('/corporate-contracts/:id')
+  const clinicalStationMatch = useMatch('/clinical-stations/:caseId/stations/:stationId')
+  const internalMedicineMatch = useMatch('/clinical-stations/:caseId/internal-medicine')
 
   const templateDetailQuery = useTemplateDetailQuery(templateMatch?.params.id)
   const packageDetailQuery = useServicePackageDetailQuery(packageMatch?.params.id)
@@ -215,6 +217,22 @@ export function AppLayout() {
           label: cc ? cc.contractCode : 'Chi tiết hợp đồng',
           mono: Boolean(cc),
         },
+      ]
+    }
+
+    if (clinicalStationMatch) {
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Khám chuyên khoa', to: '/clinical-stations' },
+        { label: 'Khám trạm chuyên khoa' },
+      ]
+    }
+
+    if (internalMedicineMatch) {
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Khám chuyên khoa', to: '/clinical-stations' },
+        { label: 'Khám gom Nội khoa (a–h)' },
       ]
     }
 
@@ -282,6 +300,8 @@ export function AppLayout() {
     examCaseDetailQuery.data,
     contractMatch,
     contractDetailQuery.data,
+    clinicalStationMatch,
+    internalMedicineMatch,
     templateMatch,
     templateDetailQuery.data,
     packageMatch,

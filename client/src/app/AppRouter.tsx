@@ -94,6 +94,16 @@ const DiagnosticOrdersPage = lazy(() =>
     default: m.DiagnosticOrdersPage,
   })),
 )
+const ClinicalStationExamPage = lazy(() =>
+  import('../features/clinical/ClinicalStationExamPage').then((m) => ({
+    default: m.ClinicalStationExamPage,
+  })),
+)
+const InternalMedicineBatchPage = lazy(() =>
+  import('../features/clinical/InternalMedicineBatchPage').then((m) => ({
+    default: m.InternalMedicineBatchPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -131,6 +141,14 @@ export function AppRouter() {
 
             <Route element={<RoleGuard allowedRoles={CLINICAL_STATION_ALLOWED_ROLES} />}>
               <Route path="/clinical-stations" element={<ClinicalStationsPage />} />
+              <Route
+                path="/clinical-stations/:caseId/stations/:stationId"
+                element={<ClinicalStationExamPage />}
+              />
+              <Route
+                path="/clinical-stations/:caseId/internal-medicine"
+                element={<InternalMedicineBatchPage />}
+              />
             </Route>
 
             <Route element={<RoleGuard allowedRoles={DIAGNOSTIC_QUEUE_ALLOWED_ROLES} />}>

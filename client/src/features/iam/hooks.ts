@@ -139,10 +139,11 @@ export function useRemovePractitionerSpecialtyMutation(practitionerId: string) {
   })
 }
 
-export function useSpecialtiesQuery(params?: ListSpecialtiesParams) {
+export function useSpecialtiesQuery(params?: ListSpecialtiesParams, enabled = true) {
   return useQuery({
     queryKey: iamKeys.specialtiesList(params),
     queryFn: () => listSpecialtiesApi(params),
+    enabled,
   })
 }
 

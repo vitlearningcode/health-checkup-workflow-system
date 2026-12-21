@@ -74,3 +74,11 @@ Applies across **Phase 2, Phase 3, and Phase 4** frontend implementations. Alway
 - **Compact Binary Segmented Toggle (`[Không] [Có]`):** Used in `MedicalHistoryForm` (22 questions Mẫu số 03) with crisp `1px solid #E2E8F0` group framing, `rounded-md`, keyboard-navigable buttons, and inline detail input revealed strictly beneath rows marked `"Có"`.
 - **Medical Print Receipt (`@media print`):** When `PaymentReceiptModal` is open, `body.printing-receipt-modal` isolates `#ksk-printable-receipt` cleanly on a pure `#FFFFFF` page, hiding Sidebar, Topbar, and `.no-print` action buttons without modal scroll clipping.
 - **Standardized Billing Terminology:** Always use **"Xác nhận thanh toán đầu vào"** (short nav label: **"Thanh toán đầu vào"**) across every UI label, toast, breadcrumb, and receipt.
+
+---
+
+## 6. Phase 3B Operational Patterns (Vitals, Parallel Specialty Exam & Diagnostics Worklist)
+
+- **Live BMI & Clinical Threshold Feedback:** Vital signs (`heightCm`, `weightKg`, `systolicBp`, `diastolicBp`, `pulseRate`, `temperatureC`), dynamic clinical observations, and diagnostic results render numeric values in `IBM Plex Mono tabular-nums` and reserve semantic badges (`LOW`, `HIGH`, `ABNORMAL`, `CRITICAL`) strictly for out-of-range clinical alerts.
+- **Dynamic Clinical Parameter Form & Internal Medicine (`NOI` `a–h`) Batch View:** `DynamicParameterField` renders `NUMERIC`, `TEXT`, `BOOLEAN`, and `ENUM` controls directly from gender-filtered `clinical_parameter_defs`, strictly nulling unused value fields to satisfy Backend strategy validators. Doctors authorized for parent specialty `NOI` can switch seamlessly between single-station exam and the tabbed/accordion batch view (`batch-examine`).
+- **Structured `PANEL_JSON` Editor & Concurrency Conflict Banner:** Multi-metric diagnostic orders (`CLS_CBC`, `CLS_URINE`) default to a high-density structured table with optional bidirectional JSON inspection/editing. All Phase 3B write forms track `rowVersion` and display a flat `warning` banner with **"Tải lại dữ liệu mới nhất"** upon HTTP `409 Conflict`.

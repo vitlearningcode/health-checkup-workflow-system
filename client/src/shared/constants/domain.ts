@@ -433,3 +433,77 @@ export function getDiagnosticOrderStatusBadgeVariant(status: string): SemanticBa
       return 'draft'
   }
 }
+
+// ===== Phase 3B: Vitals, Parallel Specialty Exam & Diagnostics Worklist =====
+
+export const CLINICAL_ABNORMAL_FLAGS = [
+  'NORMAL',
+  'LOW',
+  'HIGH',
+  'ABNORMAL',
+  'CRITICAL',
+] as const
+export type ClinicalAbnormalFlag = (typeof CLINICAL_ABNORMAL_FLAGS)[number]
+
+export const CLINICAL_ABNORMAL_FLAG_LABELS: Record<ClinicalAbnormalFlag, string> = {
+  NORMAL: 'Bình thường',
+  LOW: 'Thấp (LOW)',
+  HIGH: 'Cao (HIGH)',
+  ABNORMAL: 'Bất thường',
+  CRITICAL: 'Nguy kịch',
+}
+
+export function getAbnormalFlagBadgeVariant(flag: string): SemanticBadgeVariant {
+  switch (flag) {
+    case 'LOW':
+      return 'draft'
+    case 'HIGH':
+    case 'ABNORMAL':
+    case 'CRITICAL':
+      return 'danger'
+    case 'NORMAL':
+    default:
+      return 'neutral'
+  }
+}
+
+export const HEALTH_CLASSIFICATIONS = [1, 2, 3, 4, 5] as const
+export type HealthClassification = (typeof HEALTH_CLASSIFICATIONS)[number]
+
+export const HEALTH_CLASSIFICATION_LABELS: Record<HealthClassification, string> = {
+  1: 'Loại I',
+  2: 'Loại II',
+  3: 'Loại III',
+  4: 'Loại IV',
+  5: 'Loại V',
+}
+
+export const VITALS_ALLOWED_ROLES: readonly KskRole[] = [
+  'NURSE',
+  'SPECIALTY_DOCTOR',
+  'CONCLUDING_DOCTOR',
+  'CLINICAL_DIRECTOR',
+  'ADMIN',
+]
+
+export const CLINICAL_STATION_ALLOWED_ROLES: readonly KskRole[] = [
+  'SPECIALTY_DOCTOR',
+  'CONCLUDING_DOCTOR',
+  'CLINICAL_DIRECTOR',
+  'ADMIN',
+]
+
+export const DIAGNOSTIC_QUEUE_ALLOWED_ROLES: readonly KskRole[] = [
+  'LAB_TECH',
+  'DIAGNOSTIC_DOCTOR',
+  'SPECIALTY_DOCTOR',
+  'CONCLUDING_DOCTOR',
+  'CLINICAL_DIRECTOR',
+  'ADMIN',
+]
+
+export const DIAGNOSTIC_RESULT_EDIT_ROLES: readonly KskRole[] = [
+  'LAB_TECH',
+  'DIAGNOSTIC_DOCTOR',
+  'ADMIN',
+]

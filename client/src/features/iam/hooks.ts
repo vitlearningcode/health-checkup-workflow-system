@@ -68,10 +68,11 @@ export function useUpdateUserStatusMutation() {
   })
 }
 
-export function usePractitionersQuery(params?: ListPractitionersParams) {
+export function usePractitionersQuery(params?: ListPractitionersParams, enabled = true) {
   return useQuery({
     queryKey: iamKeys.practitionersList(params),
     queryFn: () => listPractitionersApi(params),
+    enabled,
   })
 }
 
@@ -138,10 +139,11 @@ export function useRemovePractitionerSpecialtyMutation(practitionerId: string) {
   })
 }
 
-export function useSpecialtiesQuery(params?: ListSpecialtiesParams) {
+export function useSpecialtiesQuery(params?: ListSpecialtiesParams, enabled = true) {
   return useQuery({
     queryKey: iamKeys.specialtiesList(params),
     queryFn: () => listSpecialtiesApi(params),
+    enabled,
   })
 }
 

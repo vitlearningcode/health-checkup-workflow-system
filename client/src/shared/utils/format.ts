@@ -66,6 +66,39 @@ export function getTodayIsoDate(): string {
   return `${yyyy}-${mm}-${dd}`
 }
 
+export function calculateAgeYears(dob: string | null | undefined): number | null {
+  if (!dob) {
+    return null
+  }
+  const trimmed = dob.trim()
+  const match = dateOnlyPattern.exec(trimmed)
+  let birthYear: number
+  let birthMonth: number
+  let birthDay: number
+
+  if (match) {
+    birthYear = Number(match[1])
+    birthMonth = Number(match[2]) - 1
+    birthDay = Number(match[3])
+  } else {
+    const parsed = new Date(trimmed)
+    if (Number.isNaN(parsed.getTime())) {
+      return null
+    }
+    birthYear = parsed.getFullYear()
+    birthMonth = parsed.getMonth()
+    birthDay = parsed.getDate()
+  }
+
+  const today = new Date()
+  let age = today.getFullYear() - birthYear
+  const monthDiff = today.getMonth() - birthMonth
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDay)) {
+    age -= 1
+  }
+  return age >= 0 ? age : null
+}
+
 export type LicenseValidityStatus = 'valid' | 'expiring_soon' | 'expired' | 'permanent'
 
 export function getLicenseExpiryStatus(

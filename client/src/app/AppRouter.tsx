@@ -2,6 +2,11 @@ import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '../features/auth/LoginPage'
 import { PageLoader } from '../shared/components/ui'
+import {
+  CLINICAL_STATION_ALLOWED_ROLES,
+  DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
+  VITALS_ALLOWED_ROLES,
+} from '../shared/constants/domain'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
 import { RequireAuth, RoleGuard } from './RoleGuard'
@@ -74,6 +79,31 @@ const CorporateContractDetailPage = lazy(() =>
     default: m.CorporateContractDetailPage,
   })),
 )
+const VitalsPage = lazy(() =>
+  import('../features/vitals/VitalsPage').then((m) => ({
+    default: m.VitalsPage,
+  })),
+)
+const ClinicalStationsPage = lazy(() =>
+  import('../features/clinical/ClinicalStationsPage').then((m) => ({
+    default: m.ClinicalStationsPage,
+  })),
+)
+const DiagnosticOrdersPage = lazy(() =>
+  import('../features/diagnostics-worklist/DiagnosticOrdersPage').then((m) => ({
+    default: m.DiagnosticOrdersPage,
+  })),
+)
+const ClinicalStationExamPage = lazy(() =>
+  import('../features/clinical/ClinicalStationExamPage').then((m) => ({
+    default: m.ClinicalStationExamPage,
+  })),
+)
+const InternalMedicineBatchPage = lazy(() =>
+  import('../features/clinical/InternalMedicineBatchPage').then((m) => ({
+    default: m.InternalMedicineBatchPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -103,6 +133,26 @@ export function AppRouter() {
 
             <Route element={<RoleGuard allowedRoles={['CASHIER', 'ADMIN']} />}>
               <Route path="/billing" element={<BillingPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={VITALS_ALLOWED_ROLES} />}>
+              <Route path="/vitals" element={<VitalsPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={CLINICAL_STATION_ALLOWED_ROLES} />}>
+              <Route path="/clinical-stations" element={<ClinicalStationsPage />} />
+              <Route
+                path="/clinical-stations/:caseId/stations/:stationId"
+                element={<ClinicalStationExamPage />}
+              />
+              <Route
+                path="/clinical-stations/:caseId/internal-medicine"
+                element={<InternalMedicineBatchPage />}
+              />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={DIAGNOSTIC_QUEUE_ALLOWED_ROLES} />}>
+              <Route path="/diagnostics" element={<DiagnosticOrdersPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

@@ -15,7 +15,12 @@ import {
   TableHeader,
   TableRow,
 } from '../shared/components/ui'
-import { getRoleLabel } from '../shared/constants/domain'
+import {
+  CLINICAL_STATION_ALLOWED_ROLES,
+  DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
+  VITALS_ALLOWED_ROLES,
+  getRoleLabel,
+} from '../shared/constants/domain'
 import { formatDate, getLicenseExpiryStatus } from '../shared/utils/format'
 import { useAuth } from './useAuth'
 
@@ -30,6 +35,15 @@ export function HomePage() {
   const roleNames = roles.map((r) => getRoleLabel(r)).join(' · ')
   const canAccessReception = hasAnyRole(['RECEPTIONIST', 'ADMIN'])
   const canAccessBilling = hasAnyRole(['CASHIER', 'ADMIN'])
+  const canAccessVitals = hasAnyRole(VITALS_ALLOWED_ROLES)
+  const canAccessClinical = hasAnyRole(CLINICAL_STATION_ALLOWED_ROLES)
+  const canAccessDiagnostics = hasAnyRole(DIAGNOSTIC_QUEUE_ALLOWED_ROLES)
+  const canAccessAnyOperation =
+    canAccessReception ||
+    canAccessBilling ||
+    canAccessVitals ||
+    canAccessClinical ||
+    canAccessDiagnostics
 
   return (
     <div className="space-y-4">
@@ -236,8 +250,8 @@ export function HomePage() {
         )
       )}
 
-      {/* Phase 3A Operational Workstations */}
-      {(canAccessReception || canAccessBilling) && (
+      {/* Phase 3A & 3B Operational Workstations */}
+      {canAccessAnyOperation && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
@@ -280,6 +294,33 @@ export function HomePage() {
                 title="Khám đoàn & Quầy Check-in"
                 description="Hợp đồng doanh nghiệp, Import Excel (ClosedXML + SHA-256) và Check-in ngày khám."
                 mode="Lễ tân"
+              />
+            )}
+            {canAccessVitals && (
+              <QuickNavTile
+                to="/vitals"
+                code="KSK · VITALS"
+                title="Đo thể lực & Sinh hiệu"
+                description="Trạm điều dưỡng ghi nhận chiều cao, cân nặng, xem trước BMI, huyết áp, mạch và phân loại thể lực."
+                mode="Điều dưỡng"
+              />
+            )}
+            {canAccessClinical && (
+              <QuickNavTile
+                to="/clinical-stations"
+                code="KSK · CLINICAL"
+                title="Khám chuyên khoa song song"
+                description="Biểu mẫu động theo chuyên khoa lá, khám gom 8 mục Nội khoa (a–h), miễn khám và chỉ định bổ sung."
+                mode="Bác sĩ CK"
+              />
+            )}
+            {canAccessDiagnostics && (
+              <QuickNavTile
+                to="/diagnostics"
+                code="DIAGNOSTICS · WORKLIST"
+                title="Thực hiện & Trả kết quả CLS"
+                description="Hàng đợi phiếu CLS theo 4 nhóm, nhập NUMERIC/TEXT/ENUM/PANEL_JSON và cảnh báo bất thường."
+                mode="KTV / BS CLS"
               />
             )}
           </div>

@@ -1,4 +1,5 @@
 import {
+  Activity,
   Building2,
   ChevronRight,
   ClipboardPlus,
@@ -8,9 +9,11 @@ import {
   ListTree,
   LogOut,
   Menu,
+  Microscope,
   Package,
   ReceiptText,
   ShieldCheck,
+  Stethoscope,
   UserCheck,
   Users,
   X,
@@ -24,7 +27,13 @@ import {
 import { useCorporateContractDetailQuery } from '../features/corporate/hooks'
 import { useExamCaseDetailQuery } from '../features/reception/hooks'
 import { Badge } from '../shared/components/ui'
-import { getRoleLabel, type KskRole } from '../shared/constants/domain'
+import {
+  CLINICAL_STATION_ALLOWED_ROLES,
+  DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
+  VITALS_ALLOWED_ROLES,
+  getRoleLabel,
+  type KskRole,
+} from '../shared/constants/domain'
 import { cn } from '../shared/utils/cn'
 import { useAuth } from './useAuth'
 
@@ -79,6 +88,24 @@ const NAV_GROUPS: NavGroup[] = [
         label: 'Khám đoàn & Check-in',
         icon: <Building2 className="h-4 w-4" />,
         allowedRoles: ['RECEPTIONIST', 'ADMIN'],
+      },
+      {
+        to: '/vitals',
+        label: 'Đo sinh hiệu',
+        icon: <Activity className="h-4 w-4" />,
+        allowedRoles: VITALS_ALLOWED_ROLES,
+      },
+      {
+        to: '/clinical-stations',
+        label: 'Khám chuyên khoa',
+        icon: <Stethoscope className="h-4 w-4" />,
+        allowedRoles: CLINICAL_STATION_ALLOWED_ROLES,
+      },
+      {
+        to: '/diagnostics',
+        label: 'Cận lâm sàng',
+        icon: <Microscope className="h-4 w-4" />,
+        allowedRoles: DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
       },
     ],
   },
@@ -147,6 +174,8 @@ export function AppLayout() {
   const packageMatch = useMatch('/catalog/service-packages/:id')
   const examCaseMatch = useMatch('/reception/cases/:id')
   const contractMatch = useMatch('/corporate-contracts/:id')
+  const clinicalStationMatch = useMatch('/clinical-stations/:caseId/stations/:stationId')
+  const internalMedicineMatch = useMatch('/clinical-stations/:caseId/internal-medicine')
 
   const templateDetailQuery = useTemplateDetailQuery(templateMatch?.params.id)
   const packageDetailQuery = useServicePackageDetailQuery(packageMatch?.params.id)
@@ -191,6 +220,22 @@ export function AppLayout() {
       ]
     }
 
+    if (clinicalStationMatch) {
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Khám chuyên khoa', to: '/clinical-stations' },
+        { label: 'Khám trạm chuyên khoa' },
+      ]
+    }
+
+    if (internalMedicineMatch) {
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Khám chuyên khoa', to: '/clinical-stations' },
+        { label: 'Khám gom Nội khoa (a–h)' },
+      ]
+    }
+
     if (templateMatch) {
       const tpl = templateDetailQuery.data
       return [
@@ -228,6 +273,12 @@ export function AppLayout() {
         return [{ label: 'Vận hành KSK' }, { label: 'Thanh toán đầu vào' }]
       case '/corporate-contracts':
         return [{ label: 'Vận hành KSK' }, { label: 'Khám đoàn & Check-in' }]
+      case '/vitals':
+        return [{ label: 'Vận hành KSK' }, { label: 'Đo sinh hiệu' }]
+      case '/clinical-stations':
+        return [{ label: 'Vận hành KSK' }, { label: 'Khám chuyên khoa' }]
+      case '/diagnostics':
+        return [{ label: 'Vận hành KSK' }, { label: 'Cận lâm sàng' }]
       case '/catalog/specialties':
         return [{ label: 'Danh mục' }, { label: 'Chuyên khoa & Giá lẻ' }]
       case '/catalog/diagnostic-services':
@@ -249,6 +300,8 @@ export function AppLayout() {
     examCaseDetailQuery.data,
     contractMatch,
     contractDetailQuery.data,
+    clinicalStationMatch,
+    internalMedicineMatch,
     templateMatch,
     templateDetailQuery.data,
     packageMatch,

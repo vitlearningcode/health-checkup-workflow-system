@@ -46,6 +46,24 @@ export function parseProblemDetails(data: unknown): ProblemDetails | null {
   }
 }
 
+export function getHttpStatus(error: unknown): number | null {
+  if (axios.isAxiosError(error) && error.response) {
+    return error.response.status
+  }
+  return null
+}
+
+export function isConcurrencyConflictError(error: unknown): boolean {
+  if (!axios.isAxiosError(error) || error.response?.status !== 409) {
+    return false
+  }
+  const problem = parseProblemDetails(error.response.data)
+  if (!problem?.code) {
+    return true
+  }
+  return problem.code.includes('ConcurrencyConflict')
+}
+
 export function extractApiErrorMessage(
   error: unknown,
   fallbackMessage = 'Đã xảy ra lỗi khi xử lý yêu cầu. Vui lòng thử lại.',

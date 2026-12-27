@@ -411,7 +411,7 @@ function ClinicalStationExamInner({
       )}
 
       {detail.status === 'EXEMPTED' && (
-        <Alert variant="info" title="Trạm khám đã được đánh dấu Miễn khám (EXEMPTED)">
+        <Alert variant="info" title="Trạm khám đã được đánh dấu Miễn khám">
           Lý do miễn khám: <strong>{detail.exemptionReason ?? '—'}</strong>. Bấm{' '}
           <strong>Mở lại trạm</strong> nếu cần nhập kết quả khám thực tế.
         </Alert>
@@ -498,7 +498,7 @@ function ClinicalStationExamInner({
             <CardTitle>Kết luận &amp; Phân loại chuyên khoa</CardTitle>
             <CardDescription>
               {isOnDemand
-                ? 'Hồ sơ Khám theo yêu cầu (ON_DEMAND) không xếp phân loại tổng hợp Loại I–V.'
+                ? 'Hồ sơ Khám theo yêu cầu không xếp phân loại tổng hợp Loại I–V.'
                 : 'Bắt buộc nhập kết luận chuyên khoa và chọn phân loại sức khỏe Loại I–V khi hoàn tất.'}
             </CardDescription>
           </div>
@@ -525,9 +525,9 @@ function ClinicalStationExamInner({
           </div>
 
           {isOnDemand ? (
-            <Alert variant="info" title="Khám theo yêu cầu (ON_DEMAND)">
+            <Alert variant="info" title="Khám theo yêu cầu">
               Phân loại chuyên khoa Loại I–V được tự động khóa/ẩn theo quy định nghiệp vụ đối với
-              hồ sơ <span className="font-mono">ON_DEMAND</span>.
+              hồ sơ khám theo yêu cầu.
             </Alert>
           ) : (
             <div className="space-y-1.5">
@@ -566,7 +566,7 @@ function ClinicalStationExamInner({
                 htmlFor="station-amend-reason"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Lý do cập nhật (hồ sơ đang đính chính AMENDED)
+                Lý do cập nhật (hồ sơ đang đính chính)
               </label>
               <input
                 id="station-amend-reason"
@@ -588,7 +588,7 @@ function ClinicalStationExamInner({
                 leftIcon={<Save className="h-4 w-4" />}
                 onClick={() => handleSubmit('IN_PROGRESS')}
               >
-                Lưu nháp (IN_PROGRESS)
+                Lưu nháp
               </Button>
               <Button
                 variant="primary"
@@ -596,7 +596,7 @@ function ClinicalStationExamInner({
                 leftIcon={<CheckCircle2 className="h-4 w-4" />}
                 onClick={() => handleSubmit('COMPLETED')}
               >
-                Hoàn tất trạm (COMPLETED)
+                Hoàn tất trạm
               </Button>
             </div>
           )}

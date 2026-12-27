@@ -22,6 +22,7 @@ import {
 import {
   DIAGNOSTIC_CATEGORIES,
   DIAGNOSTIC_CATEGORY_LABELS,
+  DIAGNOSTIC_RESULT_DATA_TYPE_LABELS,
 } from '../../shared/constants/domain'
 import { cn } from '../../shared/utils/cn'
 import { formatCurrencyVnd } from '../../shared/utils/format'
@@ -155,7 +156,7 @@ export function DiagnosticServicesPage() {
         <div className="px-4 py-3">
           <p className="text-xs text-slate-500">Xét nghiệm định lượng</p>
           <p className="mt-1 text-[15px] font-semibold text-slate-900 tabular-nums">
-            {stats.numeric} NUMERIC
+            {stats.numeric} định lượng
           </p>
         </div>
         <div className="px-4 py-3">
@@ -263,11 +264,11 @@ export function DiagnosticServicesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">TT</TableHead>
+                  <TableHead className="w-10">TT</TableHead>
                   <TableHead>MÃ &amp; TÊN DỊCH VỤ CLS</TableHead>
-                  <TableHead className="w-44">NHÓM CLS</TableHead>
-                  <TableHead className="w-28">KIỂU KẾT QUẢ</TableHead>
-                  <TableHead>NGƯỠNG THAM CHIẾU BÌNH THƯỜNG</TableHead>
+                  <TableHead className="hidden w-40 2xl:table-cell">NHÓM CLS</TableHead>
+                  <TableHead className="hidden w-28 2xl:table-cell">KIỂU KẾT QUẢ</TableHead>
+                  <TableHead>NGƯỠNG THAM CHIẾU</TableHead>
                   <TableHead className="text-right">ĐƠN GIÁ LẺ</TableHead>
                   <TableHead>TRẠNG THÁI</TableHead>
                   {isAdmin && <TableHead className="text-right">THAO TÁC</TableHead>}
@@ -325,14 +326,17 @@ export function DiagnosticServicesPage() {
                           >
                             {svc.serviceName}
                           </p>
+                          <p className="text-[11px] text-slate-400 2xl:hidden">
+                            {DIAGNOSTIC_CATEGORY_LABELS[svc.category]}
+                          </p>
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-slate-700">
+                        <TableCell className="hidden whitespace-nowrap text-slate-700 2xl:table-cell">
                           {DIAGNOSTIC_CATEGORY_LABELS[svc.category]}
                         </TableCell>
-                        <TableCell className="font-mono text-[11.5px] text-slate-500">
-                          {svc.resultDataType}
+                        <TableCell className="hidden text-[11.5px] whitespace-nowrap text-slate-600 2xl:table-cell">
+                          {DIAGNOSTIC_RESULT_DATA_TYPE_LABELS[svc.resultDataType]}
                         </TableCell>
-                        <TableCell className="max-w-xs text-[12.5px] text-slate-600 tabular-nums">
+                        <TableCell className="max-w-[200px] text-[12.5px] text-slate-600 tabular-nums">
                           <span className="line-clamp-1" title={refSummary}>
                             {refSummary}
                           </span>

@@ -301,7 +301,7 @@ export function IndividualReceptionPage() {
       selectedExtraSpecialties.length + selectedExtraDiagnostics.length === 0
     ) {
       setSubmitError(
-        'Khám theo yêu cầu (ON_DEMAND) phải chọn ít nhất 1 chuyên khoa lá hoặc 1 dịch vụ CLS.',
+        'Khám theo yêu cầu phải chọn ít nhất 1 chuyên khoa hoặc 1 dịch vụ cận lâm sàng.',
       )
       return
     }
@@ -370,8 +370,8 @@ export function IndividualReceptionPage() {
             Tiếp nhận Cá nhân mới
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Hồ sơ mới sẽ ở trạng thái <span className="font-mono font-medium">REGISTERED</span>{' '}
-            (Chờ xác nhận thanh toán đầu vào) trước khi mở khóa vào các trạm khám.
+            Hồ sơ mới sẽ ở trạng thái <strong>Đã tiếp nhận</strong> (Chờ xác nhận thanh toán đầu
+            vào) trước khi mở khóa vào các trạm khám.
           </p>
         </div>
       </div>
@@ -608,7 +608,7 @@ export function IndividualReceptionPage() {
                   )}
                 >
                   <p className="text-[13.5px] font-semibold text-slate-900">
-                    Khám theo yêu cầu (ON_DEMAND)
+                    Khám theo yêu cầu
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Không gắn gói, tự chọn lẻ chuyên khoa lá và dịch vụ CLS
@@ -869,7 +869,7 @@ export function IndividualReceptionPage() {
                     <dt className="text-slate-500">Hình thức</dt>
                     <dd className="text-xs font-medium text-slate-800">
                       {intakeMode === 'ON_DEMAND'
-                        ? 'Khám theo yêu cầu (ON_DEMAND)'
+                        ? 'Khám theo yêu cầu'
                         : EXAM_PURPOSE_LABELS[packagedPurpose]}
                     </dd>
                   </div>

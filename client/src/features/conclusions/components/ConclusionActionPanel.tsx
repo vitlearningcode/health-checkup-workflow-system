@@ -428,7 +428,7 @@ export function ConclusionActionPanel({
                 label="Bác sĩ ký kết luận"
                 required
                 options={[
-                  { value: '', label: '— Chọn bác sĩ có thẩm quyền ký KSK —' },
+                  { value: '', label: '— Chọn bác sĩ kết luận —' },
                   ...eligiblePractitioners.map((p) => ({
                     value: p.id,
                     label: `${p.fullName} — ${p.licenseNumber}`,

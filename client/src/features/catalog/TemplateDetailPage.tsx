@@ -32,6 +32,7 @@ import {
   type BadgeVariant,
 } from '../../shared/components/ui'
 import {
+  CLINICAL_PARAMETER_DATA_TYPE_LABELS,
   TEMPLATE_STATUS_LABELS,
   type ApplicableGender,
   type TemplateStatus,
@@ -270,7 +271,7 @@ export function TemplateDetailPage() {
     try {
       const cloned = await cloneMutation.mutateAsync(template.id)
       toast.success(
-        `Đã nhân bản sang phiên bản v${cloned.versionNo} (DRAFT) để bạn chỉnh sửa tham số.`,
+        `Đã nhân bản sang phiên bản v${cloned.versionNo} (Bản nháp) để bạn chỉnh sửa tham số.`,
       )
       setIsCloneConfirmOpen(false)
       navigate(`/catalog/templates/${cloned.id}`)
@@ -286,7 +287,7 @@ export function TemplateDetailPage() {
     try {
       const activated = await activateMutation.mutateAsync(template.id)
       toast.success(
-        `Đã kích hoạt ${activated.formCode} v${activated.versionNo} sang trạng thái ACTIVE.`,
+        `Đã kích hoạt ${activated.formCode} v${activated.versionNo} sang trạng thái Đang áp dụng.`,
       )
       setIsActivateConfirmOpen(false)
     } catch (err: unknown) {
@@ -371,7 +372,7 @@ export function TemplateDetailPage() {
               leftIcon={<Copy className="h-3.5 w-3.5" />}
               onClick={() => setIsCloneConfirmOpen(true)}
             >
-              Nhân bản sang v{nextCloneVersionNo} (DRAFT)
+              Nhân bản sang v{nextCloneVersionNo} (Bản nháp)
             </Button>
 
             {isDraft && (
@@ -393,7 +394,7 @@ export function TemplateDetailPage() {
                   leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
                   onClick={() => setIsActivateConfirmOpen(true)}
                 >
-                  Kích hoạt (ACTIVE)
+                  Kích hoạt biểu mẫu
                 </Button>
               </>
             )}
@@ -408,14 +409,14 @@ export function TemplateDetailPage() {
           <span>
             {template.status === 'ACTIVE'
               ? 'Phiên bản đang hiệu lực — cấu trúc tham số được khóa bất biến để bảo toàn hồ sơ pháp lý.'
-              : 'Phiên bản đã ngừng áp dụng (RETIRED) — cấu trúc tham số được khóa bất biến để lưu trữ hồ sơ pháp lý.'}
+              : 'Phiên bản đã ngừng áp dụng — cấu trúc tham số được khóa bất biến để lưu trữ hồ sơ pháp lý.'}
           </span>
         </div>
       ) : (
         <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50/60 px-3.5 py-2 text-[13px] text-amber-900">
           <Edit3 className="h-3.5 w-3.5 shrink-0 text-amber-700" />
           <span>
-            Phiên bản nháp (DRAFT) — cho phép thêm, sửa, xóa chỉ tiêu lâm sàng trước khi kích hoạt pháp lý.
+            Phiên bản nháp — cho phép thêm, sửa, xóa chỉ tiêu lâm sàng trước khi kích hoạt pháp lý.
           </span>
         </div>
       )}
@@ -551,8 +552,8 @@ export function TemplateDetailPage() {
                           {param.paramName}
                         </p>
                       </TableCell>
-                      <TableCell className="font-mono text-[11.5px] text-slate-500">
-                        {param.dataType}
+                      <TableCell className="text-[11.5px] whitespace-nowrap text-slate-600">
+                        {CLINICAL_PARAMETER_DATA_TYPE_LABELS[param.dataType]}
                       </TableCell>
                       <TableCell className="max-w-md text-[12.5px] text-slate-600 tabular-nums">
                         <span className="line-clamp-1" title={constraint.fullTitle}>
@@ -641,15 +642,15 @@ export function TemplateDetailPage() {
             onClose={() => setDeletingParam(null)}
             onConfirm={handleConfirmDeleteParam}
             isLoading={deleteParamMutation.isPending}
-            title="Xóa chỉ tiêu khỏi bản nháp DRAFT"
+            title="Xóa chỉ tiêu khỏi bản nháp"
             confirmText="Xóa chỉ tiêu"
             confirmVariant="danger"
             message={
               deletingParam ? (
                 <span>
                   Xóa chỉ tiêu <strong>{deletingParam.paramName}</strong> (
-                  <span className="font-mono">{deletingParam.paramCode}</span>) khỏi biểu mẫu
-                  DRAFT hiện tại?
+                  <span className="font-mono">{deletingParam.paramCode}</span>) khỏi bản nháp hiện
+                  tại?
                 </span>
               ) : null
             }
@@ -665,12 +666,13 @@ export function TemplateDetailPage() {
             onConfirm={handleConfirmClone}
             isLoading={cloneMutation.isPending}
             title="Nhân bản biểu mẫu sang phiên bản mới"
-            confirmText={`Nhân bản sang v${nextCloneVersionNo} (DRAFT)`}
+            confirmText={`Nhân bản sang v${nextCloneVersionNo} (Bản nháp)`}
             message={
               <span>
                 Sao chép biểu mẫu <strong className="font-mono">{template.formCode}</strong> (v
-                {template.versionNo}) sang phiên bản <strong>v{nextCloneVersionNo} (DRAFT)</strong>{' '}
-                kèm toàn bộ {allParams.length} chỉ tiêu hiện có?
+                {template.versionNo}) sang phiên bản{' '}
+                <strong>v{nextCloneVersionNo} (Bản nháp)</strong> kèm toàn bộ {allParams.length}{' '}
+                chỉ tiêu hiện có?
               </span>
             }
           />
@@ -687,12 +689,12 @@ export function TemplateDetailPage() {
                 <p>
                   Kích hoạt biểu mẫu <strong className="font-mono">{template.formCode}</strong>{' '}
                   phiên bản <strong>v{template.versionNo}</strong> sang trạng thái{' '}
-                  <strong>ACTIVE</strong>?
+                  <strong>Đang áp dụng</strong>?
                 </p>
                 <p className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
-                  Bản <strong>ACTIVE</strong> hiện tại sẽ tự động chuyển sang{' '}
-                  <strong>RETIRED</strong>, cấu trúc tham số của bản mới sẽ khóa bất biến và
-                  ghi nhận vào <strong>Audit Log</strong>.
+                  Phiên bản <strong>Đang áp dụng</strong> hiện tại sẽ tự động chuyển sang{' '}
+                  <strong>Ngừng áp dụng</strong>, cấu trúc tham số của bản mới sẽ khóa bất biến và
+                  ghi nhận vào <strong>nhật ký kiểm toán</strong>.
                 </p>
               </div>
             }

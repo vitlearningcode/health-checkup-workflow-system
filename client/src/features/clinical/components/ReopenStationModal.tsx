@@ -75,7 +75,7 @@ export function ReopenStationModal({
       onClose={handleClose}
       size="md"
       title={`Mở lại trạm khám — ${station.specialtyName}`}
-      description={`Hồ sơ ${station.caseCode} · Chuyển trạm từ ${station.status} → IN_PROGRESS`}
+      description={`Hồ sơ ${station.caseCode} · Đưa trạm khám về trạng thái Đang khám`}
       preventClose={reopenMutation.isPending}
       footer={
         <>
@@ -129,9 +129,9 @@ export function ReopenStationModal({
         )}
 
         <Alert variant="warning" title="Lưu ý về trạng thái hồ sơ">
-          Mở lại trạm sẽ đưa trạm về trạng thái <span className="font-mono">IN_PROGRESS</span>.
-          Nếu hồ sơ đang ở trạng thái <span className="font-mono">READY_FOR_CONCLUSION</span>, hệ
-          thống sẽ <strong>tự động kéo lùi hồ sơ về IN_PROGRESS</strong> để bác sĩ cập nhật lại.
+          Mở lại trạm sẽ đưa trạm về trạng thái <strong>Đang khám</strong>. Nếu hồ sơ đang ở
+          trạng thái <strong>Chờ kết luận</strong>, hệ thống sẽ{' '}
+          <strong>tự động đưa hồ sơ về Đang khám</strong> để bác sĩ cập nhật lại.
         </Alert>
 
         <div className="space-y-1">

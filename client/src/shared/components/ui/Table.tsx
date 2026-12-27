@@ -67,7 +67,7 @@ export function TableHead({
 }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
-      className={cn('px-3 py-2 font-semibold whitespace-nowrap text-slate-500', className)}
+      className={cn('px-2.5 py-2 font-semibold whitespace-nowrap text-slate-500 2xl:px-3', className)}
       {...props}
     >
       {children}
@@ -82,7 +82,7 @@ export function TableCell({
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={cn('px-3 py-2 align-middle text-[13px] leading-snug text-slate-700', className)}
+      className={cn('px-2.5 py-2 align-middle text-[13px] leading-snug text-slate-700 2xl:px-3', className)}
       {...props}
     >
       {children}

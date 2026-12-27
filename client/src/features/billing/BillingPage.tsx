@@ -100,8 +100,8 @@ export function BillingPage() {
             Xác nhận thanh toán đầu vào
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Xác nhận thu phí một lần cho hồ sơ cá nhân để mở khóa khám{' '}
-            <span className="font-mono">REGISTERED → IN_PROGRESS</span> và in phiếu thu.
+            Xác nhận thu phí một lần cho hồ sơ cá nhân để mở khóa tiếp đón vào các trạm khám và in
+            phiếu thu.
           </p>
         </div>
       </div>
@@ -225,7 +225,7 @@ export function BillingPage() {
                         </TableCell>
                         <TableCell className="max-w-[260px]">
                           <p className="truncate font-medium text-slate-800">
-                            {item.servicePackageName ?? 'Khám theo yêu cầu (ON_DEMAND)'}
+                            {item.servicePackageName ?? 'Khám theo yêu cầu'}
                           </p>
                           <p className="truncate text-[11.5px] text-slate-500">
                             {EXAM_PURPOSE_LABELS[item.purposeType]}
@@ -255,8 +255,8 @@ export function BillingPage() {
                 <span className="tabular-nums">
                   Hiển thị {pendingCases.length} hồ sơ chờ xác nhận thanh toán đầu vào
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
-                  /api/v1/billing/pending-cases
+                <span className="text-[11px] text-slate-400">
+                  Mới nhất ở trên
                 </span>
               </CardFooter>
             </Card>
@@ -371,8 +371,8 @@ export function BillingPage() {
               </Table>
               <CardFooter>
                 <span className="tabular-nums">Hiển thị {payments.length} biên lai</span>
-                <span className="font-mono text-[11px] text-slate-400">
-                  /api/v1/billing/payments
+                <span className="text-[11px] text-slate-400">
+                  Mới nhất ở trên
                 </span>
               </CardFooter>
             </Card>

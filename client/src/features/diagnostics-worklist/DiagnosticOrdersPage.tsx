@@ -22,6 +22,7 @@ import {
   DIAGNOSTIC_CATEGORIES,
   DIAGNOSTIC_CATEGORY_LABELS,
   DIAGNOSTIC_ORDER_STATUS_LABELS,
+  DIAGNOSTIC_RESULT_DATA_TYPE_LABELS,
   EXAM_CASE_STATUS_LABELS,
   PATIENT_GENDER_LABELS,
   STATION_ORDER_SOURCE_LABELS,
@@ -83,8 +84,8 @@ export function DiagnosticOrdersPage() {
             Thực hiện &amp; Trả kết quả Cận lâm sàng
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Hỗ trợ trọn vẹn 4 kiểu kết quả (NUMERIC, TEXT, ENUM, PANEL_JSON), tự đánh cờ bất thường
-            theo ngưỡng tham chiếu Nam/Nữ.
+            Hỗ trợ đầy đủ 4 kiểu kết quả (Số, Văn bản, Danh mục, Bảng đa thông số), tự động cảnh
+            báo bất thường theo ngưỡng tham chiếu Nam/Nữ.
           </p>
         </div>
 
@@ -111,19 +112,19 @@ export function DiagnosticOrdersPage() {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Chờ thực hiện (ORDERED)</p>
+          <p className="text-xs text-slate-500">Chờ thực hiện</p>
           <p className="mt-1 font-mono text-lg font-semibold text-amber-700 tabular-nums">
             {stats.ordered}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Đã có kết quả (RESULTED)</p>
+          <p className="text-xs text-slate-500">Đã có kết quả</p>
           <p className="mt-1 font-mono text-lg font-semibold text-emerald-700 tabular-nums">
             {stats.resulted}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Kết quả bất thường (ABNORMAL)</p>
+          <p className="text-xs text-slate-500">Kết quả bất thường</p>
           <p className="mt-1 font-mono text-lg font-semibold text-red-700 tabular-nums">
             {stats.abnormal}
           </p>
@@ -168,9 +169,9 @@ export function DiagnosticOrdersPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               options={[
                 { value: '', label: 'Tất cả trạng thái phiếu' },
-                { value: 'ORDERED', label: 'Chờ thực hiện (ORDERED)' },
-                { value: 'RESULTED', label: 'Đã có kết quả (RESULTED)' },
-                { value: 'CANCELLED', label: 'Đã hủy (CANCELLED)' },
+                { value: 'ORDERED', label: 'Chờ thực hiện' },
+                { value: 'RESULTED', label: 'Đã có kết quả' },
+                { value: 'CANCELLED', label: 'Đã hủy' },
               ]}
             />
           </div>
@@ -205,7 +206,7 @@ export function DiagnosticOrdersPage() {
                   <TableHead>Mã hồ sơ</TableHead>
                   <TableHead>Người khám</TableHead>
                   <TableHead>Dịch vụ CLS</TableHead>
-                  <TableHead>Nguồn chỉ định</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">Nguồn chỉ định</TableHead>
                   <TableHead>Kết quả &amp; Tham chiếu</TableHead>
                   <TableHead>Cờ &amp; Trạng thái</TableHead>
                   <TableHead className="text-right">Thao tác</TableHead>
@@ -226,7 +227,7 @@ export function DiagnosticOrdersPage() {
                     const displayValue =
                       item.resultNumeric !== null && item.resultNumeric !== undefined
                         ? `${item.resultNumeric}${item.unitSnapshot ? ` ${item.unitSnapshot}` : ''}`
-                        : item.resultText ?? (item.status === 'RESULTED' ? 'Đã có bảng JSON' : '—')
+                        : item.resultText ?? (item.status === 'RESULTED' ? 'Đã có bảng thông số' : '—')
 
                     return (
                       <TableRow key={item.orderId}>
@@ -253,16 +254,23 @@ export function DiagnosticOrdersPage() {
                         <TableCell>
                           <p className="font-mono text-[11.5px] font-medium text-slate-900">
                             {item.serviceCode}{' '}
-                            <span className="text-slate-400">· {item.resultDataType}</span>
+                            <span className="text-slate-400">
+                              · {DIAGNOSTIC_RESULT_DATA_TYPE_LABELS[item.resultDataType] ?? 'Khác'}
+                            </span>
+                            {item.orderSource === 'DOCTOR_SUPPLEMENTAL' && (
+                              <span className="ml-1 font-sans text-[11px] font-medium text-[#0F766E] 2xl:hidden">
+                                · Bổ sung
+                              </span>
+                            )}
                           </p>
-                          <p className="max-w-[230px] truncate text-[13px] text-slate-700">
+                          <p className="max-w-[155px] truncate text-[13px] text-slate-700">
                             {item.serviceNameSnapshot}
                           </p>
                         </TableCell>
-                        <TableCell className="text-xs text-slate-600">
+                        <TableCell className="hidden text-xs text-slate-600 2xl:table-cell">
                           {item.orderSource === 'DOCTOR_SUPPLEMENTAL' ? (
-                            <span className="inline-block rounded-sm border border-[#E2E8F0] bg-[#FAFBFC] px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
-                              DOCTOR_SUPPLEMENTAL
+                            <span className="inline-block rounded-sm border border-[#E2E8F0] bg-[#FAFBFC] px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                              Chỉ định bổ sung
                             </span>
                           ) : (
                             <span>{STATION_ORDER_SOURCE_LABELS[item.orderSource]}</span>
@@ -271,7 +279,7 @@ export function DiagnosticOrdersPage() {
                         <TableCell>
                           <p
                             className={cn(
-                              'max-w-[220px] truncate font-mono text-[12px] tabular-nums',
+                              'max-w-[180px] truncate font-mono text-[12px] tabular-nums',
                               isAbnormal
                                 ? 'font-semibold text-red-700'
                                 : 'font-medium text-slate-800',
@@ -279,7 +287,7 @@ export function DiagnosticOrdersPage() {
                           >
                             {displayValue}
                           </p>
-                          <p className="max-w-[220px] truncate font-mono text-[11px] text-slate-400 tabular-nums">
+                          <p className="max-w-[180px] truncate font-mono text-[11px] text-slate-400 tabular-nums">
                             TC: {item.refRangeSnapshot ?? '—'}
                           </p>
                         </TableCell>
@@ -300,12 +308,13 @@ export function DiagnosticOrdersPage() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
                             <Button
                               variant={item.status === 'ORDERED' ? 'primary' : 'outline'}
                               size="xs"
-                              leftIcon={<FlaskConical className="h-3 w-3" />}
+                              className="whitespace-nowrap"
+                              leftIcon={<FlaskConical className="h-3 w-3 shrink-0" />}
                               onClick={() => setSelectedOrderId(item.orderId)}
                             >
                               {item.status === 'ORDERED' ? 'Nhập kết quả' : 'Xem kết quả'}
@@ -334,8 +343,8 @@ export function DiagnosticOrdersPage() {
                 Hiển thị <strong className="text-slate-700">{rows.length}</strong> / {stats.total}{' '}
                 phiếu CLS
               </span>
-              <span className="font-mono text-[11px] text-slate-400">
-                GET /api/v1/diagnostic-orders/queue
+              <span className="text-[11px] text-slate-400">
+                Theo thứ tự chỉ định
               </span>
             </div>
           </>

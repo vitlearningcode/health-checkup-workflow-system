@@ -176,7 +176,7 @@ export function CorporateContractsPage() {
                 <TableHead>Mã HĐ / MST</TableHead>
                 <TableHead>Doanh nghiệp &amp; Liên hệ</TableHead>
                 <TableHead>Gói Nam / Nữ mặc định</TableHead>
-                <TableHead>Hiệu lực</TableHead>
+                <TableHead className="hidden 2xl:table-cell">Hiệu lực</TableHead>
                 <TableHead className="text-right">Tiến độ nhân sự</TableHead>
                 <TableHead>Trạng thái</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
@@ -240,7 +240,7 @@ export function CorporateContractsPage() {
                           </span>
                         </p>
                       </TableCell>
-                      <TableCell className="font-mono text-[11.5px] whitespace-nowrap text-slate-600 tabular-nums">
+                      <TableCell className="hidden font-mono text-[11.5px] whitespace-nowrap text-slate-600 tabular-nums 2xl:table-cell">
                         {formatDate(contract.startDate)} → {formatDate(contract.endDate)}
                       </TableCell>
                       <TableCell className="text-right whitespace-nowrap">
@@ -289,8 +289,8 @@ export function CorporateContractsPage() {
           </Table>
           <CardFooter>
             <span className="tabular-nums">Hiển thị {contracts.length} hợp đồng khám đoàn</span>
-            <span className="font-mono text-[11px] text-slate-400">
-              /api/v1/corporate-contracts
+            <span className="text-[11px] text-slate-400">
+              Theo ngày tạo mới nhất
             </span>
           </CardFooter>
         </Card>

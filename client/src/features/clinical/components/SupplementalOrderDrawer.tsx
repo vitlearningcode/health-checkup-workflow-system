@@ -152,7 +152,7 @@ export function SupplementalOrderDrawer({
       size="lg"
       onClose={handleClose}
       title="Chỉ định bổ sung ngoài gói"
-      description={`Hồ sơ ${caseCode} · Nguồn chỉ định: DOCTOR_SUPPLEMENTAL`}
+      description={`Hồ sơ ${caseCode} · Chỉ định bổ sung bởi bác sĩ`}
       preventClose={isSubmitting}
       footer={
         <>
@@ -173,9 +173,9 @@ export function SupplementalOrderDrawer({
     >
       <div className="space-y-4">
         <Alert variant="info">
-          Chỉ định được ghi nhận chi phí phát sinh (<span className="font-mono">DOCTOR_SUPPLEMENTAL</span>
-          ), <strong>không chặn luồng khám</strong>. Đơn giá lẻ tại thời điểm chỉ định sẽ được chụp
-          cứng (<span className="font-mono">priceSnapshot</span>).
+          Chỉ định được ghi nhận chi phí phát sinh (<strong>Chỉ định bổ sung</strong>),{' '}
+          <strong>không chặn luồng khám</strong>. Đơn giá lẻ tại thời điểm chỉ định sẽ được lưu cố
+          định theo hồ sơ.
         </Alert>
 
         {submitError && (
@@ -344,8 +344,8 @@ export function SupplementalOrderDrawer({
               <p className="font-semibold text-slate-900">
                 {selectedSpecialty?.name ?? selectedDiagnostic?.serviceName}
               </p>
-              <p className="font-mono text-[11px] text-slate-600">
-                priceSnapshot · DOCTOR_SUPPLEMENTAL
+              <p className="text-[11px] text-slate-600">
+                Chỉ định bổ sung · lưu đơn giá cố định
               </p>
             </div>
             <span className="shrink-0 font-mono text-sm font-bold text-[#0F766E] tabular-nums">

@@ -139,19 +139,19 @@ export function ClinicalStationsPage() {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Chờ khám (PENDING)</p>
+          <p className="text-xs text-slate-500">Chờ khám</p>
           <p className="mt-1 font-mono text-lg font-semibold text-amber-700 tabular-nums">
             {summaryStats.pending}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Đang khám (IN_PROGRESS)</p>
+          <p className="text-xs text-slate-500">Đang khám</p>
           <p className="mt-1 font-mono text-lg font-semibold text-[#0F766E] tabular-nums">
             {summaryStats.inProgress}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Đã xong / Miễn (COMPLETED · EXEMPTED)</p>
+          <p className="text-xs text-slate-500">Đã xong / Miễn khám</p>
           <p className="mt-1 font-mono text-lg font-semibold text-emerald-700 tabular-nums">
             {summaryStats.done}
           </p>
@@ -180,7 +180,7 @@ export function ClinicalStationsPage() {
               { value: '', label: 'Tất cả trạng thái trạm' },
               ...STATION_STATUSES.map((st) => ({
                 value: st,
-                label: `${STATION_STATUS_LABELS[st]} (${st})`,
+                label: STATION_STATUS_LABELS[st],
               })),
             ]}
           />
@@ -350,8 +350,8 @@ export function ClinicalStationsPage() {
                 Hiển thị <strong className="text-slate-700">{rows.length}</strong> /{' '}
                 {summaryStats.total} trạm khám
               </span>
-              <span className="font-mono text-[11px] text-slate-400">
-                GET /api/v1/clinical-stations/queue
+              <span className="text-[11px] text-slate-400">
+                Tự động lọc theo chuyên khoa phân công
               </span>
             </div>
           </>

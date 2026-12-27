@@ -132,8 +132,8 @@ export function ExemptStationModal({
 
         {hasSavedObs && (
           <Alert variant="warning" title="Sẽ xóa dữ liệu nháp hiện có">
-            Trạm khám đang có các chỉ số nháp đã lưu. Khi đánh dấu <strong>EXEMPTED</strong>, hệ
-            thống sẽ xóa các chỉ số nháp này để đảm bảo ràng buộc toàn vẹn CSDL.
+            Trạm khám đang có các chỉ số nháp đã lưu. Khi đánh dấu <strong>Miễn khám</strong>, hệ
+            thống sẽ xóa các chỉ số nháp này để đảm bảo toàn vẹn dữ liệu.
           </Alert>
         )}
 

@@ -290,9 +290,8 @@ function ConfirmIntakePaymentDrawerInner({
           />
 
           <Alert variant="info">
-            Khi xác nhận, hệ thống sinh biên lai <strong>CONFIRMED</strong> và mở khóa hồ sơ từ{' '}
-            <span className="font-mono">REGISTERED</span> →{' '}
-            <span className="font-mono">IN_PROGRESS</span> để các trạm bắt đầu khám.
+            Khi xác nhận, hệ thống sinh biên lai <strong>đã xác nhận</strong> và mở khóa hồ sơ sang
+            trạng thái <strong>Đang khám</strong> để các trạm bắt đầu thực hiện.
           </Alert>
         </form>
       </div>

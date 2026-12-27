@@ -108,7 +108,7 @@ export function UsersPage() {
             Quản lý Tài khoản Người dùng
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Phân quyền Lớp 1 (9 vai trò RBAC) và kiểm soát trạng thái kích hoạt tài khoản nội bộ.
+            Phân quyền 9 vai trò nghiệp vụ và kiểm soát trạng thái kích hoạt tài khoản nội bộ.
           </p>
         </div>
         <Button
@@ -148,8 +148,8 @@ export function UsersPage() {
           <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
             Danh sách tài khoản hệ thống
           </h2>
-          <span className="font-mono text-[11.5px] text-slate-400">
-            RBAC · ARGON2ID
+          <span className="text-[11.5px] text-slate-400">
+            Quản trị truy cập
           </span>
         </div>
 
@@ -224,7 +224,7 @@ export function UsersPage() {
                 <TableRow>
                   <TableHead className="w-12">TT</TableHead>
                   <TableHead>TÀI KHOẢN &amp; HỌ TÊN</TableHead>
-                  <TableHead>VAI TRÒ RBAC</TableHead>
+                  <TableHead>VAI TRÒ NGHIỆP VỤ</TableHead>
                   <TableHead className="w-32">MÃ NHÂN SỰ</TableHead>
                   <TableHead className="w-40">NGÀY TẠO</TableHead>
                   <TableHead>TRẠNG THÁI</TableHead>
@@ -242,7 +242,6 @@ export function UsersPage() {
                   displayedUsers.map((account, idx) => {
                     const isSelf = account.id === currentUser?.id
                     const roleText = account.roles.map((r) => getRoleLabel(r)).join(' · ')
-                    const roleCodes = account.roles.join(' · ')
 
                     return (
                       <TableRow key={account.id}>
@@ -268,9 +267,6 @@ export function UsersPage() {
                         <TableCell className="max-w-xs">
                           <p className="line-clamp-1 text-[13px] text-slate-800" title={roleText}>
                             {roleText}
-                          </p>
-                          <p className="line-clamp-1 font-mono text-[11px] text-slate-400">
-                            {roleCodes}
                           </p>
                         </TableCell>
                         <TableCell className="font-mono text-xs text-slate-700">
@@ -326,7 +322,7 @@ export function UsersPage() {
             / <strong className="font-semibold text-slate-700">{stats.total}</strong> tài khoản
           </span>
           <span className="font-mono text-[11.5px] text-slate-400">
-            IAM.USER_ACCOUNTS
+            Quản lý tài khoản
           </span>
         </div>
       </Card>

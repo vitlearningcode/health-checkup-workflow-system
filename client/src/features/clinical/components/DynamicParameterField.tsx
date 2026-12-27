@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Badge, Select } from '../../../shared/components/ui'
 import {
   CLINICAL_ABNORMAL_FLAG_LABELS,
+  CLINICAL_PARAMETER_DATA_TYPE_LABELS,
   getAbnormalFlagBadgeVariant,
   type PatientGender,
 } from '../../../shared/constants/domain'
@@ -57,7 +58,9 @@ export function DynamicParameterField({
             {param.isRequired && <span className="ml-0.5 text-red-600">*</span>}
           </label>
           <span className="font-mono text-[11px] text-slate-400">{param.paramCode}</span>
-          <span className="font-mono text-[11px] text-slate-400">{param.dataType}</span>
+          <span className="text-[11px] text-slate-400">
+            {CLINICAL_PARAMETER_DATA_TYPE_LABELS[param.dataType]}
+          </span>
           {normalRangeLabel && (
             <span className="font-mono text-[11.5px] text-slate-500 tabular-nums">
               BT: {normalRangeLabel}

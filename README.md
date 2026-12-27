@@ -3,6 +3,7 @@
 **Hệ thống số hóa trọn vòng đời hồ sơ Khám Sức Khỏe (KSK) cá nhân và khám đoàn doanh nghiệp theo chuẩn Mẫu số 03 — Phụ lục XXIV, Thông tư 32/2023/TT-BYT sửa đổi, bổ sung bởi Thông tư 25/2026/TT-BYT.**
 
 [![HealthCheck CI](https://github.com/vitlearningcode/health-checkup-workflow-system/actions/workflows/ci.yml/badge.svg)](https://github.com/vitlearningcode/health-checkup-workflow-system/actions/workflows/ci.yml)
+![Phase 1-5 Complete](https://img.shields.io/badge/Status-Phase_1--5_Complete_(100%25)-0F766E)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)
 ![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
@@ -388,22 +389,24 @@ HealthCheck/
 ├── database/
 │   ├── 01_schema.sql                   # DDL 6 schemas, 22 bảng, constraints, indexes & 9 nhóm triggers
 │   └── 02_seed_mau03.sql               # Seed Mẫu số 03: 9 tài khoản, 15 chuyên khoa, 38 tham số, 10 CLS, 5 gói khám
-├── docs/images/                        # Sơ đồ quy trình, ERD SVG và ảnh chụp giao diện thực tế
+├── docs/
+│   ├── images/                         # Sơ đồ quy trình, ERD SVG và ảnh chụp giao diện thực tế
+│   └── qa-and-verification.md          # Báo cáo Unit/Integration Tests, OWASP/SOLID Audit, Browser QA & Kịch bản Demo 10 phút
 ├── src/
 │   ├── BuildingBlocks/
 │   │   └── Ksk.SharedKernel/           # Result<T>, Error, ValidationBehavior, ResultHttpMapper, Abstractions
 │   ├── Modules/
 │   │   ├── Iam/                        # Auth (Argon2id + JWT), Users, Practitioners, 2-Level Specialties & Contracts
 │   │   ├── Diagnostics/                # Danh mục CLS, tra cứu liên module (IDiagnosticServiceLookup) & Orders
-│   │   ├── HealthCheck/                # Catalog (Templates/Packages), HealthCheck Engine, AuditLogWriter & Contracts
+│   │   ├── HealthCheck/                # Templates/Packages, Reception, Corporate, Clinical, Conclusions, PDF/Excel & Dashboard
 │   │   └── Billing/                    # Quản lý thu phí cổng vào 1 lần & Contracts
 │   └── Ksk.WebApi/                     # Host ứng dụng, DI, JWT Bearer, GlobalExceptionHandler & Scalar OpenAPI
 ├── client/
 │   ├── DESIGN.md                       # Đặc tả Design System Swiss Clinical Workstation
 │   └── src/
 │       ├── app/                        # AppRouter, AppLayout, AuthProvider, RoleGuard, queryClient
-│       ├── features/                   # Các module UI theo nghiệp vụ (auth, iam, diagnostics, catalog)
-│       └── shared/                     # apiClient (Axios), problemDetails parser, UI primitives & formatters
+│       ├── features/                   # Các module UI theo nghiệp vụ (auth, iam, diagnostics, catalog, reception, billing, corporate, vitals, clinical, diagnostics-worklist, conclusions, patients-history, dashboard)
+│       └── shared/                     # apiClient (Axios), problemDetails parser, constants/domain.ts, UI primitives & formatters
 ├── tests/
 │   ├── Ksk.UnitTests/                  # Unit tests Domain, Authorization, Argon2id, Catalog & DbContext Mapping
 │   └── Ksk.IntegrationTests/           # Integration tests với WebApplicationFactory & Testcontainers PostgreSQL
@@ -461,15 +464,22 @@ npm run dev
 5. **Chạy bộ kiểm tra chất lượng khớp với GitHub Actions CI:**
 
 ```bash
-# Backend: Build nghiêm ngặt 0 Warning & chạy Unit Tests
+# Backend: Build nghiêm ngặt 0 Warning & chạy Unit + Integration Tests (Testcontainers PostgreSQL)
 dotnet build HealthCheck.slnx --no-incremental -p:TreatWarningsAsErrors=true
 dotnet test tests/Ksk.UnitTests/Ksk.UnitTests.csproj --no-build --verbosity normal
+dotnet test tests/Ksk.IntegrationTests/Ksk.IntegrationTests.csproj --no-build --verbosity normal
 
-# Frontend: Lint & Typecheck + Production Build
+# Frontend: Lint (Oxlint) + Typecheck & Production Build (Vite 8 code-splitting)
 cd client
 npm run lint
 npm run build
 ```
+
+> **Ghi chú:** Bộ `Ksk.IntegrationTests` tự khởi chạy container `postgres:17-alpine` qua Docker (`Testcontainers.PostgreSql`). Nếu chạy trên máy chưa bật Docker, đặt biến môi trường `KSK_INTEGRATION_TEST_CS` trỏ tới một database test tách biệt (tuyệt đối không trỏ vào `health_check_db`).
+
+### Tài liệu Nghiệm thu & Kịch bản Demo Thực tập
+
+Xem chi tiết ma trận **87 Unit Tests + 21 Integration Tests**, kết quả **Kiểm toán SOLID & OWASP Security Hardening**, **Full Browser QA (6 vai trò × 2 độ phân giải `1440×900` & `1280×800`)**, tối ưu Vite bundle và **Kịch bản Demo bảo vệ 10 phút** tại [docs/qa-and-verification.md](docs/qa-and-verification.md).
 
 ### Bảng Tài khoản Demo (Seed Data)
 
@@ -492,5 +502,5 @@ Toàn bộ 9 tài khoản thử nghiệm trong `database/02_seed_mau03.sql` đư
 ## 8. Quản trị Dự án và Tác giả
 
 - **Theo dõi tiến độ & Backlog trực tiếp:** Xem trên [GitHub Milestones](https://github.com/vitlearningcode/health-checkup-workflow-system/milestones) và [GitHub Projects](https://github.com/vitlearningcode/health-checkup-workflow-system/projects) của repository.
-- **Quy ước đóng góp:** Tuân thủ chuẩn **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`, `ci:`). Mọi Pull Request vào `main` đều bắt buộc vượt qua `2/2` CI checks (`Backend (.NET 10 Build & Unit Tests)` và `Frontend (React 19 + TypeScript + Vite Build)`).
+- **Quy ước đóng góp:** Tuân thủ chuẩn **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `perf:`, `chore:`, `ci:`). Mọi Pull Request vào `main` đều bắt buộc vượt qua `2/2` CI checks (`Backend (.NET 10 Build & Unit Tests)` gồm cả Testcontainers PostgreSQL Integration Tests và `Frontend (React 19 + TypeScript + Vite Build)` gồm Oxlint + Typecheck + Vite Build).
 - **Tác giả:** **Lê Minh Đức** (`@vitlearningcode`) — Trường Đại học An Giang (AGU).

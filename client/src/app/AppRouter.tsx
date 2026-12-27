@@ -110,6 +110,11 @@ const ConclusionsQueuePage = lazy(() =>
     default: m.ConclusionsQueuePage,
   })),
 )
+const ConclusionReviewPage = lazy(() =>
+  import('../features/conclusions/ConclusionReviewPage').then((m) => ({
+    default: m.ConclusionReviewPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -163,6 +168,7 @@ export function AppRouter() {
 
             <Route element={<RoleGuard allowedRoles={CONCLUSIONS_ALLOWED_ROLES} />}>
               <Route path="/conclusions" element={<ConclusionsQueuePage />} />
+              <Route path="/conclusions/:caseId" element={<ConclusionReviewPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

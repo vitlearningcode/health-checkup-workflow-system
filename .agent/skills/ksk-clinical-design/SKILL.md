@@ -70,3 +70,32 @@ HealthCheck KSK is a legal, clinical workstation aligned with **Thông tư 25/20
      - `Xem trước theo người khám: Tất cả` (shows all parameters)
      - `Người khám: Nam` (shows `ALL` + `MALE`, hiding `FEMALE` items such as Sản phụ khoa)
      - `Người khám: Nữ` (shows `ALL` + `FEMALE`, hiding `MALE`-only items)
+
+## 7. Clinical Safety & Zero Technical Leaks
+1. **Zero Technical Leaks (Hard Rule):**
+   - **FORBIDDEN** on any user-facing screen, title, column header, filter option, badge, button, tooltip, or error banner:
+     - Raw backend enums (`READY_FOR_CONCLUSION`, `CONCLUDED_LOCKED`, `AMENDED`, `IN_PROGRESS`, `REGISTERED`, `EXEMPTED`, `DOCTOR_SUPPLEMENTAL`, `ON_DEMAND`, `STUDY_OR_WORK`, `PERIODIC`, `PANEL_JSON`, `HIGH`, `LOW`, `ABNORMAL`, `CRITICAL`, `HEMATOLOGY`, `BIOCHEMISTRY`, `URINALYSIS`, `IMAGING`).
+     - Database table/column names (`patient_snapshot_json`, `medical_history_json`, `vital_signs`, `rowVersion`, `audit_logs`, `override_reason`, `is_current`, `supersedes_id`).
+     - Internal engine or library names (`Rule Engine`, `Guard Check`, `Worst-Case`, `Dapper`, `ClosedXML`, `QuestPDF`, `Cách A`, `Mode A`).
+   - Always map statuses, purposes, order sources, abnormal flags, diagnostic categories, and audit actions through centralized Vietnamese clinical dictionaries in `client/src/shared/constants/domain.ts`.
+   - Never render un-sanitized backend summary strings that embed raw enum or table names directly in the UI; construct clean Vietnamese clinical text from structured DTO fields.
+2. **Anti-Alert Fatigue & 3-Second Squint Test:**
+   - Each screen exposes **at most 1 primary CTA** (`#0F766E`). Secondary and tertiary actions use `outline` or `ghost`.
+   - Reserve clinical rose (`text-[#BE123C] bg-[#FFF1F2] border-[#FECDD3]`) and clinical amber (`text-[#B45309] bg-[#FFFBEB] border-[#FDE68A]`) strictly for real clinical or operational risks (out-of-range metrics, positive medical history warnings, missing mandatory exam items, Health Classification IV–V, high station backlog).
+   - Never wrap normal/unremarkable results in green or colorful pills; render them neutrally or omit the flag badge entirely.
+   - No emojis (`🩺`, `💊`, `🏥`, etc.), no pastel icon circles on KPI strips, no card/table `shadow-*`, and no `rounded-2xl`/`rounded-3xl`.
+3. **3-Layer Abnormal Signaling (Never Color Alone):**
+   - Always communicate abnormal clinical values using **three simultaneous cues**: soft semantic surface/border + directional/warning symbol + Vietnamese text label:
+     - `LOW` → amber surface/border + `↓ Thấp`
+     - `HIGH` → rose surface/border + `↑ Cao`
+     - `ABNORMAL` → rose surface/border + `! Bất thường`
+     - `CRITICAL` → intensified rose border/text + `!! Nguy kịch`
+4. **Number & Unit Separation:**
+   - Format all clinical measurements, currency amounts, case codes, counts, and percentages using `IBM Plex Mono` with `tabular-nums lining-nums`.
+   - Visually separate units (`mmHg`, `mmol/L`, `kg/m²`, `lần/phút`, `đ`, `%`) in a smaller, muted style (`text-[11px] font-normal text-slate-500`) so clinicians never misread numeric values alongside units.
+5. **Sticky Patient Context Bar (`StickyPatientContextBar`):**
+   - Long clinical review screens (such as `/conclusions/:caseId`) must pin a compact white context bar (`sticky top-[52px] z-20`, bottom border `1px solid #E2E8F0`) directly beneath the `52px` Topbar containing: Full Name, Age & Gender, Case Code (`font-mono`), Citizen ID (`font-mono`), Exam Purpose/Package, Vietnamese Status Tag, a quick Medical History trigger (compact amber indicator when positive answers exist), and a right-aligned action slot.
+6. **Flat Clinical Dashboard Standard:**
+   - Use a single flat `#FFFFFF` KPI summary strip (`divide-x divide-slate-200`) without icon bubbles or drop shadows.
+   - Render daily trends using crisp, lightweight pure SVG line/area charts (`#94A3B8` for intake vs. `#0F766E` for concluded) with hairline horizontal gridlines and clean flat hover tooltips.
+   - Keep classification distribution bars restrained (teal/slate for I–III & On-Demand; amber/rose strictly for IV–V).

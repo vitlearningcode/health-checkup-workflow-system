@@ -4,12 +4,12 @@
 - NEVER commit directly to `main`. Before editing any code for a new feature or phase, verify the current branch (`git branch --show-current`). If currently on `main`, create and switch to a feature branch first (e.g., `feat/phase2-frontend-admin-catalog`, `fix/...`).
 - NEVER push to `main` or merge locally into `main` automatically. Pushing feature branches and merging Pull Requests into `main` on GitHub are strictly manual steps performed by the user after full testing and green CI checks (`✓ 2/2`).
 
-## 2. Atomic Commits per Sub-Task
-- Split large tasks into logical, self-contained sub-tasks (e.g., per module or vertical slice).
+## 2. Atomic & Granular Functional Commits
+- **Granular Functional Commits:** Split large features into small, independent functional milestones (e.g., rules/standards, shared primitives & navigation, API layer & queue view, review workspace, action/amendment forms, history & audit drawer, dashboard). Never bundle unrelated screens or layers into one giant commit so history remains easy to review, maintain, and revert safely.
 - Before EVERY commit, MUST verify:
-  1. `dotnet build HealthCheck.slnx --no-incremental -p:TreatWarningsAsErrors=true` passes with **0 Error / 0 Warning** (and `npm run build` in `client/` passes if frontend or CI was modified).
-  2. Relevant unit tests pass (`dotnet test tests/Ksk.UnitTests`).
-  3. `git status` contains NO secrets (`appsettings.Development.json`, `.env`) and NO build artifacts (`bin/`, `obj/`, `node_modules/`).
+  1. For frontend milestones: `npm run lint` and `npm run build` in `client/` pass with **0 warnings / 0 errors**. For backend or full-phase verification: `dotnet build HealthCheck.slnx --no-incremental -p:TreatWarningsAsErrors=true` passes with **0 Error / 0 Warning**.
+  2. Relevant unit tests pass (`dotnet test tests/Ksk.UnitTests`) for backend or end-of-phase checks.
+  3. `git status` contains ONLY the files belonging to the current milestone — NO secrets (`appsettings.Development.json`, `.env`) and NO build artifacts (`bin/`, `obj/`, `node_modules/`).
 - Use Conventional Commits format: `<type>(<scope>): <concise English summary>`
   - Types: `feat`, `fix`, `refactor`, `test`, `chore`, `docs`, `ci`
   - Scopes: `shared`, `iam`, `catalog`, `ksk`, `billing`, `diagnostics`, `webapi`, `client`, `db`, `github`, `agent`

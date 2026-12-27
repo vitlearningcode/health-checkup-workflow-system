@@ -23,9 +23,8 @@ public static class DiagnosticsModuleExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("HealthCheckDb");
-        services.AddDbContext<DiagnosticsDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        services.AddDbContext<DiagnosticsDbContext>((sp, options) =>
+            options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("HealthCheckDb")));
 
         services.AddScoped<IDiagnosticServiceRepository, EfDiagnosticServiceRepository>();
         services.AddScoped<IDiagnosticOrderRepository, EfDiagnosticOrderRepository>();

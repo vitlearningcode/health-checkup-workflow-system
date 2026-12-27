@@ -369,6 +369,6 @@ internal sealed class GlobalExceptionHandler(
             return "Mã lựa chọn ENUM không nằm trong danh sách cho phép của tham số.";
         }
 
-        return $"Thao tác bị từ chối bởi quy tắc bảo vệ dữ liệu: {messageText}";
+        return "Thao tác bị từ chối bởi quy tắc toàn vẹn dữ liệu của hệ thống.";
     }
 }

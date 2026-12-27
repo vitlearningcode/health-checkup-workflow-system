@@ -32,9 +32,8 @@ public static class IamModuleExtensions
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
-        var connectionString = configuration.GetConnectionString("HealthCheckDb");
-        services.AddDbContext<IamDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        services.AddDbContext<IamDbContext>((sp, options) =>
+            options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("HealthCheckDb")));
 
         services.AddScoped<IIamAuthRepository, EfIamAuthRepository>();
         services.AddScoped<IUserAccountRepository, EfUserAccountRepository>();

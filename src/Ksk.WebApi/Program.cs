@@ -120,6 +120,35 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+const string kskCorsPolicyName = "KskClientCors";
+var configuredOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()?
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
+
+var allowedOrigins = configuredOrigins is { Length: > 0 }
+    ? configuredOrigins
+    : builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
+        ? ["http://localhost:5173", "http://127.0.0.1:5173"]
+        : [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(kskCorsPolicyName, policy =>
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        }
+    });
+});
+
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, _, _) =>
@@ -160,6 +189,19 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers.TryAdd("X-Content-Type-Options", "nosniff");
+    headers.TryAdd("X-Frame-Options", "DENY");
+    headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.TryAdd("X-Permitted-Cross-Domain-Policies", "none");
+    headers.TryAdd("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    await next();
+});
+
+app.UseCors(kskCorsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 

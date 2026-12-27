@@ -160,6 +160,8 @@ internal static class CorporateContractEndpoints
         .WithSummary("Tải tệp Excel (.xlsx) mẫu chuẩn cột để nhập danh sách nhân sự đoàn")
         .Produces(StatusCodes.Status200OK, contentType: ExcelContentType);
 
+        const long maxExcelUploadBytes = 10 * 1024 * 1024;
+
         group.MapPost("/{contractId:guid}/batch-imports/validate", async (
             Guid contractId,
             IFormFile file,
@@ -167,7 +169,25 @@ internal static class CorporateContractEndpoints
             HttpContext httpContext,
             CancellationToken cancellationToken) =>
         {
-            using var ms = new MemoryStream();
+            if (file is null || file.Length == 0)
+            {
+                return ResultHttpMapper.ToProblemResult(
+                    Ksk.SharedKernel.Results.Error.Validation(
+                        "BatchImport.EmptyFile",
+                        "Tệp Excel tải lên không có dữ liệu."),
+                    httpContext);
+            }
+
+            if (file.Length > maxExcelUploadBytes)
+            {
+                return ResultHttpMapper.ToProblemResult(
+                    Ksk.SharedKernel.Results.Error.Validation(
+                        "BatchImport.FileTooLarge",
+                        "Dung lượng tệp Excel vượt quá giới hạn cho phép (10 MB)."),
+                    httpContext);
+            }
+
+            using var ms = new MemoryStream((int)Math.Min(file.Length, maxExcelUploadBytes));
             await file.CopyToAsync(ms, cancellationToken);
 
             var result = await sender.Send(
@@ -178,6 +198,7 @@ internal static class CorporateContractEndpoints
                 job => $"/api/v1/corporate-contracts/batch-imports/{job.Id}",
                 httpContext);
         })
+        .WithMetadata(new RequestSizeLimitAttribute(maxExcelUploadBytes))
         .DisableAntiforgery()
         .WithName("ValidateCorporateBatchImport")
         .WithSummary("Tải lên tệp Excel danh sách nhân sự đoàn, kiểm tra SHA-256 chống trùng và validate từng dòng")

@@ -85,10 +85,17 @@ internal sealed class ClosedXmlCorporateBatchExcelService : ICorporateBatchExcel
         var ws = workbook.Worksheets.FirstOrDefault()
             ?? throw new InvalidDataException("Tệp Excel không chứa trang tính (worksheet) nào.");
 
+        const int maxImportRows = 5000;
         var lastRow = ws.LastRowUsed()?.RowNumber() ?? 1;
         if (lastRow <= 1)
         {
             return [];
+        }
+
+        if (lastRow - 1 > maxImportRows)
+        {
+            throw new InvalidDataException(
+                $"Tệp Excel vượt quá giới hạn tối đa {maxImportRows:N0} dòng nhân sự cho mỗi lần nhập.");
         }
 
         var rows = new List<ParsedCorporateExcelRow>();
@@ -96,6 +103,11 @@ internal sealed class ClosedXmlCorporateBatchExcelService : ICorporateBatchExcel
 
         for (var r = 2; r <= lastRow; r++)
         {
+            if (logicalRowNumber >= maxImportRows)
+            {
+                throw new InvalidDataException(
+                    $"Tệp Excel vượt quá giới hạn tối đa {maxImportRows:N0} dòng nhân sự cho mỗi lần nhập.");
+            }
             var citizenId = ReadTextCell(ws.Cell(r, 1));
             var fullName = ReadTextCell(ws.Cell(r, 2));
             var dobCell = ws.Cell(r, 3);

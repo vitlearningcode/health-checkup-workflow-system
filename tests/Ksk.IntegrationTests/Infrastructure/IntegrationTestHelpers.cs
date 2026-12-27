@@ -13,9 +13,13 @@ internal static class IntegrationTestIds
 {
     public static readonly Guid SpecialtyNoiParent = Guid.Parse("00000003-0000-4000-8000-000000000001");
     public static readonly Guid SpecialtyNoiTuanHoan = Guid.Parse("00000003-0000-4000-8000-000000000002");
+    public static readonly Guid SpecialtyNoiNoiTiet = Guid.Parse("00000003-0000-4000-8000-000000000006");
+    public static readonly Guid SpecialtyNgoai = Guid.Parse("00000003-0000-4000-8000-000000000010");
     public static readonly Guid SpecialtySanPk = Guid.Parse("00000003-0000-4000-8000-000000000011");
     public static readonly Guid SpecialtyMat = Guid.Parse("00000003-0000-4000-8000-000000000012");
+    public static readonly Guid SpecialtyTmh = Guid.Parse("00000003-0000-4000-8000-000000000013");
     public static readonly Guid SpecialtyRhm = Guid.Parse("00000003-0000-4000-8000-000000000014");
+    public static readonly Guid SpecialtyDaLieu = Guid.Parse("00000003-0000-4000-8000-000000000015");
 
     public static readonly Guid PackageWorkBasic = Guid.Parse("00000008-0000-4000-8000-000000000001");
     public static readonly Guid PackagePeriodicMale = Guid.Parse("00000008-0000-4000-8000-000000000002");

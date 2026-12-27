@@ -20,6 +20,10 @@ public interface IDiagnosticOrderGateway
         IReadOnlyCollection<Guid> examCaseIds,
         CancellationToken cancellationToken = default);
 
+    Task<DiagnosticCaseReadinessSummaryDto> GetCaseReadinessSummaryAsync(
+        Guid examCaseId,
+        CancellationToken cancellationToken = default);
+
     Task CancelPendingOrdersByExamCaseAsync(
         Guid examCaseId,
         CancellationToken cancellationToken = default);

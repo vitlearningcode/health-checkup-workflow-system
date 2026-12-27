@@ -10,4 +10,5 @@ public sealed record SpecialtyLookupDto(
     string Name,
     bool IsLeaf,
     decimal DefaultPrice,
-    bool IsActive);
+    bool IsActive,
+    int DisplayOrder = 0);

@@ -1,4 +1,4 @@
-using Ksk.Modules.Diagnostics.Contracts;
+using Ksk.Modules.HealthCheck.Application.Ksk.Readiness;
 using Ksk.Modules.HealthCheck.Contracts;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
 using Ksk.Modules.HealthCheck.Domain.Ksk.Entities;
@@ -9,7 +9,7 @@ namespace Ksk.Modules.HealthCheck.Infrastructure.Persistence.Repositories;
 
 internal sealed class EfExamCaseClinicalGateway(
     HealthCheckDbContext dbContext,
-    IDiagnosticOrderGateway diagnosticOrderGateway) : IExamCaseClinicalGateway
+    ICaseReadinessEvaluator readinessEvaluator) : IExamCaseClinicalGateway
 {
     public async Task<ExamCaseClinicalSnapshotDto?> GetCaseSnapshotAsync(
         Guid examCaseId,
@@ -183,11 +183,7 @@ internal sealed class EfExamCaseClinicalGateway(
         }
         else
         {
-            var orders = await diagnosticOrderGateway.GetByExamCaseIdAsync(examCaseId, cancellationToken);
-            examCase.SyncClinicalReadiness(
-                examCase.VitalSign is not null,
-                examCase.Stations,
-                orders.Select(o => (o.IsRequired, o.Status)).ToList());
+            await readinessEvaluator.EvaluateAndSyncStateAsync(examCase, cancellationToken);
         }
 
         if (examCase.RowVersion != previousVersion)

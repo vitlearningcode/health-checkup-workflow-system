@@ -24,6 +24,7 @@ public static class BillingModuleExtensions
 
         services.AddScoped<IPaymentRecordRepository, EfPaymentRecordRepository>();
         services.AddScoped<IBillingGateway, EfBillingGateway>();
+        services.AddScoped<IBillingReportingGateway, DapperBillingReportingGateway>();
 
         services.AddScoped<IValidator<ConfirmGatekeepingPaymentCommand>, ConfirmGatekeepingPaymentCommandValidator>();
 

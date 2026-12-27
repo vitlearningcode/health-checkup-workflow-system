@@ -222,6 +222,7 @@ public sealed class SupplementalOrdersAndResultWorkflowTests
         public Task<IReadOnlyDictionary<Guid, SpecialtyLookupDto>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyDictionary<Guid, SpecialtyLookupDto>>(new Dictionary<Guid, SpecialtyLookupDto>());
         public Task<bool> IsLeafActiveAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(id == DaLieuId);
+        public Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<SpecialtyLookupDto>>([]);
     }
 
     private sealed class InMemoryStationRepo(ExamCase examCase) : IClinicalStationRepository

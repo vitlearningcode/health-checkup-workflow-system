@@ -347,6 +347,9 @@ public sealed class TemplateVersioningAndParametersTests
 
         public Task<bool> IsLeafActiveAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_items.TryGetValue(id, out var s) && s.IsLeaf && s.IsActive);
+
+        public Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SpecialtyLookupDto>>(_items.Values.ToList());
     }
 
     private sealed class InMemoryExamTemplateRepository : IExamTemplateRepository

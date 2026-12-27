@@ -10,6 +10,7 @@ using Ksk.Modules.HealthCheck.Application.Corporate.Contracts.GetContractById;
 using Ksk.Modules.HealthCheck.Application.Corporate.Contracts.ListContracts;
 using Ksk.Modules.HealthCheck.Application.Corporate.Contracts.UpdateContract;
 using Ksk.Modules.HealthCheck.Application.Corporate.Dtos;
+using Ksk.Modules.HealthCheck.Application.Reporting.Excel;
 using Ksk.Modules.HealthCheck.Domain.Ksk;
 using Ksk.Modules.Iam.Contracts;
 using Ksk.SharedKernel.Http;
@@ -282,6 +283,37 @@ internal static class CorporateContractEndpoints
         .WithName("GetCorporateCheckInQueue")
         .WithSummary("Danh sách nhân sự thuộc hợp đồng khám đoàn tại quầy Check-in (lọc theo tên/CCCD/trạng thái check-in)")
         .Produces<IReadOnlyList<CorporateCheckInQueueItemDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapGet("/api/v1/corporate-contracts/{contractId:guid}/summary-report", async (
+            Guid contractId,
+            ISender sender,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(new ExportCorporateSummaryReportQuery(contractId), cancellationToken);
+            if (result.IsFailure)
+            {
+                return ResultHttpMapper.ToProblemResult(result.Error, httpContext);
+            }
+
+            return Microsoft.AspNetCore.Http.Results.File(
+                result.Value.Content,
+                result.Value.ContentType,
+                result.Value.FileName);
+        })
+        .WithTags("KSK — Corporate Contracts, Batch Import & Check-in")
+        .RequireAuthorization(policy => policy.RequireRole(
+            KskRoles.Admin,
+            KskRoles.Receptionist,
+            KskRoles.ClinicalDirector,
+            KskRoles.ConcludingDoctor,
+            KskRoles.Cashier))
+        .WithName("ExportCorporateSummaryReport")
+        .WithSummary("Xuất báo cáo tổng hợp Excel (.xlsx) khám đoàn gồm 2 sheet: Tong_Hop và Danh_Sach_Ket_Qua")
+        .Produces(StatusCodes.Status200OK, contentType: ExcelContentType)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

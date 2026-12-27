@@ -44,3 +44,40 @@ public sealed record DiagnosticOrderSummaryDto(
     DateTimeOffset OrderedAt,
     Guid? ResultedBy,
     DateTimeOffset? ResultedAt);
+
+/// <summary>
+/// Required diagnostic order that has not reached <c>RESULTED</c> status yet.
+/// </summary>
+public sealed record PendingRequiredDiagnosticDto(
+    Guid OrderId,
+    Guid DiagnosticServiceId,
+    string ServiceCode,
+    string ServiceNameSnapshot,
+    string Status);
+
+/// <summary>
+/// Resulted diagnostic order flagged outside normal range (<c>LOW</c>, <c>HIGH</c>, <c>ABNORMAL</c>, <c>CRITICAL</c>).
+/// </summary>
+public sealed record AbnormalDiagnosticOrderDto(
+    Guid OrderId,
+    Guid DiagnosticServiceId,
+    string ServiceCode,
+    string Category,
+    string ServiceNameSnapshot,
+    decimal? ResultNumeric,
+    string? ResultText,
+    string? UnitSnapshot,
+    string? RefRangeSnapshot,
+    string AbnormalFlag);
+
+/// <summary>
+/// Cross-module readiness and abnormal-findings summary for all diagnostic orders of an exam case.
+/// </summary>
+public sealed record DiagnosticCaseReadinessSummaryDto(
+    Guid ExamCaseId,
+    int TotalActiveOrdersCount,
+    int TotalRequiredOrdersCount,
+    int ResultedRequiredOrdersCount,
+    int PendingRequiredOrdersCount,
+    IReadOnlyList<PendingRequiredDiagnosticDto> PendingRequiredOrders,
+    IReadOnlyList<AbnormalDiagnosticOrderDto> AbnormalOrders);

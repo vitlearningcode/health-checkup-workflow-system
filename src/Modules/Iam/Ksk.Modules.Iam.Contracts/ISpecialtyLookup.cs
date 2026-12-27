@@ -17,4 +17,7 @@ public interface ISpecialtyLookup
     Task<bool> IsLeafActiveAsync(
         Guid id,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<SpecialtyLookupDto>> ListAllSpecialtiesAsync(
+        CancellationToken cancellationToken = default);
 }

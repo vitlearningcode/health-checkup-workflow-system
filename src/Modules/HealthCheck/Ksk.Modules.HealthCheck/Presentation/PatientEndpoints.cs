@@ -1,3 +1,5 @@
+using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.Dtos;
+using Ksk.Modules.HealthCheck.Application.Ksk.Conclusions.PatientHistory;
 using Ksk.Modules.HealthCheck.Application.Ksk.Dtos;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.CreatePatient;
 using Ksk.Modules.HealthCheck.Application.Ksk.Patients.GetPatientById;
@@ -193,5 +195,28 @@ internal static class PatientEndpoints
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/{patientId:guid}/exam-history", async (
+            Guid patientId,
+            ISender sender,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(new GetPatientExamHistoryQuery(patientId), cancellationToken);
+            return result.ToHttpResult(httpContext);
+        })
+        .RequireAuthorization(policy => policy.RequireRole(
+            KskRoles.Receptionist,
+            KskRoles.Admin,
+            KskRoles.Nurse,
+            KskRoles.SpecialtyDoctor,
+            KskRoles.ConcludingDoctor,
+            KskRoles.ClinicalDirector))
+        .WithName("GetPatientExamHistory")
+        .WithSummary("Tra cứu lịch sử khám sức khỏe theo thời gian của bệnh nhân (gồm snapshot hành chính, BMI/HA, các phiên bản kết luận v1..vn và cảnh báo bất thường)")
+        .Produces<IReadOnlyList<PatientExamHistoryItemDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

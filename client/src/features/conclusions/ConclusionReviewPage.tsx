@@ -4,20 +4,10 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../app/useAuth'
 import { extractApiErrorMessage } from '../../shared/api/problemDetails'
 import { StickyPatientContextBar } from '../../shared/components/clinical'
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  PageLoader,
-} from '../../shared/components/ui'
+import { Alert, Button, PageLoader } from '../../shared/components/ui'
 import {
   AUDIT_LOGS_ALLOWED_ROLES,
-  HEALTH_CLASSIFICATION_FULL_LABELS,
   PATIENT_HISTORY_ALLOWED_ROLES,
-  type HealthClassification,
 } from '../../shared/constants/domain'
 import {
   countPositiveMedicalHistory,
@@ -26,8 +16,11 @@ import {
 } from '../reception/medicalHistoryQuestions'
 import { AbnormalHighlightsCard } from './components/AbnormalHighlightsCard'
 import { ClinicalStationsReviewSection } from './components/ClinicalStationsReviewSection'
+import { ConclusionActionPanel } from './components/ConclusionActionPanel'
+import { ConclusionVersionsPanel } from './components/ConclusionVersionsPanel'
 import { DiagnosticsReviewSection } from './components/DiagnosticsReviewSection'
 import { MedicalHistorySummaryCard } from './components/MedicalHistorySummaryCard'
+import { OpenAmendmentModal } from './components/OpenAmendmentModal'
 import { VitalSignsSummaryStrip } from './components/VitalSignsSummaryStrip'
 import { useExamCaseConclusionReviewQuery } from './hooks'
 import { buildVietnameseReadinessItems } from './schemas'
@@ -38,6 +31,7 @@ export function ConclusionReviewPage() {
   const reviewQuery = useExamCaseConclusionReviewQuery(caseId)
 
   const [showAllHistory, setShowAllHistory] = useState(false)
+  const [isAmendModalOpen, setIsAmendModalOpen] = useState(false)
 
   const review = reviewQuery.data
   const patientSnapshot = useMemo(
@@ -78,7 +72,10 @@ export function ConclusionReviewPage() {
   const missingItems = buildVietnameseReadinessItems(review.readiness, review.billingStatus)
   const canViewHistory = hasAnyRole(PATIENT_HISTORY_ALLOWED_ROLES)
   const canViewAudit = hasAnyRole(AUDIT_LOGS_ALLOWED_ROLES)
-  const suggested = review.ruleEvaluation.suggestedClassification
+
+  const handleReloadLatest = async () => {
+    await reviewQuery.refetch()
+  }
 
   const scrollToHistory = () => {
     setShowAllHistory(true)
@@ -169,31 +166,27 @@ export function ConclusionReviewPage() {
 
         {/* Right Sticky Conclusion Column (4/12) */}
         <div className="space-y-4 lg:sticky lg:top-[128px] lg:col-span-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Tóm tắt phân loại đề xuất</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-[13px] text-slate-700">
-              {!review.ruleEvaluation.isClassificationApplicable ? (
-                <p className="text-xs leading-relaxed text-slate-600">
-                  Hồ sơ khám theo yêu cầu — không áp dụng phân loại sức khỏe tổng quát.
-                </p>
-              ) : suggested && suggested >= 1 && suggested <= 5 ? (
-                <div>
-                  <p className="text-xs text-slate-500">Gợi ý từ kết quả khám</p>
-                  <p className="mt-1 text-[16px] font-bold text-slate-900">
-                    {HEALTH_CLASSIFICATION_FULL_LABELS[suggested as HealthClassification]}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-500">
-                  Chưa có dữ liệu phân loại thể lực hoặc chuyên khoa đã hoàn tất.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          <ConclusionActionPanel
+            key={`${review.examCaseId}-${review.status}-${review.rowVersion}-${review.conclusionVersions.length}`}
+            review={review}
+            onReloadLatest={handleReloadLatest}
+            onOpenAmendment={() => setIsAmendModalOpen(true)}
+          />
+
+          <ConclusionVersionsPanel
+            caseCode={review.caseCode}
+            versions={review.conclusionVersions}
+          />
         </div>
       </div>
+
+      <OpenAmendmentModal
+        isOpen={isAmendModalOpen}
+        onClose={() => setIsAmendModalOpen(false)}
+        review={review}
+        onSuccess={handleReloadLatest}
+        onConflictReload={handleReloadLatest}
+      />
     </div>
   )
 }

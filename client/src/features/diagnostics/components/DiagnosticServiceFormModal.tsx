@@ -167,7 +167,7 @@ function DiagnosticServiceFormModalInner({
           ? `Cập nhật dịch vụ CLS — ${editingService?.serviceCode}`
           : 'Thêm dịch vụ Cận lâm sàng mới'
       }
-      description="Hỗ trợ đầy đủ 4 kiểu kết quả (NUMERIC, TEXT, ENUM, PANEL_JSON) và ngưỡng tham chiếu theo giới tính."
+      description="Hỗ trợ đầy đủ 4 kiểu kết quả (Số, Văn bản, Danh mục, Bảng đa thông số) và ngưỡng tham chiếu theo giới tính."
       size="lg"
       preventClose={isSubmitting}
       footer={
@@ -214,7 +214,7 @@ function DiagnosticServiceFormModalInner({
             required
             options={DIAGNOSTIC_CATEGORIES.map((c) => ({
               value: c,
-              label: `${DIAGNOSTIC_CATEGORY_LABELS[c]} (${c})`,
+              label: DIAGNOSTIC_CATEGORY_LABELS[c],
             }))}
             error={errors.category?.message}
             {...register('category')}
@@ -319,7 +319,7 @@ function DiagnosticServiceFormModalInner({
 
         <Input
           id="cls-reftext"
-          label="Mô tả nhận định bình thường (refTextNormal — tùy chọn)"
+          label="Mô tả nhận định bình thường (tùy chọn)"
           placeholder="VD: Hình ảnh tim phổi trong giới hạn bình thường"
           error={errors.refTextNormal?.message}
           {...register('refTextNormal')}

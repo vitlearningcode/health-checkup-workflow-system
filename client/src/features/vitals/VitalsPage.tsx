@@ -135,7 +135,7 @@ export function VitalsPage() {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Hồ sơ đang đính chính (AMENDED)</p>
+          <p className="text-xs text-slate-500">Hồ sơ đang đính chính</p>
           <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
             {summaryStats.amended}
           </p>
@@ -330,8 +330,8 @@ export function VitalsPage() {
                 Hiển thị <strong className="text-slate-700">{rows.length}</strong> /{' '}
                 {summaryStats.total} hồ sơ
               </span>
-              <span className="font-mono text-[11px] text-slate-400">
-                GET /api/v1/vitals/queue
+              <span className="text-[11px] text-slate-400">
+                Theo thứ tự tiếp đón
               </span>
             </div>
           </>

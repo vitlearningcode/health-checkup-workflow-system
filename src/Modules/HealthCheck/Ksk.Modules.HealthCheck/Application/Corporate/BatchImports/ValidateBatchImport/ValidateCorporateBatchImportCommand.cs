@@ -50,9 +50,38 @@ internal sealed class ValidateCorporateBatchImportCommandHandler(
             return Error.Unauthorized("Auth.Unauthorized", "Không xác định được người dùng đang thao tác.");
         }
 
+        const int maxFileBytes = 10 * 1024 * 1024;
         if (request.FileBytes is null || request.FileBytes.Length == 0)
         {
             return Error.Validation("BatchImport.EmptyFile", "Tệp Excel tải lên không có dữ liệu.");
+        }
+
+        if (request.FileBytes.Length > maxFileBytes)
+        {
+            return Error.Validation(
+                "BatchImport.FileTooLarge",
+                "Dung lượng tệp Excel vượt quá giới hạn cho phép (10 MB).");
+        }
+
+        var safeFileName = Path.GetFileName(request.FileName ?? string.Empty).Trim();
+        var extension = Path.GetExtension(safeFileName);
+        if (!string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase))
+        {
+            return Error.Validation(
+                "BatchImport.InvalidExcelFormat",
+                "Chỉ chấp nhận tệp bảng tính Excel định dạng .xlsx.");
+        }
+
+        // Verify OOXML ZIP magic header (PK\x03\x04) before passing bytes to ClosedXML.
+        if (request.FileBytes.Length < 4 ||
+            request.FileBytes[0] != 0x50 ||
+            request.FileBytes[1] != 0x4B ||
+            request.FileBytes[2] != 0x03 ||
+            request.FileBytes[3] != 0x04)
+        {
+            return Error.Validation(
+                "BatchImport.InvalidExcelFormat",
+                "Nội dung tệp tải lên không phải định dạng Excel (.xlsx) hợp lệ.");
         }
 
         var contract = await contractRepository.GetByIdWithPackagesAsync(
@@ -87,9 +116,9 @@ internal sealed class ValidateCorporateBatchImportCommandHandler(
             using var stream = new MemoryStream(request.FileBytes, writable: false);
             parsedRows = excelService.ParseEmployeeSheet(stream);
         }
-        catch (Exception ex) when (ex is InvalidDataException or FormatException)
+        catch (InvalidDataException ex) when (ex.Message.StartsWith("Tệp Excel vượt quá giới hạn", StringComparison.Ordinal))
         {
-            return Error.Validation("BatchImport.InvalidExcelFormat", $"Không thể đọc tệp Excel: {ex.Message}");
+            return Error.Validation("BatchImport.TooManyRows", ex.Message);
         }
         catch (Exception)
         {
@@ -232,7 +261,7 @@ internal sealed class ValidateCorporateBatchImportCommandHandler(
         {
             Id = jobId,
             CorporateContractId = contract.Id,
-            FileName = Path.GetFileName(request.FileName).Trim(),
+            FileName = safeFileName,
             FileHashSha256 = fileHash,
             TotalRows = parsedRows.Count,
             ValidRows = validCount,

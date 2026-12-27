@@ -212,7 +212,6 @@ export function AppLayout() {
       ),
     }))
     .filter((group) => group.items.length > 0)
-  const primaryRoleCode = roles[0] ?? 'USER'
   const primaryRoleLabel = roles.length > 0 ? getRoleLabel(roles[0]) : 'Người dùng'
 
   const breadcrumbs = useMemo<BreadcrumbItem[]>(() => {
@@ -431,8 +430,8 @@ export function AppLayout() {
             <p className="truncate text-[12.5px] leading-tight font-semibold text-slate-900">
               {user?.fullName}
             </p>
-            <p className="truncate font-mono text-[10.5px] font-medium text-slate-500 uppercase">
-              {primaryRoleCode}
+            <p className="truncate text-[10.5px] font-medium text-slate-500">
+              {primaryRoleLabel}
               {roles.length > 1 ? ` +${roles.length - 1}` : ''}
             </p>
           </div>
@@ -542,11 +541,11 @@ export function AppLayout() {
               </span>
             )}
             <span
-              title={primaryRoleLabel}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFC] px-2.5 py-1 font-mono text-[11.5px] font-medium text-slate-700 uppercase"
+              title={roles.map((r) => getRoleLabel(r)).join(' · ')}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFC] px-2.5 py-1 text-[11.5px] font-medium text-slate-700"
             >
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />
-              {primaryRoleCode}
+              {primaryRoleLabel}
             </span>
           </div>
         </header>

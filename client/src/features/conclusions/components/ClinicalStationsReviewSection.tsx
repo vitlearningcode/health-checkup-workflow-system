@@ -130,23 +130,32 @@ function StationReviewRow({ station }: { station: ConclusionReviewStationDto }) 
                 const { value, unit } = formatParameterValue(param)
                 const isAbnormal =
                   Boolean(param.abnormalFlag) && param.abnormalFlag !== 'NORMAL'
+                const isLongText =
+                  param.dataType === 'TEXT' ||
+                  (typeof value === 'string' && value.length > 26)
                 return (
                   <div
                     key={param.parameterDefId}
                     className={cn(
-                      'flex items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-xs',
+                      'rounded-sm border px-2.5 py-1.5 text-xs',
+                      isLongText
+                        ? 'flex flex-col gap-0.5 sm:col-span-2'
+                        : 'flex items-center justify-between gap-2',
                       isAbnormal
                         ? 'border-[#FECDD3] bg-[#FFF1F2]/60'
                         : 'border-slate-100 bg-[#FAFBFC]',
                     )}
                   >
-                    <span className="min-w-0 truncate text-slate-600">{param.paramName}</span>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <span className={cn('text-slate-600', isLongText ? 'text-[11px] font-medium text-slate-500' : 'min-w-0 flex-1')}>
+                      {param.paramName}
+                    </span>
+                    <div className={cn('flex items-center gap-1.5', isLongText ? 'justify-between' : 'shrink-0')}>
                       <ClinicalMetricValue
                         value={value}
                         unit={unit}
                         valueClassName={cn(
                           'text-xs',
+                          isLongText && 'font-sans font-medium whitespace-normal break-words',
                           isAbnormal ? 'text-[#BE123C]' : 'text-slate-900',
                         )}
                       />

@@ -481,8 +481,7 @@ function InternalMedicineBatchInner({
             </Badge>
           </div>
           <p className="mt-0.5 text-xs text-slate-500">
-            Ký gom nhiều mục con thuộc nhóm khoa cha <span className="font-mono">NOI</span> trong
-            cùng 1 giao dịch nguyên tử (POST batch-examine).
+            Khám và ký gom nhiều mục con thuộc nhóm Nội khoa (a–h) trong cùng một lần lưu.
           </p>
         </div>
 
@@ -737,7 +736,7 @@ function InternalMedicineBatchInner({
               type="text"
               value={batchReason}
               onChange={(e) => setBatchReason(e.target.value)}
-              placeholder="Lý do cập nhật gom (hồ sơ đang đính chính AMENDED)..."
+              placeholder="Lý do cập nhật gom (hồ sơ đang đính chính)..."
               className="h-8.5 w-full rounded-md border border-[#E2E8F0] bg-white px-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 focus:outline-none"
             />
           )}

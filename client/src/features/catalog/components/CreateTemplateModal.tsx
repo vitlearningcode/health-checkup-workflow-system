@@ -76,7 +76,7 @@ function CreateTemplateModalInner({ onClose }: { onClose: () => void }) {
         effectiveTo: values.effectiveTo.trim() === '' ? null : values.effectiveTo.trim(),
       })
       toast.success(
-        `Đã khởi tạo bản nháp (DRAFT) biểu mẫu ${created.formCode} v${created.versionNo}.`,
+        `Đã khởi tạo bản nháp biểu mẫu ${created.formCode} v${created.versionNo}.`,
       )
       onClose()
       navigate(`/catalog/templates/${created.id}`)
@@ -91,8 +91,8 @@ function CreateTemplateModalInner({ onClose }: { onClose: () => void }) {
     <Modal
       isOpen
       onClose={onClose}
-      title="Tạo phiên bản Biểu mẫu KSK mới (DRAFT)"
-      description="Biểu mẫu mới luôn khởi tạo ở trạng thái DRAFT để cho phép cấu hình bộ tham số lâm sàng trước khi Kích hoạt."
+      title="Tạo phiên bản Biểu mẫu KSK mới"
+      description="Biểu mẫu mới luôn khởi tạo ở trạng thái Bản nháp để cho phép cấu hình bộ tham số lâm sàng trước khi Kích hoạt."
       size="lg"
       preventClose={createMutation.isPending}
       footer={
@@ -110,7 +110,7 @@ function CreateTemplateModalInner({ onClose }: { onClose: () => void }) {
             variant="primary"
             isLoading={createMutation.isPending}
           >
-            Tạo bản nháp DRAFT
+            Tạo bản nháp
           </Button>
         </>
       }

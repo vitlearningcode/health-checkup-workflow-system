@@ -277,7 +277,7 @@ export function ReceptionPage() {
                     <TableHead>Người khám &amp; CCCD</TableHead>
                     <TableHead>Hình thức &amp; Gói khám</TableHead>
                     <TableHead className="text-right">Tổng chi phí</TableHead>
-                    <TableHead>Thanh toán</TableHead>
+                    <TableHead className="hidden 2xl:table-cell">Thanh toán</TableHead>
                     <TableHead>Trạng thái hồ sơ</TableHead>
                     <TableHead className="text-right">Thao tác</TableHead>
                   </TableRow>
@@ -312,30 +312,33 @@ export function ReceptionPage() {
                             {formatDateTime(item.registeredAt)}
                           </p>
                         </TableCell>
-                        <TableCell>
-                          <p className="font-medium text-slate-900">{item.patientFullName}</p>
-                          <p className="font-mono text-[11.5px] text-slate-500 tabular-nums">
+                        <TableCell className="max-w-[180px]">
+                          <p className="truncate font-medium text-slate-900">{item.patientFullName}</p>
+                          <p className="truncate font-mono text-[11.5px] text-slate-500 tabular-nums">
                             {item.citizenId}
-                            <span className="mx-1.5 text-slate-300">·</span>
+                            <span className="mx-1 text-slate-300">·</span>
                             {PATIENT_GENDER_LABELS[item.gender]}
-                            <span className="mx-1.5 text-slate-300">·</span>
-                            {formatDate(item.dateOfBirth)}
                           </p>
                         </TableCell>
-                        <TableCell className="max-w-[280px]">
+                        <TableCell className="max-w-[200px]">
                           <p className="truncate font-medium text-slate-800">
-                            {item.servicePackageName ?? 'Khám lẻ theo yêu cầu (ON_DEMAND)'}
+                            {item.servicePackageName ?? 'Khám lẻ theo yêu cầu'}
                           </p>
                           <p className="truncate text-[11.5px] text-slate-500">
                             {EXAM_MODE_LABELS[item.examMode]}
-                            <span className="mx-1.5 text-slate-300">·</span>
+                            <span className="mx-1 text-slate-300">·</span>
                             {EXAM_PURPOSE_LABELS[item.purposeType]}
                           </p>
                         </TableCell>
-                        <TableCell className="text-right font-mono text-[12.5px] font-semibold whitespace-nowrap text-slate-900 tabular-nums">
-                          {formatCurrencyVnd(item.totalAmount)}
+                        <TableCell className="text-right whitespace-nowrap">
+                          <p className="font-mono text-[12.5px] font-semibold text-slate-900 tabular-nums">
+                            {formatCurrencyVnd(item.totalAmount)}
+                          </p>
+                          <p className="text-[11px] font-medium text-slate-500 2xl:hidden">
+                            {CASE_BILLING_STATUS_LABELS[item.billingStatus]}
+                          </p>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden 2xl:table-cell">
                           <Badge
                             variant={getBillingStatusBadgeVariant(item.billingStatus)}
                             withDot
@@ -364,8 +367,8 @@ export function ReceptionPage() {
               </Table>
               <CardFooter>
                 <span className="tabular-nums">Hiển thị {cases.length} hồ sơ KSK</span>
-                <span className="font-mono text-[11px] text-slate-400">
-                  Mới nhất ở trên · /api/v1/exam-cases
+                <span className="text-[11px] text-slate-400">
+                  Mới nhất ở trên
                 </span>
               </CardFooter>
             </Card>

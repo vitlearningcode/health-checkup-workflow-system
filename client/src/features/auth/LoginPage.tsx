@@ -143,7 +143,7 @@ export function LoginPage() {
           </div>
 
           <div className="border-t border-[#E2E8F0] bg-[#FAFBFC] px-5 py-2.5 text-xs text-slate-600">
-            Xác thực Argon2id · Phân quyền 2 lớp RBAC &amp; GPHN chuyên khoa
+            Xác thực bảo mật · Phân quyền theo vai trò &amp; giấy phép hành nghề
           </div>
         </div>
       </div>

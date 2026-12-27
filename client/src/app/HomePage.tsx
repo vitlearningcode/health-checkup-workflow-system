@@ -82,7 +82,7 @@ export function HomePage() {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Vai trò RBAC (Lớp 1)</p>
+          <p className="text-xs text-slate-500">Vai trò hệ thống</p>
           <p className="mt-1 truncate text-[13.5px] font-semibold text-slate-900" title={roleNames}>
             {roleNames || 'Người dùng'}
           </p>
@@ -396,7 +396,7 @@ export function HomePage() {
                 to="/admin/users"
                 code="IAM · ACCOUNTS"
                 title="Tài khoản người dùng"
-                description="Khởi tạo tài khoản Argon2id, phân quyền 9 vai trò RBAC và khóa/mở tài khoản."
+                description="Khởi tạo tài khoản bảo mật, phân quyền 9 vai trò nghiệp vụ và khóa/mở tài khoản."
                 mode="ADMIN"
               />
               <QuickNavTile

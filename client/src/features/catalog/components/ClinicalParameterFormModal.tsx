@@ -228,7 +228,7 @@ function ClinicalParameterFormModalInner({
       title={
         isEditing
           ? `Sửa tham số lâm sàng — ${editingParam?.paramCode}`
-          : 'Thêm tham số lâm sàng vào Biểu mẫu DRAFT'
+          : 'Thêm tham số lâm sàng vào Bản nháp'
       }
       description="Tham số lâm sàng được gắn vào chuyên khoa lá để tự động sinh biểu mẫu khám động."
       size="xl"

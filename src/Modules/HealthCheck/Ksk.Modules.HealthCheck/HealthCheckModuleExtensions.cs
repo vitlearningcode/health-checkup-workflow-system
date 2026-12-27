@@ -53,9 +53,8 @@ public static class HealthCheckModuleExtensions
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
-        var connectionString = configuration.GetConnectionString("HealthCheckDb");
-        services.AddDbContext<HealthCheckDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        services.AddDbContext<HealthCheckDbContext>((sp, options) =>
+            options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("HealthCheckDb")));
 
         services.AddScoped<IAuditLogWriter, EfAuditLogWriter>();
         services.AddScoped<IExamTemplateRepository, EfExamTemplateRepository>();

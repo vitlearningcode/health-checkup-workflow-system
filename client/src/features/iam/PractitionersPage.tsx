@@ -356,7 +356,7 @@ export function PractitionersPage() {
             / <strong className="font-semibold text-slate-700">{stats.total}</strong> nhân sự hành nghề
           </span>
           <span className="font-mono text-[11.5px] text-slate-400">
-            IAM.PRACTITIONERS
+            Danh sách người hành nghề
           </span>
         </div>
       </Card>

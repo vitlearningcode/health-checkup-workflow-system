@@ -18,9 +18,8 @@ public static class BillingModuleExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("HealthCheckDb");
-        services.AddDbContext<BillingDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        services.AddDbContext<BillingDbContext>((sp, options) =>
+            options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("HealthCheckDb")));
 
         services.AddScoped<IPaymentRecordRepository, EfPaymentRecordRepository>();
         services.AddScoped<IBillingGateway, EfBillingGateway>();

@@ -197,7 +197,7 @@ function DiagnosticOrderResultDrawerInner({
     switch (order.resultDataType) {
       case 'NUMERIC': {
         if (validNumeric === null) {
-          setSubmitError('Dịch vụ định lượng (NUMERIC) bắt buộc nhập giá trị số hợp lệ.')
+          setSubmitError('Dịch vụ định lượng bắt buộc nhập giá trị số hợp lệ.')
           return
         }
         payloadNumeric = validNumeric
@@ -536,16 +536,16 @@ function DiagnosticOrderResultDrawerInner({
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-700">
-                  Chi tiết bảng thông số đa chỉ số (PANEL_JSON)
+                  Chi tiết bảng thông số đa chỉ số
                 </p>
                 <Badge
                   variant={panelHasAbnormal || criticalOverride ? 'danger' : 'active'}
                   withDot
                 >
                   {criticalOverride
-                    ? 'Nguy kịch (CRITICAL)'
+                    ? 'Nguy kịch'
                     : panelHasAbnormal
-                      ? 'Có chỉ số bất thường (ABNORMAL)'
+                      ? 'Có chỉ số bất thường'
                       : 'Tất cả bình thường'}
                 </Badge>
               </div>

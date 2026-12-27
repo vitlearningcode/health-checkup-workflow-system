@@ -104,7 +104,7 @@ export function TemplatesPage() {
     try {
       const cloned = await cloneMutation.mutateAsync(cloningTemplate.id)
       toast.success(
-        `Đã nhân bản sang phiên bản v${cloned.versionNo} (DRAFT) gồm ${cloned.parameters.length} chỉ tiêu.`,
+        `Đã nhân bản sang phiên bản v${cloned.versionNo} (Bản nháp) gồm ${cloned.parameters.length} chỉ tiêu.`,
       )
       setCloningTemplate(null)
       navigate(`/catalog/templates/${cloned.id}`)
@@ -120,7 +120,7 @@ export function TemplatesPage() {
     try {
       const activated = await activateMutation.mutateAsync(activatingTemplate.id)
       toast.success(
-        `Đã kích hoạt ${activated.formCode} v${activated.versionNo} sang trạng thái ACTIVE.`,
+        `Đã kích hoạt ${activated.formCode} v${activated.versionNo} sang trạng thái Đang áp dụng.`,
       )
       setActivatingTemplate(null)
     } catch (err: unknown) {
@@ -139,8 +139,8 @@ export function TemplatesPage() {
             Biểu mẫu &amp; Tham số Lâm sàng
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Quản lý vòng đời biểu mẫu pháp lý (DRAFT → ACTIVE → RETIRED) theo Thông tư
-            25/2026/TT-BYT.
+            Quản lý vòng đời biểu mẫu pháp lý (Bản nháp → Đang áp dụng → Ngừng áp dụng) theo Thông
+            tư 25/2026/TT-BYT.
           </p>
         </div>
 
@@ -151,7 +151,7 @@ export function TemplatesPage() {
             leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={() => setIsCreateOpen(true)}
           >
-            Tạo mẫu DRAFT
+            Tạo bản nháp
           </Button>
         )}
       </div>
@@ -165,19 +165,19 @@ export function TemplatesPage() {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Đang áp dụng (ACTIVE)</p>
+          <p className="text-xs text-slate-500">Đang áp dụng</p>
           <p className="mt-1 text-[15px] font-semibold text-emerald-700 tabular-nums">
             {counts.active}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Bản nháp (DRAFT)</p>
+          <p className="text-xs text-slate-500">Bản nháp</p>
           <p className="mt-1 text-[15px] font-semibold text-amber-700 tabular-nums">
             {counts.draft}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Ngừng áp dụng (RETIRED)</p>
+          <p className="text-xs text-slate-500">Ngừng áp dụng</p>
           <p className="mt-1 text-[15px] font-semibold text-slate-600 tabular-nums">
             {counts.retired}
           </p>
@@ -252,11 +252,11 @@ export function TemplatesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>MÃ BIỂU MẪU &amp; PHIÊN BẢN</TableHead>
-                  <TableHead>TIÊU ĐỀ &amp; CĂN CỨ PHÁP LÝ</TableHead>
-                  <TableHead>ĐỘ TUỔI · CHẾ ĐỘ KẾT LUẬN</TableHead>
-                  <TableHead className="text-right">CHỈ TIÊU</TableHead>
-                  <TableHead>HIỆU LỰC</TableHead>
+                  <TableHead>MÃ &amp; PHIÊN BẢN</TableHead>
+                  <TableHead>BIỂU MẪU &amp; CĂN CỨ</TableHead>
+                  <TableHead>ĐỘ TUỔI · CHẾ ĐỘ</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">CHỈ TIÊU</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">HIỆU LỰC</TableHead>
                   <TableHead>TRẠNG THÁI</TableHead>
                   <TableHead className="text-right">THAO TÁC</TableHead>
                 </TableRow>
@@ -266,7 +266,7 @@ export function TemplatesPage() {
                   <EmptyTableState
                     colSpan={7}
                     title="Chưa có phiên bản biểu mẫu nào"
-                    description="Thử thay đổi bộ lọc trạng thái hoặc khởi tạo mẫu DRAFT mới."
+                    description="Thử thay đổi bộ lọc trạng thái hoặc khởi tạo bản nháp mới."
                   />
                 ) : (
                   displayedTemplates.map((tpl) => (
@@ -275,12 +275,12 @@ export function TemplatesPage() {
                         <span className="font-mono text-xs font-semibold text-slate-900">
                           {tpl.formCode}
                         </span>
-                        <span className="mx-1.5 text-slate-300">·</span>
+                        <span className="mx-1 text-slate-300">·</span>
                         <span className="font-mono text-xs text-slate-500 tabular-nums">
                           v{tpl.versionNo}
                         </span>
                       </TableCell>
-                      <TableCell className="max-w-sm">
+                      <TableCell className="max-w-[240px]">
                         <p className="line-clamp-1 font-medium text-slate-900" title={tpl.title}>
                           {tpl.title}
                         </p>
@@ -288,7 +288,7 @@ export function TemplatesPage() {
                           {tpl.legalBasis}
                         </p>
                       </TableCell>
-                      <TableCell className="text-xs">
+                      <TableCell className="max-w-[180px] text-xs">
                         <p className="font-medium text-slate-800 tabular-nums">
                           {tpl.maxAgeYears !== null
                             ? `${tpl.minAgeYears}–${tpl.maxAgeYears} tuổi`
@@ -301,7 +301,7 @@ export function TemplatesPage() {
                       <TableCell className="text-right font-mono text-xs font-semibold text-slate-800 tabular-nums">
                         {tpl.parameterCount}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap font-mono text-xs text-slate-600 tabular-nums">
+                      <TableCell className="hidden whitespace-nowrap font-mono text-xs text-slate-600 tabular-nums 2xl:table-cell">
                         {formatDate(tpl.effectiveFrom)} →{' '}
                         {tpl.effectiveTo ? formatDate(tpl.effectiveTo) : 'Hiện hành'}
                       </TableCell>
@@ -357,8 +357,8 @@ export function TemplatesPage() {
             Hiển thị <strong className="font-semibold text-slate-700">{displayedTemplates.length}</strong>{' '}
             / <strong className="font-semibold text-slate-700">{counts.total}</strong> phiên bản biểu mẫu
           </span>
-          <span className="font-mono text-[11.5px] text-slate-400">
-            DRAFT → ACTIVE → RETIRED
+          <span className="text-[11.5px] text-slate-400">
+            Bản nháp → Đang áp dụng → Ngừng áp dụng
           </span>
         </div>
       </Card>
@@ -376,7 +376,7 @@ export function TemplatesPage() {
             onConfirm={handleConfirmClone}
             isLoading={cloneMutation.isPending}
             title="Nhân bản biểu mẫu sang phiên bản mới"
-            confirmText="Nhân bản sang DRAFT"
+            confirmText="Nhân bản sang Bản nháp"
             message={
               cloningTemplate ? (
                 <span>
@@ -384,7 +384,7 @@ export function TemplatesPage() {
                   <strong className="font-mono">{cloningTemplate.formCode}</strong> (v
                   {cloningTemplate.versionNo}) cùng toàn bộ{' '}
                   <strong>{cloningTemplate.parameterCount} chỉ tiêu lâm sàng</strong> sang phiên
-                  bản kế tiếp ở trạng thái <strong>DRAFT</strong> để bạn chỉnh sửa.
+                  bản kế tiếp ở trạng thái <strong>Bản nháp</strong> để bạn chỉnh sửa.
                 </span>
               ) : null
             }
@@ -405,12 +405,13 @@ export function TemplatesPage() {
                     Kích hoạt biểu mẫu{' '}
                     <strong className="font-mono">{activatingTemplate.formCode}</strong> phiên
                     bản <strong>v{activatingTemplate.versionNo}</strong> sang trạng thái{' '}
-                    <strong>ACTIVE</strong>?
+                    <strong>Đang áp dụng</strong>?
                   </p>
                   <p className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
-                    Lưu ý: Bản <strong>ACTIVE</strong> hiện tại cùng mã biểu mẫu sẽ tự động chuyển
-                    sang trạng thái <strong>RETIRED</strong>, cấu trúc tham số của bản mới sẽ khóa
-                    bất biến và thao tác được ghi nhận vào <strong>Audit Log</strong>.
+                    Lưu ý: Phiên bản <strong>Đang áp dụng</strong> hiện tại cùng mã biểu mẫu sẽ tự
+                    động chuyển sang trạng thái <strong>Ngừng áp dụng</strong>, cấu trúc tham số của
+                    bản mới sẽ khóa bất biến và thao tác được ghi nhận vào{' '}
+                    <strong>nhật ký kiểm toán</strong>.
                   </p>
                 </div>
               ) : null

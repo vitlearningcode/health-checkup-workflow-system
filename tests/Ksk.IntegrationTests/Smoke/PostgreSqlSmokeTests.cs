@@ -36,12 +36,12 @@ public sealed class PostgreSqlSmokeTests(PostgreSqlWebAppFixture fixture)
             """);
         Assert.True(triggerCount >= 9, $"Expected at least 9 triggers, found {triggerCount}.");
 
-        Assert.Equal(9, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM iam.user_accounts;"));
-        Assert.Equal(15, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM iam.specialties;"));
-        Assert.Equal(38, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM catalog.clinical_parameter_defs;"));
-        Assert.Equal(10, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM diagnostics.diagnostic_services;"));
-        Assert.Equal(5, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM catalog.service_packages;"));
-        Assert.Equal(7, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM ksk.exam_cases;"));
+        Assert.Equal(9, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM iam.user_accounts WHERE id::text LIKE '00000001-0000-4000-8000-%';"));
+        Assert.Equal(15, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM iam.specialties WHERE id::text LIKE '00000003-0000-4000-8000-%';"));
+        Assert.Equal(38, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM catalog.clinical_parameter_defs WHERE id::text LIKE '00000006-0000-4000-8000-%';"));
+        Assert.Equal(10, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM diagnostics.diagnostic_services WHERE id::text LIKE '00000007-0000-4000-8000-%';"));
+        Assert.Equal(5, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM catalog.service_packages WHERE id::text LIKE '00000008-0000-4000-8000-%';"));
+        Assert.Equal(7, await ExecuteScalarLongAsync(conn, "SELECT COUNT(*) FROM ksk.exam_cases WHERE id::text LIKE '00000014-0000-4000-8000-%';"));
     }
 
     [Theory]

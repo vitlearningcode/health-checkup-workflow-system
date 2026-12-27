@@ -4,6 +4,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { PageLoader } from '../shared/components/ui'
 import {
   CLINICAL_STATION_ALLOWED_ROLES,
+  CONCLUSIONS_ALLOWED_ROLES,
   DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
   VITALS_ALLOWED_ROLES,
 } from '../shared/constants/domain'
@@ -104,6 +105,11 @@ const InternalMedicineBatchPage = lazy(() =>
     default: m.InternalMedicineBatchPage,
   })),
 )
+const ConclusionsQueuePage = lazy(() =>
+  import('../features/conclusions/ConclusionsQueuePage').then((m) => ({
+    default: m.ConclusionsQueuePage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -153,6 +159,10 @@ export function AppRouter() {
 
             <Route element={<RoleGuard allowedRoles={DIAGNOSTIC_QUEUE_ALLOWED_ROLES} />}>
               <Route path="/diagnostics" element={<DiagnosticOrdersPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={CONCLUSIONS_ALLOWED_ROLES} />}>
+              <Route path="/conclusions" element={<ConclusionsQueuePage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

@@ -53,6 +53,7 @@ import axios from 'axios'
 import {
   downloadCorporateBatchErrorReportApi,
   downloadCorporateImportTemplateApi,
+  downloadCorporateSummaryReportApi,
 } from './api'
 import { CorporateCheckInDrawer } from './components/CorporateCheckInDrawer'
 import { CorporateContractFormModal } from './components/CorporateContractFormModal'
@@ -99,6 +100,7 @@ export function CorporateContractDetailPage() {
   const [isCancelBatchOpen, setIsCancelBatchOpen] = useState(false)
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false)
   const [isDownloadingErrorReport, setIsDownloadingErrorReport] = useState(false)
+  const [isExportingSummary, setIsExportingSummary] = useState(false)
 
   // Check-in queue state
   const [checkInSearch, setCheckInSearch] = useState('')
@@ -228,6 +230,21 @@ export function CorporateContractDetailPage() {
     }
   }
 
+  const handleExportSummaryReport = async () => {
+    if (!contract) {
+      return
+    }
+    setIsExportingSummary(true)
+    try {
+      await downloadCorporateSummaryReportApi(contract.id, contract.contractCode)
+      toast.success(`Đã xuất báo cáo tổng hợp khám đoàn ${contract.contractCode}.`)
+    } catch (err: unknown) {
+      toast.error(extractApiErrorMessage(err, 'Không thể xuất báo cáo tổng hợp đoàn.'))
+    } finally {
+      setIsExportingSummary(false)
+    }
+  }
+
   const handleConfirmCancelBatch = async () => {
     if (!batchJob) {
       return
@@ -253,7 +270,7 @@ export function CorporateContractDetailPage() {
     try {
       const committed = await commitBatchMutation.mutateAsync(batchJob.id)
       toast.success(
-        `Đã xác nhận Import thành công ${committed.importedRows} hồ sơ công nợ đoàn (REGISTERED).`,
+        `Đã xác nhận nhập thành công ${committed.importedRows} hồ sơ công nợ đoàn (chờ tiếp đón).`,
       )
       setActiveTab('checkin')
     } catch (err: unknown) {
@@ -311,14 +328,25 @@ export function CorporateContractDetailPage() {
           </p>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          leftIcon={<Edit2 className="h-3.5 w-3.5" />}
-          onClick={() => setIsEditOpen(true)}
-        >
-          Sửa hợp đồng
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            isLoading={isExportingSummary}
+            leftIcon={<FileSpreadsheet className="h-3.5 w-3.5" />}
+            onClick={() => void handleExportSummaryReport()}
+          >
+            Xuất báo cáo tổng hợp (.xlsx)
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Edit2 className="h-3.5 w-3.5" />}
+            onClick={() => setIsEditOpen(true)}
+          >
+            Sửa hợp đồng
+          </Button>
+        </div>
       </div>
 
       {/* Unified 4-cell Summary Strip */}
@@ -387,7 +415,7 @@ export function CorporateContractDetailPage() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Tải lên &amp; Kiểm tra Danh sách Nhân sự (ClosedXML)</CardTitle>
+                <CardTitle>Tải lên &amp; Kiểm tra Danh sách Nhân sự</CardTitle>
                 <CardDescription>
                   Hệ thống tự kiểm tra mã băm SHA-256 chống tải trùng, chuẩn CCCD 12 số, độ tuổi và
                   giới tính trước khi cho phép Commit.
@@ -713,8 +741,8 @@ export function CorporateContractDetailPage() {
               }
               options={[
                 { value: 'all', label: 'Tất cả nhân sự đoàn' },
-                { value: 'pending', label: 'Chưa check-in (REGISTERED)' },
-                { value: 'checked_in', label: 'Đã check-in (Đang/Đã khám)' },
+                { value: 'pending', label: 'Chưa tiếp đón' },
+                { value: 'checked_in', label: 'Đã tiếp đón (Đang/Đã khám)' },
               ]}
             />
           </div>

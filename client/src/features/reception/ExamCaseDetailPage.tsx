@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Ban, History, ScrollText } from 'lucide-react'
+import { ArrowLeft, Ban, ClipboardCheck, Download, History, ScrollText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useParams } from 'react-router-dom'
@@ -28,16 +28,19 @@ import {
 import {
   AUDIT_LOGS_ALLOWED_ROLES,
   CASE_BILLING_STATUS_LABELS,
+  CONCLUSIONS_ALLOWED_ROLES,
   DIAGNOSTIC_CATEGORY_LABELS,
   DIAGNOSTIC_ORDER_STATUS_LABELS,
   EXAM_CASE_STATUS_LABELS,
   EXAM_MODE_LABELS,
   EXAM_PURPOSE_LABELS,
+  MAU03_PDF_ALLOWED_ROLES,
   PATIENT_GENDER_LABELS,
   PATIENT_HISTORY_ALLOWED_ROLES,
   STATION_ORDER_SOURCE_LABELS,
   STATION_STATUS_LABELS,
   getBillingStatusBadgeVariant,
+  getCitizenIdTypeLabel,
   getDiagnosticOrderStatusBadgeVariant,
   getExamCaseStatusBadgeVariant,
   getStationStatusBadgeVariant,
@@ -45,6 +48,7 @@ import {
 } from '../../shared/constants/domain'
 import { cn } from '../../shared/utils/cn'
 import { formatCurrencyVnd, formatDate, formatDateTime } from '../../shared/utils/format'
+import { downloadMau03Pdf } from '../conclusions/api'
 import { CaseAuditLogsDrawer } from '../conclusions/components/CaseAuditLogsDrawer'
 import { useCancelExamCaseMutation, useExamCaseDetailQuery } from './hooks'
 import {
@@ -70,6 +74,7 @@ export function ExamCaseDetailPage() {
   const [showAllQuestions, setShowAllQuestions] = useState(false)
   const [isCancelOpen, setIsCancelOpen] = useState(false)
   const [isAuditOpen, setIsAuditOpen] = useState(false)
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
 
   const {
@@ -128,6 +133,25 @@ export function ExamCaseDetailPage() {
     (examCase.status === 'REGISTERED' || examCase.status === 'IN_PROGRESS')
   const canViewHistory = hasAnyRole(PATIENT_HISTORY_ALLOWED_ROLES)
   const canViewAudit = hasAnyRole(AUDIT_LOGS_ALLOWED_ROLES)
+  const canOpenConclusion =
+    hasAnyRole(CONCLUSIONS_ALLOWED_ROLES) &&
+    (examCase.status === 'READY_FOR_CONCLUSION' ||
+      examCase.status === 'AMENDED' ||
+      examCase.status === 'CONCLUDED_LOCKED')
+  const canDownloadPdf =
+    hasAnyRole(MAU03_PDF_ALLOWED_ROLES) && examCase.status === 'CONCLUDED_LOCKED'
+
+  const handleDownloadPdf = async () => {
+    setIsDownloadingPdf(true)
+    try {
+      await downloadMau03Pdf(examCase.id, { caseCode: examCase.caseCode, mode: 'download' })
+      toast.success(`Đã tải Giấy KSK (PDF Mẫu 03) của hồ sơ ${examCase.caseCode}.`)
+    } catch (err: unknown) {
+      toast.error(extractApiErrorMessage(err, 'Không thể tải PDF Giấy khám sức khỏe.'))
+    } finally {
+      setIsDownloadingPdf(false)
+    }
+  }
 
   const handleOpenCancel = () => {
     setCancelError(null)
@@ -182,6 +206,26 @@ export function ExamCaseDetailPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {canOpenConclusion && (
+            <Link
+              to={`/conclusions/${examCase.id}`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#0F766E] bg-[#0F766E] px-3 text-[13px] font-medium text-white transition-colors hover:border-[#115E59] hover:bg-[#115E59]"
+            >
+              <ClipboardCheck className="h-3.5 w-3.5" />
+              Mở bàn Kết luận
+            </Link>
+          )}
+          {canDownloadPdf && (
+            <Button
+              variant="outline"
+              size="sm"
+              isLoading={isDownloadingPdf}
+              leftIcon={<Download className="h-3.5 w-3.5" />}
+              onClick={() => void handleDownloadPdf()}
+            >
+              Tải PDF Mẫu 03
+            </Button>
+          )}
           {canViewHistory && (
             <Link
               to={`/patients/${examCase.patientId}/history`}
@@ -223,7 +267,7 @@ export function ExamCaseDetailPage() {
       {/* Unified 4-cell Summary Strip */}
       <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-md border border-[#E2E8F0] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         <div className="px-4 py-3">
-          <p className="text-xs text-slate-500">Giá gói khám (snapshot)</p>
+          <p className="text-xs text-slate-500">Giá gói khám</p>
           <p className="mt-1 font-mono text-[15px] font-semibold text-slate-900 tabular-nums">
             {formatCurrencyVnd(examCase.packagePriceSnapshot)}
           </p>
@@ -253,8 +297,8 @@ export function ExamCaseDetailPage() {
         <Card className="lg:col-span-5">
           <CardHeader>
             <div>
-              <CardTitle>Thông tin hành chính (Snapshot)</CardTitle>
-              <CardDescription>Bản chụp pháp lý tại thời điểm lập hồ sơ</CardDescription>
+              <CardTitle>Thông tin hành chính</CardTitle>
+              <CardDescription>Bản lưu pháp lý tại thời điểm lập hồ sơ</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -265,7 +309,9 @@ export function ExamCaseDetailPage() {
                   <dd className="font-semibold text-slate-900">{snapshot.fullName}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 px-4 py-2">
-                  <dt className="text-slate-500">Định danh ({snapshot.citizenIdType})</dt>
+                  <dt className="text-slate-500">
+                    Định danh ({getCitizenIdTypeLabel(snapshot.citizenIdType)})
+                  </dt>
                   <dd className="font-mono font-medium text-slate-900 tabular-nums">
                     {snapshot.citizenId}
                   </dd>
@@ -488,7 +534,7 @@ export function ExamCaseDetailPage() {
               <TableHead>Chuyên khoa</TableHead>
               <TableHead>Nguồn chỉ định</TableHead>
               <TableHead>Bắt buộc / Miễn khám</TableHead>
-              <TableHead className="text-right">Đơn giá (Snapshot)</TableHead>
+              <TableHead className="text-right">Đơn giá</TableHead>
               <TableHead>Trạng thái</TableHead>
             </TableRow>
           </TableHeader>
@@ -551,7 +597,7 @@ export function ExamCaseDetailPage() {
               <TableHead>Dịch vụ CLS</TableHead>
               <TableHead>Nhóm · Nguồn</TableHead>
               <TableHead>Khoảng tham chiếu</TableHead>
-              <TableHead className="text-right">Đơn giá (Snapshot)</TableHead>
+              <TableHead className="text-right">Đơn giá</TableHead>
               <TableHead>Trạng thái</TableHead>
             </TableRow>
           </TableHeader>
@@ -602,7 +648,7 @@ export function ExamCaseDetailPage() {
         isOpen={isCancelOpen}
         onClose={() => setIsCancelOpen(false)}
         title={`Hủy hồ sơ ${examCase.caseCode}`}
-        description="Thao tác hủy hồ sơ sẽ được ghi vào nhật ký kiểm toán bất biến (audit log)."
+        description="Thao tác hủy hồ sơ sẽ được ghi vào nhật ký hoạt động bất biến."
         size="md"
         preventClose={cancelMutation.isPending}
         footer={

@@ -1,7 +1,9 @@
 import {
   Activity,
+  BarChart3,
   Building2,
   ChevronRight,
+  ClipboardCheck,
   ClipboardPlus,
   FileText,
   FlaskConical,
@@ -25,10 +27,12 @@ import {
   useTemplateDetailQuery,
 } from '../features/catalog/hooks'
 import { useCorporateContractDetailQuery } from '../features/corporate/hooks'
-import { useExamCaseDetailQuery } from '../features/reception/hooks'
+import { useExamCaseDetailQuery, usePatientDetailQuery } from '../features/reception/hooks'
 import { Badge } from '../shared/components/ui'
 import {
   CLINICAL_STATION_ALLOWED_ROLES,
+  CONCLUSIONS_ALLOWED_ROLES,
+  DASHBOARD_ALLOWED_ROLES,
   DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
   VITALS_ALLOWED_ROLES,
   getRoleLabel,
@@ -107,6 +111,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: <Microscope className="h-4 w-4" />,
         allowedRoles: DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
       },
+      {
+        to: '/conclusions',
+        label: 'Bác sĩ Kết luận',
+        icon: <ClipboardCheck className="h-4 w-4" />,
+        allowedRoles: CONCLUSIONS_ALLOWED_ROLES,
+      },
     ],
   },
   {
@@ -136,17 +146,24 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: 'QUẢN TRỊ',
-    adminOnly: true,
     items: [
+      {
+        to: '/dashboard',
+        label: 'Tổng quan vận hành',
+        icon: <BarChart3 className="h-4 w-4" />,
+        allowedRoles: DASHBOARD_ALLOWED_ROLES,
+      },
       {
         to: '/admin/users',
         label: 'Tài khoản',
         icon: <Users className="h-4 w-4" />,
+        allowedRoles: ['ADMIN'],
       },
       {
         to: '/admin/practitioners',
         label: 'Nhân sự hành nghề',
         icon: <UserCheck className="h-4 w-4" />,
+        allowedRoles: ['ADMIN'],
       },
     ],
   },
@@ -176,11 +193,16 @@ export function AppLayout() {
   const contractMatch = useMatch('/corporate-contracts/:id')
   const clinicalStationMatch = useMatch('/clinical-stations/:caseId/stations/:stationId')
   const internalMedicineMatch = useMatch('/clinical-stations/:caseId/internal-medicine')
+  const conclusionReviewMatch = useMatch('/conclusions/:caseId')
+  const patientHistoryMatch = useMatch('/patients/:patientId/history')
 
   const templateDetailQuery = useTemplateDetailQuery(templateMatch?.params.id)
   const packageDetailQuery = useServicePackageDetailQuery(packageMatch?.params.id)
-  const examCaseDetailQuery = useExamCaseDetailQuery(examCaseMatch?.params.id)
+  const examCaseDetailQuery = useExamCaseDetailQuery(
+    examCaseMatch?.params.id ?? conclusionReviewMatch?.params.caseId,
+  )
   const contractDetailQuery = useCorporateContractDetailQuery(contractMatch?.params.id)
+  const patientDetailQuery = usePatientDetailQuery(patientHistoryMatch?.params.patientId)
 
   const visibleGroups = NAV_GROUPS.filter((group) => !group.adminOnly || isAdmin)
     .map((group) => ({
@@ -236,6 +258,29 @@ export function AppLayout() {
       ]
     }
 
+    if (conclusionReviewMatch) {
+      const c = examCaseDetailQuery.data
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Bác sĩ Kết luận', to: '/conclusions' },
+        {
+          label: c ? c.caseCode : 'Rà soát hồ sơ',
+          mono: Boolean(c),
+        },
+      ]
+    }
+
+    if (patientHistoryMatch) {
+      const p = patientDetailQuery.data
+      return [
+        { label: 'Vận hành KSK' },
+        { label: 'Lịch sử KSK bệnh nhân' },
+        {
+          label: p ? p.fullName : 'Chi tiết lịch sử',
+        },
+      ]
+    }
+
     if (templateMatch) {
       const tpl = templateDetailQuery.data
       return [
@@ -279,6 +324,10 @@ export function AppLayout() {
         return [{ label: 'Vận hành KSK' }, { label: 'Khám chuyên khoa' }]
       case '/diagnostics':
         return [{ label: 'Vận hành KSK' }, { label: 'Cận lâm sàng' }]
+      case '/conclusions':
+        return [{ label: 'Vận hành KSK' }, { label: 'Bác sĩ Kết luận' }]
+      case '/dashboard':
+        return [{ label: 'Quản trị' }, { label: 'Tổng quan vận hành' }]
       case '/catalog/specialties':
         return [{ label: 'Danh mục' }, { label: 'Chuyên khoa & Giá lẻ' }]
       case '/catalog/diagnostic-services':
@@ -302,6 +351,9 @@ export function AppLayout() {
     contractDetailQuery.data,
     clinicalStationMatch,
     internalMedicineMatch,
+    conclusionReviewMatch,
+    patientHistoryMatch,
+    patientDetailQuery.data,
     templateMatch,
     templateDetailQuery.data,
     packageMatch,

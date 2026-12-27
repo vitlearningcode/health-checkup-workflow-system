@@ -59,17 +59,17 @@ export type DiagnosticResultDataType = (typeof DIAGNOSTIC_RESULT_DATA_TYPES)[num
 export const DIAGNOSTIC_RESULT_DATA_TYPE_LABELS: Record<DiagnosticResultDataType, string> = {
   NUMERIC: 'Định lượng (Số)',
   TEXT: 'Mô tả / Nhận định (Văn bản)',
-  ENUM: 'Danh mục chọn (Enum)',
-  PANEL_JSON: 'Bảng đa thông số (Panel JSON)',
+  ENUM: 'Danh mục lựa chọn',
+  PANEL_JSON: 'Bảng đa thông số',
 }
 
 export const TEMPLATE_STATUSES = ['DRAFT', 'ACTIVE', 'RETIRED'] as const
 export type TemplateStatus = (typeof TEMPLATE_STATUSES)[number]
 
 export const TEMPLATE_STATUS_LABELS: Record<TemplateStatus, string> = {
-  DRAFT: 'Bản nháp (DRAFT)',
-  ACTIVE: 'Đang áp dụng (ACTIVE)',
-  RETIRED: 'Ngừng áp dụng (RETIRED)',
+  DRAFT: 'Bản nháp',
+  ACTIVE: 'Đang áp dụng',
+  RETIRED: 'Ngừng áp dụng',
 }
 
 export const CONCLUSION_MODES = [
@@ -100,10 +100,10 @@ export const CLINICAL_PARAMETER_DATA_TYPES = [
 export type ClinicalParameterDataType = (typeof CLINICAL_PARAMETER_DATA_TYPES)[number]
 
 export const CLINICAL_PARAMETER_DATA_TYPE_LABELS: Record<ClinicalParameterDataType, string> = {
-  NUMERIC: 'Số định lượng (NUMERIC)',
-  TEXT: 'Văn bản mô tả (TEXT)',
-  BOOLEAN: 'Đúng / Sai (BOOLEAN)',
-  ENUM: 'Danh mục lựa chọn (ENUM)',
+  NUMERIC: 'Số định lượng',
+  TEXT: 'Văn bản mô tả',
+  BOOLEAN: 'Đúng / Sai',
+  ENUM: 'Danh mục lựa chọn',
 }
 
 export const APPLICABLE_GENDERS = ['ALL', 'MALE', 'FEMALE'] as const
@@ -153,7 +153,7 @@ export type CitizenIdType = (typeof CITIZEN_ID_TYPES)[number]
 export const CITIZEN_ID_TYPE_LABELS: Record<CitizenIdType, string> = {
   CCCD: 'CCCD (12 số)',
   PERSONAL_ID: 'Số định danh cá nhân (12 số)',
-  PASSPORT: 'Hộ chiếu (Passport)',
+  PASSPORT: 'Hộ chiếu',
 }
 
 export const PATIENT_GENDERS = ['MALE', 'FEMALE'] as const
@@ -202,7 +202,7 @@ export const EXAM_CASE_STATUS_LABELS: Record<ExamCaseStatus, string> = {
   REGISTERED: 'Đã tiếp nhận',
   IN_PROGRESS: 'Đang khám',
   READY_FOR_CONCLUSION: 'Chờ kết luận',
-  CONCLUDED_LOCKED: 'Đã kết luận (Khóa)',
+  CONCLUDED_LOCKED: 'Đã khóa sổ',
   AMENDED: 'Đang đính chính',
   CANCELLED: 'Đã hủy',
 }
@@ -447,10 +447,10 @@ export type ClinicalAbnormalFlag = (typeof CLINICAL_ABNORMAL_FLAGS)[number]
 
 export const CLINICAL_ABNORMAL_FLAG_LABELS: Record<ClinicalAbnormalFlag, string> = {
   NORMAL: 'Bình thường',
-  LOW: 'Thấp (LOW)',
-  HIGH: 'Cao (HIGH)',
-  ABNORMAL: 'Bất thường',
-  CRITICAL: 'Nguy kịch',
+  LOW: '↓ Thấp',
+  HIGH: '↑ Cao',
+  ABNORMAL: '! Bất thường',
+  CRITICAL: '!! Nguy kịch',
 }
 
 export function getAbnormalFlagBadgeVariant(flag: string): SemanticBadgeVariant {
@@ -476,6 +476,152 @@ export const HEALTH_CLASSIFICATION_LABELS: Record<HealthClassification, string> 
   3: 'Loại III',
   4: 'Loại IV',
   5: 'Loại V',
+}
+
+export const HEALTH_CLASSIFICATION_DESCRIPTIONS: Record<HealthClassification, string> = {
+  1: 'Rất khỏe',
+  2: 'Khỏe',
+  3: 'Trung bình',
+  4: 'Yếu',
+  5: 'Rất yếu',
+}
+
+export const HEALTH_CLASSIFICATION_FULL_LABELS: Record<HealthClassification, string> = {
+  1: 'Loại I — Rất khỏe',
+  2: 'Loại II — Khỏe',
+  3: 'Loại III — Trung bình',
+  4: 'Loại IV — Yếu',
+  5: 'Loại V — Rất yếu',
+}
+
+export function getHealthClassificationBadgeVariant(
+  classification: number | null | undefined,
+): SemanticBadgeVariant {
+  switch (classification) {
+    case 1:
+    case 2:
+      return 'teal'
+    case 3:
+      return 'neutral'
+    case 4:
+      return 'draft'
+    case 5:
+      return 'danger'
+    default:
+      return 'neutral'
+  }
+}
+
+export function formatConclusionVersionLabel(versionNo: number): string {
+  return versionNo <= 1 ? 'Phiên bản 1' : `Bản đính chính ${versionNo}`
+}
+
+export function getExamCaseStatusLabel(status: string): string {
+  return status in EXAM_CASE_STATUS_LABELS
+    ? EXAM_CASE_STATUS_LABELS[status as ExamCaseStatus]
+    : 'Không xác định'
+}
+
+export function getExamPurposeLabel(purpose: string): string {
+  return purpose in EXAM_PURPOSE_LABELS
+    ? EXAM_PURPOSE_LABELS[purpose as ExamPurposeType]
+    : 'Khám sức khỏe'
+}
+
+export function getExamModeLabel(mode: string): string {
+  return mode in EXAM_MODE_LABELS ? EXAM_MODE_LABELS[mode as ExamMode] : 'Khám cá nhân'
+}
+
+export function getStationOrderSourceLabel(source: string): string {
+  return source in STATION_ORDER_SOURCE_LABELS
+    ? STATION_ORDER_SOURCE_LABELS[source as StationOrderSource]
+    : 'Chỉ định khám'
+}
+
+export function getStationStatusLabel(status: string): string {
+  return status in STATION_STATUS_LABELS
+    ? STATION_STATUS_LABELS[status as StationStatus]
+    : 'Đang chờ'
+}
+
+export function getDiagnosticOrderStatusLabel(status: string): string {
+  return status in DIAGNOSTIC_ORDER_STATUS_LABELS
+    ? DIAGNOSTIC_ORDER_STATUS_LABELS[status as DiagnosticOrderStatus]
+    : 'Đang chờ'
+}
+
+export function getDiagnosticCategoryLabel(category: string | null | undefined): string {
+  if (!category) {
+    return 'Cận lâm sàng'
+  }
+  return category in DIAGNOSTIC_CATEGORY_LABELS
+    ? DIAGNOSTIC_CATEGORY_LABELS[category as DiagnosticCategory]
+    : category
+}
+
+export function getCitizenIdTypeLabel(type: string | null | undefined): string {
+  if (!type) {
+    return 'CCCD'
+  }
+  return type in CITIZEN_ID_TYPE_LABELS ? CITIZEN_ID_TYPE_LABELS[type as CitizenIdType] : type
+}
+
+export function getClinicalSourceTypeLabel(sourceType: string): string {
+  switch (sourceType) {
+    case 'VITAL_SIGNS':
+      return 'Thể lực & Sinh hiệu'
+    case 'CLINICAL_STATION':
+    case 'CLINICAL_OBSERVATION':
+      return 'Khám chuyên khoa'
+    case 'DIAGNOSTIC_ORDER':
+      return 'Cận lâm sàng'
+    default:
+      return 'Hồ sơ khám'
+  }
+}
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  CREATE_CASE: 'Tiếp nhận hồ sơ khám',
+  REGISTER_INDIVIDUAL_CASE: 'Tiếp nhận hồ sơ khám cá nhân',
+  CANCEL_CASE: 'Hủy hồ sơ khám',
+  CONFIRM_PAYMENT: 'Xác nhận thanh toán đầu vào',
+  CONFIRM_GATEKEEPING_PAYMENT: 'Xác nhận thanh toán đầu vào',
+  CHECK_IN: 'Tiếp đón ngày khám đoàn',
+  CHECK_IN_CORPORATE_CASE: 'Tiếp đón ngày khám đoàn',
+  COMMIT_CORPORATE_BATCH_IMPORT: 'Nhập danh sách nhân sự khám đoàn',
+  CANCEL_BATCH_IMPORT: 'Hủy lô danh sách khám đoàn',
+  UPDATE_VITAL_SIGNS: 'Cập nhật thể lực & sinh hiệu',
+  AMEND_VITAL_SIGNS: 'Đính chính thể lực & sinh hiệu',
+  AMEND_STATION_EXAM: 'Cập nhật kết quả khám chuyên khoa',
+  EXEMPT_STATION: 'Miễn khám chuyên khoa',
+  REOPEN_STATION: 'Mở lại trạm khám chuyên khoa',
+  ADD_SUPPLEMENTAL_SERVICE: 'Thêm chỉ định bổ sung',
+  ENTER_DIAGNOSTIC_RESULT: 'Trả kết quả cận lâm sàng',
+  UPDATE_DIAGNOSTIC_RESULT: 'Cập nhật kết quả cận lâm sàng',
+  CANCEL_DIAGNOSTIC_ORDER: 'Hủy phiếu cận lâm sàng',
+  CONCLUDE_CASE: 'Chốt kết luận & khóa sổ hồ sơ',
+  OPEN_AMENDMENT: 'Mở đính chính hồ sơ',
+  CONCLUDE_AMENDMENT: 'Chốt bản đính chính & khóa sổ',
+  TEMPLATE_ACTIVATED: 'Kích hoạt biểu mẫu khám',
+}
+
+export function getAuditActionLabel(action: string): string {
+  return AUDIT_ACTION_LABELS[action] ?? 'Cập nhật hồ sơ nghiệp vụ'
+}
+
+export const AUDIT_ENTITY_LABELS: Record<string, string> = {
+  exam_cases: 'Hồ sơ khám',
+  vital_signs: 'Thể lực & Sinh hiệu',
+  station_executions: 'Trạm khám chuyên khoa',
+  diagnostic_orders: 'Phiếu cận lâm sàng',
+  conclusion_versions: 'Phiên bản kết luận',
+  payment_transactions: 'Giao dịch thanh toán',
+  batch_import_jobs: 'Lô nhập danh sách đoàn',
+  exam_template_versions: 'Phiên bản biểu mẫu',
+}
+
+export function getAuditEntityLabel(entityName: string): string {
+  return AUDIT_ENTITY_LABELS[entityName] ?? 'Dữ liệu hồ sơ'
 }
 
 export const VITALS_ALLOWED_ROLES: readonly KskRole[] = [
@@ -506,4 +652,51 @@ export const DIAGNOSTIC_RESULT_EDIT_ROLES: readonly KskRole[] = [
   'LAB_TECH',
   'DIAGNOSTIC_DOCTOR',
   'ADMIN',
+]
+
+// ===== Phase 4: Conclusions, Amendments, PDF, History & Management Dashboard =====
+
+export const CONCLUSIONS_ALLOWED_ROLES: readonly KskRole[] = [
+  'CONCLUDING_DOCTOR',
+  'CLINICAL_DIRECTOR',
+  'ADMIN',
+]
+
+export const AUDIT_LOGS_ALLOWED_ROLES: readonly KskRole[] = [
+  'ADMIN',
+  'CLINICAL_DIRECTOR',
+  'CONCLUDING_DOCTOR',
+  'RECEPTIONIST',
+]
+
+export const MAU03_PDF_ALLOWED_ROLES: readonly KskRole[] = [
+  'ADMIN',
+  'CLINICAL_DIRECTOR',
+  'CONCLUDING_DOCTOR',
+  'RECEPTIONIST',
+]
+
+export const PATIENT_HISTORY_ALLOWED_ROLES: readonly KskRole[] = [
+  'RECEPTIONIST',
+  'ADMIN',
+  'NURSE',
+  'SPECIALTY_DOCTOR',
+  'CONCLUDING_DOCTOR',
+  'CLINICAL_DIRECTOR',
+]
+
+export const CORPORATE_SUMMARY_EXPORT_ALLOWED_ROLES: readonly KskRole[] = [
+  'ADMIN',
+  'RECEPTIONIST',
+  'CLINICAL_DIRECTOR',
+  'CONCLUDING_DOCTOR',
+  'CASHIER',
+]
+
+export const DASHBOARD_ALLOWED_ROLES: readonly KskRole[] = [
+  'ADMIN',
+  'CLINICAL_DIRECTOR',
+  'CONCLUDING_DOCTOR',
+  'RECEPTIONIST',
+  'CASHIER',
 ]

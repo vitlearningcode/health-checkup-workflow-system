@@ -26,6 +26,7 @@ import {
   MAU03_PDF_ALLOWED_ROLES,
   PATIENT_GENDER_LABELS,
   formatConclusionVersionLabel,
+  formatRuntimeClinicalText,
   getCitizenIdTypeLabel,
   getExamCaseStatusBadgeVariant,
   getExamCaseStatusLabel,
@@ -278,7 +279,7 @@ export function PatientExamHistoryPage() {
                           </p>
                         ) : item.abnormalSummaries.length > 0 ? (
                           <p className="line-clamp-2 text-[#BE123C]">
-                            {item.abnormalSummaries.join('; ')}
+                            {item.abnormalSummaries.map(formatRuntimeClinicalText).join('; ')}
                           </p>
                         ) : (
                           <span className="text-slate-400">Không ghi nhận bất thường</span>

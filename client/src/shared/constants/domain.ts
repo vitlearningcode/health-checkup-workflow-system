@@ -580,6 +580,26 @@ export function getClinicalSourceTypeLabel(sourceType: string): string {
   }
 }
 
+const RUNTIME_ENUM_REPLACEMENTS: readonly [RegExp, string][] = [
+  [/\(HIGH\)/g, '(↑ Cao)'],
+  [/\(LOW\)/g, '(↓ Thấp)'],
+  [/\(ABNORMAL\)/g, '(! Bất thường)'],
+  [/\(CRITICAL\)/g, '(!! Nguy kịch)'],
+  [/\(REGISTERED\)/g, '(Đã tiếp nhận)'],
+  [/\(IN_PROGRESS\)/g, '(Đang khám)'],
+  [/\(READY_FOR_CONCLUSION\)/g, '(Chờ kết luận)'],
+  [/\(CONCLUDED_LOCKED\)/g, '(Đã khóa sổ)'],
+  [/\(AMENDED\)/g, '(Đang đính chính)'],
+]
+
+export function formatRuntimeClinicalText(text: string): string {
+  let result = text
+  for (const [pattern, replacement] of RUNTIME_ENUM_REPLACEMENTS) {
+    result = result.replace(pattern, replacement)
+  }
+  return result
+}
+
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE_CASE: 'Tiếp nhận hồ sơ khám',
   REGISTER_INDIVIDUAL_CASE: 'Tiếp nhận hồ sơ khám cá nhân',

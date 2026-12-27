@@ -90,8 +90,8 @@ export function CorporateContractsPage() {
             Hợp đồng Khám đoàn &amp; Check-in
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Quản lý hợp đồng doanh nghiệp, import danh sách nhân sự Excel (ClosedXML) và vận hành
-            quầy Check-in ngày khám.
+            Quản lý hợp đồng doanh nghiệp, nhập danh sách nhân sự Excel và vận hành quầy tiếp đón
+            ngày khám.
           </p>
         </div>
 

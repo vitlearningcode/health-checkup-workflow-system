@@ -3,6 +3,7 @@ import { Alert, Button, Modal, PageLoader } from '../../../shared/components/ui'
 import {
   HEALTH_CLASSIFICATION_LABELS,
   formatConclusionVersionLabel,
+  formatRuntimeClinicalText,
   getAuditActionLabel,
   getAuditEntityLabel,
   getExamCaseStatusLabel,
@@ -115,7 +116,7 @@ function AuditLogItem({ log }: { log: ExamCaseAuditLogDto }) {
 
         {log.reason && log.reason.trim() !== '' && (
           <p className="rounded-sm bg-[#FAFBFC] px-2.5 py-1.5 text-xs leading-relaxed text-slate-700">
-            {log.reason}
+            {formatRuntimeClinicalText(log.reason)}
           </p>
         )}
 

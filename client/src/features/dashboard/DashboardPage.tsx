@@ -97,8 +97,13 @@ export function DashboardPage() {
     contractId: contractId || undefined,
   })
 
-  // Only call /api/v1/corporate-contracts for authorized roles to prevent 403
+  // Only call /api/v1/corporate-contracts for authorized roles to prevent 403;
+  // for other dashboard roles, keep an unfiltered overview query so the contract dropdown stays complete.
   const contractsQuery = useCorporateContractsQuery(undefined, canManageContracts)
+  const unfilteredOverviewQuery = useManagementDashboardOverviewQuery(
+    { fromDate, toDate },
+    !canManageContracts,
+  )
 
   const contractOptions = useMemo(() => {
     if (canManageContracts && contractsQuery.data) {
@@ -107,11 +112,20 @@ export function DashboardPage() {
         label: `${c.contractCode} — ${c.companyName}`,
       }))
     }
-    return (overviewQuery.data?.corporateContractsProgress ?? []).map((c) => ({
+    const sourceList =
+      unfilteredOverviewQuery.data?.corporateContractsProgress ??
+      overviewQuery.data?.corporateContractsProgress ??
+      []
+    return sourceList.map((c) => ({
       value: c.contractId,
       label: `${c.contractCode} — ${c.companyName}`,
     }))
-  }, [canManageContracts, contractsQuery.data, overviewQuery.data?.corporateContractsProgress])
+  }, [
+    canManageContracts,
+    contractsQuery.data,
+    unfilteredOverviewQuery.data?.corporateContractsProgress,
+    overviewQuery.data?.corporateContractsProgress,
+  ])
 
   const applyPreset = (preset: RangePreset) => {
     const next = getPresetDates(preset)

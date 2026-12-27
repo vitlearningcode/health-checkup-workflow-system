@@ -848,8 +848,8 @@ export function CorporateContractDetailPage() {
                 <span className="tabular-nums">
                   Hiển thị {checkInQueue.length} nhân sự hợp đồng {contract.contractCode}
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
-                  CONTRACT_DEBT · /check-in-queue
+                <span className="text-xs text-slate-500">
+                  Công nợ hợp đồng đoàn
                 </span>
               </CardFooter>
             </Card>

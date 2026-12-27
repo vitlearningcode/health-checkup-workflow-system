@@ -32,7 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={id}
           required={required}
           className={cn(
-            'h-8.5 w-full rounded-md border bg-white px-3 text-[13px] text-slate-900 transition-colors placeholder:text-slate-400 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+            'h-8.5 w-full rounded-md border bg-white px-3 text-[13px] text-slate-900 transition-colors placeholder:text-slate-500 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
             error
               ? 'border-red-400 focus:border-red-600 focus:ring-red-600/15'
               : 'border-[#E2E8F0]',

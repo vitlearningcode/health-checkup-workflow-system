@@ -137,9 +137,9 @@ function CorporateCheckInDrawerInner({
         </div>
 
         <Alert variant="info">
-          Khi xác nhận Check-in, hồ sơ tự động chuyển{' '}
-          <span className="font-mono">REGISTERED → IN_PROGRESS</span> và ghi nhận biên nhận công
-          nợ hợp đồng đoàn (<strong>CONTRACT_DEBT</strong>).
+          Khi xác nhận Check-in, hồ sơ tự động chuyển từ{' '}
+          <strong>Đã tiếp nhận</strong> sang <strong>Đang khám</strong> và ghi nhận biên nhận{' '}
+          <strong>Công nợ hợp đồng đoàn</strong>.
         </Alert>
 
         {detailQuery.isLoading ? (

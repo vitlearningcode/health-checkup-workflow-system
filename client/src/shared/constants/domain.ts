@@ -600,6 +600,54 @@ export function formatRuntimeClinicalText(text: string): string {
   return result
 }
 
+export const CLINICAL_ENUM_VALUE_LABELS: Record<string, string> = {
+  NORMAL: 'Bình thường',
+  ABNORMAL: 'Bất thường',
+  POSITIVE: 'Dương tính',
+  NEGATIVE: 'Âm tính',
+  DIABETES: 'Đái tháo đường',
+  PREDIABETES: 'Tiền đái tháo đường',
+  HYPERTENSION: 'Tăng huyết áp',
+  ARRHYTHMIA: 'Rối loạn nhịp',
+  BRONCHITIS: 'Viêm phế quản',
+  ASTHMA: 'Hen phế quản',
+  GASTRITIS: 'Viêm dạ dày',
+  FATTY_LIVER: 'Theo dõi gan nhiễm mỡ',
+  UTI: 'Nhiễm khuẩn tiết niệu',
+  STONE: 'Sỏi tiết niệu',
+  THYROID: 'Bất thường tuyến giáp',
+  SPINE_DEFORM: 'Cong vẹo / Thoái hóa cột sống',
+  ARTHRITIS: 'Viêm khớp',
+  VESTIBULAR: 'Rối loạn tiền đình',
+  NEUROPATHY: 'Bệnh lý thần kinh ngoại biên',
+  SLEEP_STRESS: 'Rối loạn giấc ngủ / Lo âu nhẹ',
+  SPECIALIST_REQ: 'Cần khám chuyên khoa Tâm thần',
+  POST_OP_STABLE: 'Sẹo mổ cũ ổn định',
+  VARICOSE: 'Suy giãn tĩnh mạch',
+  INFLAMMATION: 'Viêm nhiễm phụ khoa',
+  PREGNANCY_NORMAL: 'Thai kỳ bình thường',
+  RED_GREEN: 'Mù màu đỏ - xanh lục',
+  TOTAL: 'Mù màu toàn bộ',
+  DERMATITIS: 'Viêm da cơ địa / Dị ứng',
+  FUNGAL: 'Nấm da',
+  DNT: 'Đếm ngón tay (ĐNT)',
+  BBT: 'Bóng bàn tay (BBT)',
+  ST_POS: 'Sáng tối (+)',
+  ST_NEG: 'Sáng tối (-)',
+  OTHER: 'Bất thường khác',
+}
+
+export function getClinicalEnumValueLabel(code: string | null | undefined): string | null {
+  if (!code) {
+    return null
+  }
+  const trimmed = code.trim()
+  if (trimmed === '') {
+    return null
+  }
+  return CLINICAL_ENUM_VALUE_LABELS[trimmed] ?? null
+}
+
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE_CASE: 'Tiếp nhận hồ sơ khám',
   REGISTER_INDIVIDUAL_CASE: 'Tiếp nhận hồ sơ khám cá nhân',

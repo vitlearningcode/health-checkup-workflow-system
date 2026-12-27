@@ -148,7 +148,10 @@ export function ConclusionReviewPage() {
             </Alert>
           )}
 
-          <AbnormalHighlightsCard highlights={review.ruleEvaluation.abnormalHighlights} />
+          <AbnormalHighlightsCard
+            highlights={review.ruleEvaluation.abnormalHighlights}
+            stations={review.stations}
+          />
 
           <MedicalHistorySummaryCard
             medicalHistoryJson={review.medicalHistoryJson}

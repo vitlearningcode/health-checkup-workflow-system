@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  getClinicalEnumValueLabel,
   getDiagnosticOrderStatusLabel,
   getStationStatusLabel,
 } from '../../shared/constants/domain'
@@ -82,7 +83,7 @@ export function resolveClinicalEnumDisplayValue(
     return '—'
   }
   if (!enumOptionsJson) {
-    return valueCode
+    return getClinicalEnumValueLabel(valueCode) ?? valueCode
   }
   try {
     const parsed: unknown = JSON.parse(enumOptionsJson)
@@ -100,9 +101,9 @@ export function resolveClinicalEnumDisplayValue(
       }
     }
   } catch {
-    return valueCode
+    return getClinicalEnumValueLabel(valueCode) ?? valueCode
   }
-  return valueCode
+  return getClinicalEnumValueLabel(valueCode) ?? valueCode
 }
 
 export function getDefaultValidUntilIsoDate(purposeType: string): string {

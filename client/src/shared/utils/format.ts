@@ -51,6 +51,23 @@ export function formatDateTime(value: string | Date | null | undefined): string 
   return `${dd}/${mm}/${yyyy} ${hh}:${min}`
 }
 
+export function formatDateTimeSeconds(value: string | Date | null | undefined): string {
+  if (!value) {
+    return '—'
+  }
+  const parsed = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(parsed.getTime())) {
+    return typeof value === 'string' ? value : '—'
+  }
+  const dd = String(parsed.getDate()).padStart(2, '0')
+  const mm = String(parsed.getMonth() + 1).padStart(2, '0')
+  const yyyy = parsed.getFullYear()
+  const hh = String(parsed.getHours()).padStart(2, '0')
+  const min = String(parsed.getMinutes()).padStart(2, '0')
+  const sec = String(parsed.getSeconds()).padStart(2, '0')
+  return `${dd}/${mm}/${yyyy} ${hh}:${min}:${sec}`
+}
+
 function formatDateObject(d: Date): string {
   const dd = String(d.getDate()).padStart(2, '0')
   const mm = String(d.getMonth() + 1).padStart(2, '0')

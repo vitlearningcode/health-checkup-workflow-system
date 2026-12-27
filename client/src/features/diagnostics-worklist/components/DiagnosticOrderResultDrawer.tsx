@@ -391,9 +391,8 @@ function DiagnosticOrderResultDrawerInner({
                 </Button>
               }
             >
-              Kết quả phiếu CLS đã được người dùng khác cập nhật trước đó (
-              <span className="font-mono">rowVersion</span> không khớp). Vui lòng tải lại dữ liệu
-              mới nhất.
+              Kết quả phiếu CLS đã được người dùng khác cập nhật trước đó (phiên bản dữ liệu không
+              khớp). Vui lòng tải lại dữ liệu mới nhất.
             </Alert>
           )}
 

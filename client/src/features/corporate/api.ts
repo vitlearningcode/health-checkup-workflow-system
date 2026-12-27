@@ -135,3 +135,14 @@ export async function checkInCorporateCaseApi(
   )
   return data
 }
+
+export async function downloadCorporateSummaryReportApi(
+  contractId: string,
+  contractCode?: string,
+): Promise<void> {
+  const safeCode = (contractCode ?? contractId).replace(/[/\\]/g, '-')
+  await downloadBlob(
+    `/api/v1/corporate-contracts/${contractId}/summary-report`,
+    `BaoCao_TongHop_KSK_${safeCode}.xlsx`,
+  )
+}

@@ -17,6 +17,8 @@ import {
 } from '../shared/components/ui'
 import {
   CLINICAL_STATION_ALLOWED_ROLES,
+  CONCLUSIONS_ALLOWED_ROLES,
+  DASHBOARD_ALLOWED_ROLES,
   DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
   VITALS_ALLOWED_ROLES,
   getRoleLabel,
@@ -38,12 +40,16 @@ export function HomePage() {
   const canAccessVitals = hasAnyRole(VITALS_ALLOWED_ROLES)
   const canAccessClinical = hasAnyRole(CLINICAL_STATION_ALLOWED_ROLES)
   const canAccessDiagnostics = hasAnyRole(DIAGNOSTIC_QUEUE_ALLOWED_ROLES)
+  const canAccessConclusions = hasAnyRole(CONCLUSIONS_ALLOWED_ROLES)
+  const canAccessDashboard = hasAnyRole(DASHBOARD_ALLOWED_ROLES)
   const canAccessAnyOperation =
     canAccessReception ||
     canAccessBilling ||
     canAccessVitals ||
     canAccessClinical ||
-    canAccessDiagnostics
+    canAccessDiagnostics ||
+    canAccessConclusions ||
+    canAccessDashboard
 
   return (
     <div className="space-y-4">
@@ -273,7 +279,7 @@ export function HomePage() {
                   to="/reception/new"
                   code="KSK · INTAKE"
                   title="Tiếp nhận cá nhân mới"
-                  description="Tra cứu CCCD 12 số, chọn gói/ON_DEMAND, khai 22 câu tiền sử Mẫu số 03 và tạo hồ sơ."
+                  description="Tra cứu CCCD 12 số, chọn gói hoặc khám theo yêu cầu, khai 22 câu tiền sử Mẫu số 03 và tạo hồ sơ."
                   mode="Lễ tân"
                 />
               </>
@@ -292,7 +298,7 @@ export function HomePage() {
                 to="/corporate-contracts"
                 code="KSK · CORPORATE"
                 title="Khám đoàn & Quầy Check-in"
-                description="Hợp đồng doanh nghiệp, Import Excel (ClosedXML + SHA-256) và Check-in ngày khám."
+                description="Hợp đồng doanh nghiệp, nhập danh sách Excel kiểm tra trùng lặp và tiếp đón ngày khám."
                 mode="Lễ tân"
               />
             )}
@@ -319,8 +325,26 @@ export function HomePage() {
                 to="/diagnostics"
                 code="DIAGNOSTICS · WORKLIST"
                 title="Thực hiện & Trả kết quả CLS"
-                description="Hàng đợi phiếu CLS theo 4 nhóm, nhập NUMERIC/TEXT/ENUM/PANEL_JSON và cảnh báo bất thường."
+                description="Hàng đợi phiếu CLS theo 4 nhóm, nhập kết quả định lượng, mô tả, bảng đa chỉ số và cảnh báo bất thường."
                 mode="KTV / BS CLS"
+              />
+            )}
+            {canAccessConclusions && (
+              <QuickNavTile
+                to="/conclusions"
+                code="KSK · CONCLUSION"
+                title="Bác sĩ Kết luận"
+                description="Rà soát tổng hợp sinh hiệu, chuyên khoa, CLS; chốt kết luận, mở đính chính và xuất Giấy KSK PDF Mẫu 03."
+                mode="BS Kết luận"
+              />
+            )}
+            {canAccessDashboard && (
+              <QuickNavTile
+                to="/dashboard"
+                code="REPORTING · OVERVIEW"
+                title="Tổng quan vận hành"
+                description="Theo dõi chỉ số tiếp nhận, tỷ lệ hoàn tất kết luận, cơ cấu phân loại sức khỏe, điểm nghẽn và tiến độ đoàn."
+                mode="Quản trị"
               />
             )}
           </div>
@@ -356,7 +380,7 @@ export function HomePage() {
             to="/catalog/templates"
             code="CATALOG · TEMPLATES"
             title="Biểu mẫu & Tham số lâm sàng"
-            description="Quản lý vòng đời pháp lý DRAFT / ACTIVE / RETIRED của Mẫu số 03 và bộ chỉ tiêu."
+            description="Quản lý vòng đời pháp lý bản nháp, đang áp dụng, ngừng áp dụng của Mẫu số 03 và bộ chỉ tiêu."
             mode={isAdmin ? 'Cấu hình' : 'Chỉ đọc'}
           />
           <QuickNavTile

@@ -4,7 +4,10 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { PageLoader } from '../shared/components/ui'
 import {
   CLINICAL_STATION_ALLOWED_ROLES,
+  CONCLUSIONS_ALLOWED_ROLES,
+  DASHBOARD_ALLOWED_ROLES,
   DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
+  PATIENT_HISTORY_ALLOWED_ROLES,
   VITALS_ALLOWED_ROLES,
 } from '../shared/constants/domain'
 import { AppLayout } from './AppLayout'
@@ -104,6 +107,26 @@ const InternalMedicineBatchPage = lazy(() =>
     default: m.InternalMedicineBatchPage,
   })),
 )
+const ConclusionsQueuePage = lazy(() =>
+  import('../features/conclusions/ConclusionsQueuePage').then((m) => ({
+    default: m.ConclusionsQueuePage,
+  })),
+)
+const ConclusionReviewPage = lazy(() =>
+  import('../features/conclusions/ConclusionReviewPage').then((m) => ({
+    default: m.ConclusionReviewPage,
+  })),
+)
+const PatientExamHistoryPage = lazy(() =>
+  import('../features/patients-history/PatientExamHistoryPage').then((m) => ({
+    default: m.PatientExamHistoryPage,
+  })),
+)
+const DashboardPage = lazy(() =>
+  import('../features/dashboard/DashboardPage').then((m) => ({
+    default: m.DashboardPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -153,6 +176,19 @@ export function AppRouter() {
 
             <Route element={<RoleGuard allowedRoles={DIAGNOSTIC_QUEUE_ALLOWED_ROLES} />}>
               <Route path="/diagnostics" element={<DiagnosticOrdersPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={CONCLUSIONS_ALLOWED_ROLES} />}>
+              <Route path="/conclusions" element={<ConclusionsQueuePage />} />
+              <Route path="/conclusions/:caseId" element={<ConclusionReviewPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={PATIENT_HISTORY_ALLOWED_ROLES} />}>
+              <Route path="/patients/:patientId/history" element={<PatientExamHistoryPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={DASHBOARD_ALLOWED_ROLES} />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

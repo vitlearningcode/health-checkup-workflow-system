@@ -399,9 +399,8 @@ function ClinicalStationExamInner({
             </Button>
           }
         >
-          Kết quả trạm khám đã được người dùng khác cập nhật trước đó (
-          <span className="font-mono">rowVersion</span> không còn khớp). Vui lòng tải lại trước
-          khi lưu.
+          Kết quả trạm khám đã được người dùng khác cập nhật trước đó (phiên bản dữ liệu không còn
+          khớp). Vui lòng tải lại trước khi lưu.
         </Alert>
       )}
 

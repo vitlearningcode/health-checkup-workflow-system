@@ -280,9 +280,8 @@ function VitalSignsDrawerInner({
               </Button>
             }
           >
-            Dữ liệu sinh hiệu của hồ sơ này đã được người dùng khác cập nhật trước đó (
-            <span className="font-mono">rowVersion</span> không còn khớp). Vui lòng tải lại dữ
-            liệu mới nhất trước khi lưu đè.
+            Dữ liệu sinh hiệu của hồ sơ này đã được người dùng khác cập nhật trước đó (phiên bản dữ
+            liệu không còn khớp). Vui lòng tải lại dữ liệu mới nhất trước khi lưu đè.
           </Alert>
         )}
 

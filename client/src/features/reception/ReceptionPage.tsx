@@ -1,4 +1,4 @@
-import { ArrowRight, Edit2, Plus, Search, UserPlus } from 'lucide-react'
+import { ArrowRight, Edit2, History, Plus, Search, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { extractApiErrorMessage } from '../../shared/api/problemDetails'
@@ -476,6 +476,13 @@ export function ReceptionPage() {
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
+                            <Link
+                              to={`/patients/${pat.id}/history`}
+                              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs font-medium text-slate-700 transition-colors hover:border-[#0F766E] hover:text-[#0F766E]"
+                            >
+                              <History className="h-3 w-3" />
+                              Lịch sử KSK
+                            </Link>
                             <Button
                               variant="outline"
                               size="xs"

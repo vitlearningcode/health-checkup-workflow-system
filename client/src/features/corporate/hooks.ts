@@ -32,10 +32,14 @@ export const corporateKeys = {
     ['corporate', 'check-in-queue', contractId, params ?? {}] as const,
 }
 
-export function useCorporateContractsQuery(params?: ListCorporateContractsParams) {
+export function useCorporateContractsQuery(
+  params?: ListCorporateContractsParams,
+  enabled = true,
+) {
   return useQuery({
     queryKey: corporateKeys.contractsList(params),
     queryFn: () => listCorporateContractsApi(params),
+    enabled,
   })
 }
 

@@ -5,6 +5,7 @@ import { PageLoader } from '../shared/components/ui'
 import {
   CLINICAL_STATION_ALLOWED_ROLES,
   CONCLUSIONS_ALLOWED_ROLES,
+  DASHBOARD_ALLOWED_ROLES,
   DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
   PATIENT_HISTORY_ALLOWED_ROLES,
   VITALS_ALLOWED_ROLES,
@@ -121,6 +122,11 @@ const PatientExamHistoryPage = lazy(() =>
     default: m.PatientExamHistoryPage,
   })),
 )
+const DashboardPage = lazy(() =>
+  import('../features/dashboard/DashboardPage').then((m) => ({
+    default: m.DashboardPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -179,6 +185,10 @@ export function AppRouter() {
 
             <Route element={<RoleGuard allowedRoles={PATIENT_HISTORY_ALLOWED_ROLES} />}>
               <Route path="/patients/:patientId/history" element={<PatientExamHistoryPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={DASHBOARD_ALLOWED_ROLES} />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

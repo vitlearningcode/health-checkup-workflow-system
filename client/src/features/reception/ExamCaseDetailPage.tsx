@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Ban } from 'lucide-react'
+import { ArrowLeft, Ban, History, ScrollText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useParams } from 'react-router-dom'
@@ -26,6 +26,7 @@ import {
   useToast,
 } from '../../shared/components/ui'
 import {
+  AUDIT_LOGS_ALLOWED_ROLES,
   CASE_BILLING_STATUS_LABELS,
   DIAGNOSTIC_CATEGORY_LABELS,
   DIAGNOSTIC_ORDER_STATUS_LABELS,
@@ -33,6 +34,7 @@ import {
   EXAM_MODE_LABELS,
   EXAM_PURPOSE_LABELS,
   PATIENT_GENDER_LABELS,
+  PATIENT_HISTORY_ALLOWED_ROLES,
   STATION_ORDER_SOURCE_LABELS,
   STATION_STATUS_LABELS,
   getBillingStatusBadgeVariant,
@@ -43,6 +45,7 @@ import {
 } from '../../shared/constants/domain'
 import { cn } from '../../shared/utils/cn'
 import { formatCurrencyVnd, formatDate, formatDateTime } from '../../shared/utils/format'
+import { CaseAuditLogsDrawer } from '../conclusions/components/CaseAuditLogsDrawer'
 import { useCancelExamCaseMutation, useExamCaseDetailQuery } from './hooks'
 import {
   PERSONAL_HISTORY_QUESTIONS,
@@ -66,6 +69,7 @@ export function ExamCaseDetailPage() {
 
   const [showAllQuestions, setShowAllQuestions] = useState(false)
   const [isCancelOpen, setIsCancelOpen] = useState(false)
+  const [isAuditOpen, setIsAuditOpen] = useState(false)
   const [cancelError, setCancelError] = useState<string | null>(null)
 
   const {
@@ -122,6 +126,8 @@ export function ExamCaseDetailPage() {
   const canCancel =
     hasAnyRole(['RECEPTIONIST', 'ADMIN']) &&
     (examCase.status === 'REGISTERED' || examCase.status === 'IN_PROGRESS')
+  const canViewHistory = hasAnyRole(PATIENT_HISTORY_ALLOWED_ROLES)
+  const canViewAudit = hasAnyRole(AUDIT_LOGS_ALLOWED_ROLES)
 
   const handleOpenCancel = () => {
     setCancelError(null)
@@ -176,6 +182,25 @@ export function ExamCaseDetailPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {canViewHistory && (
+            <Link
+              to={`/patients/${examCase.patientId}/history`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+            >
+              <History className="h-3.5 w-3.5 text-slate-500" />
+              Lịch sử KSK
+            </Link>
+          )}
+          {canViewAudit && (
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<ScrollText className="h-3.5 w-3.5" />}
+              onClick={() => setIsAuditOpen(true)}
+            >
+              Nhật ký hồ sơ
+            </Button>
+          )}
           {canCancel && (
             <Button
               variant="danger"
@@ -628,6 +653,13 @@ export function ExamCaseDetailPage() {
           </div>
         </form>
       </Modal>
+
+      <CaseAuditLogsDrawer
+        isOpen={isAuditOpen}
+        onClose={() => setIsAuditOpen(false)}
+        caseId={examCase.id}
+        caseCode={examCase.caseCode}
+      />
     </div>
   )
 }

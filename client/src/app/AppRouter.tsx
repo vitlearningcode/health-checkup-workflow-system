@@ -6,6 +6,7 @@ import {
   CLINICAL_STATION_ALLOWED_ROLES,
   CONCLUSIONS_ALLOWED_ROLES,
   DIAGNOSTIC_QUEUE_ALLOWED_ROLES,
+  PATIENT_HISTORY_ALLOWED_ROLES,
   VITALS_ALLOWED_ROLES,
 } from '../shared/constants/domain'
 import { AppLayout } from './AppLayout'
@@ -115,6 +116,11 @@ const ConclusionReviewPage = lazy(() =>
     default: m.ConclusionReviewPage,
   })),
 )
+const PatientExamHistoryPage = lazy(() =>
+  import('../features/patients-history/PatientExamHistoryPage').then((m) => ({
+    default: m.PatientExamHistoryPage,
+  })),
+)
 
 export function AppRouter() {
   return (
@@ -169,6 +175,10 @@ export function AppRouter() {
             <Route element={<RoleGuard allowedRoles={CONCLUSIONS_ALLOWED_ROLES} />}>
               <Route path="/conclusions" element={<ConclusionsQueuePage />} />
               <Route path="/conclusions/:caseId" element={<ConclusionReviewPage />} />
+            </Route>
+
+            <Route element={<RoleGuard allowedRoles={PATIENT_HISTORY_ALLOWED_ROLES} />}>
+              <Route path="/patients/:patientId/history" element={<PatientExamHistoryPage />} />
             </Route>
 
             <Route path="/catalog/specialties" element={<SpecialtiesPage />} />

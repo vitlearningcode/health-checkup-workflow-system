@@ -15,6 +15,7 @@ import {
   parsePatientSnapshotJson,
 } from '../reception/medicalHistoryQuestions'
 import { AbnormalHighlightsCard } from './components/AbnormalHighlightsCard'
+import { CaseAuditLogsDrawer } from './components/CaseAuditLogsDrawer'
 import { ClinicalStationsReviewSection } from './components/ClinicalStationsReviewSection'
 import { ConclusionActionPanel } from './components/ConclusionActionPanel'
 import { ConclusionVersionsPanel } from './components/ConclusionVersionsPanel'
@@ -32,6 +33,7 @@ export function ConclusionReviewPage() {
 
   const [showAllHistory, setShowAllHistory] = useState(false)
   const [isAmendModalOpen, setIsAmendModalOpen] = useState(false)
+  const [isAuditDrawerOpen, setIsAuditDrawerOpen] = useState(false)
 
   const review = reviewQuery.data
   const patientSnapshot = useMemo(
@@ -111,7 +113,12 @@ export function ConclusionReviewPage() {
               </Link>
             )}
             {canViewAudit && (
-              <Button variant="outline" size="xs" leftIcon={<ScrollText className="h-3.5 w-3.5" />} disabled>
+              <Button
+                variant="outline"
+                size="xs"
+                leftIcon={<ScrollText className="h-3.5 w-3.5" />}
+                onClick={() => setIsAuditDrawerOpen(true)}
+              >
                 Nhật ký hồ sơ
               </Button>
             )}
@@ -186,6 +193,13 @@ export function ConclusionReviewPage() {
         review={review}
         onSuccess={handleReloadLatest}
         onConflictReload={handleReloadLatest}
+      />
+
+      <CaseAuditLogsDrawer
+        isOpen={isAuditDrawerOpen}
+        onClose={() => setIsAuditDrawerOpen(false)}
+        caseId={review.examCaseId}
+        caseCode={review.caseCode}
       />
     </div>
   )

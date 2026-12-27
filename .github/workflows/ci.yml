@@ -38,6 +38,9 @@ jobs:
       - name: Run unit tests
         run: dotnet test tests/Ksk.UnitTests/Ksk.UnitTests.csproj --no-build --verbosity normal
 
+      - name: Run integration tests (Testcontainers PostgreSQL)
+        run: dotnet test tests/Ksk.IntegrationTests/Ksk.IntegrationTests.csproj --no-build --verbosity normal
+
   frontend-build:
     name: Frontend (React 19 + TypeScript + Vite Build)
     runs-on: ubuntu-latest
@@ -58,6 +61,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Lint frontend source (0 warnings / 0 errors)
+        run: npm run lint
 
       - name: Typecheck and build production bundle
         run: npm run build
